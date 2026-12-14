@@ -49,3 +49,11 @@ Nexo is a lightweight Minecraft: Java Edition launcher for Windows that unifies 
 8. **Microsoft login + direct launch** (after Mojang approval), then **skins and capes**.
 
 Keep `README.md` (EN + ES sections) roadmap checkboxes in sync when a milestone is done.
+
+## Working mode
+
+- Work through the milestones in order without waiting for approval between them. Stop and ask only for something only Esteban can do or decide (installing a tool, entering his CurseForge key in Settings, signing in, a choice that changes the plan).
+- After each milestone: make sure `wails build` succeeds, run `go vet ./...` and the tests, commit with a clear message, push to `main`, tick the roadmap in both README sections, and give Esteban a short summary in Spanish with how to try it.
+- Write Go tests for the logic that doesn't need the UI (API parsing, merging results, version/loader matching, pack import/export, the Modrinth hash and CurseForge fingerprint helpers).
+- Milestone 8: build the Microsoft login flow with the client ID read from config, but keep bridge mode as the default until Mojang approves the app. It can't be fully tested before then; say so.
+- Keep a short `docs/progress.md` log: what's done, what's next, known issues. Read it first at the start of every session.
