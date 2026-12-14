@@ -81,7 +81,7 @@ CurseForge requires an API key. Keys are personal and can't be shared, so in Nex
 - [x] Azure app registration
 - [ ] Mojang Minecraft API approval (submitted)
 - [ ] Official CurseForge third-party key (requested)
-- [ ] Universal search (Modrinth + CurseForge)
+- [x] Universal search (Modrinth + CurseForge)
 - [ ] Instances: versions, loaders, Java, shared cache
 - [ ] Bridge mode with the official launcher
 - [ ] Installed mods + manual mods
@@ -174,7 +174,7 @@ CurseForge pide una API key. Las keys son personales y no se pueden compartir, a
 - [x] Registro de la app en Azure
 - [ ] Aprobación de Mojang para la API de Minecraft (enviada)
 - [ ] Key oficial de CurseForge para terceros (solicitada)
-- [ ] Buscador universal (Modrinth + CurseForge)
+- [x] Buscador universal (Modrinth + CurseForge)
 - [ ] Instancias: versiones, loaders, Java, caché compartida
 - [ ] Modo puente con el launcher oficial
 - [ ] Mods instalados + mods manuales

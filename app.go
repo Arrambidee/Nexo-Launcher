@@ -3,24 +3,36 @@ package main
 import (
 	"context"
 	"os/exec"
+	"path/filepath"
 
 	"github.com/Arrambidee/nexo-launcher/internal/config"
+	"github.com/Arrambidee/nexo-launcher/internal/curseforge"
+	"github.com/Arrambidee/nexo-launcher/internal/minecraft"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 // App holds Nexo's services. Its exported methods are callable from the frontend.
 type App struct {
-	ctx context.Context
-	cfg *config.Store
+	ctx       context.Context
+	cfg       *config.Store
+	manifests *minecraft.ManifestCache
 }
 
 // NewApp creates the app around an opened config store.
 func NewApp(cfg *config.Store) *App {
-	return &App{cfg: cfg}
+	return &App{
+		cfg:       cfg,
+		manifests: &minecraft.ManifestCache{Path: filepath.Join(cfg.CacheDir(), "version_manifest_v2.json")},
+	}
 }
 
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
+}
+
+// curseforge returns a client for the configured key, or nil without a key.
+func (a *App) curseforge() *curseforge.Client {
+	return curseforge.New(a.cfg.Get().CurseForgeAPIKey)
 }
 
 // AppInfo is static information shown in Settings.

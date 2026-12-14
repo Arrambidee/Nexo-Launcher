@@ -7,15 +7,21 @@ Read this first at the start of every session.
 - Wails CLI v2.17.2 in `F:\Dev\gopath\bin`. Node 24, npm cache `F:\npm-cache`.
 - Build: `wails build` → `build/bin/Nexo.exe`. Dev mode: `wails dev`.
 - Checks: `go vet ./...`, `go test ./...`, `cd frontend && npm run check`.
+- Live API tests: `NEXO_LIVE=1 go test ./internal/search -run Live -v` (add `NEXO_CF_KEY` for CurseForge; never commit it).
 
 ## Done
 - **M1 Skeleton**: Wails v2 + Svelte 5 + Vite 8 + TS. Dark violet theme, local fonts
   (Michroma, Orbitron, Inter via @fontsource), sidebar (Instances / Browse / Settings).
   Config in `%APPDATA%\Nexo\config.json` (`internal/config`), atomic writes, broken
   file is kept as `config.json.broken`. All UI strings in `frontend/src/lib/i18n.ts`.
+- **M2 Universal search**: `internal/modrinth`, `internal/curseforge` clients, `internal/search`
+  runs both in parallel and merges (match by slug, then by normalized title) with tags
+  Modrinth / CurseForge / Both. Filters: type, MC version (Mojang manifest, cached on disk), loader.
+  Results credit the author and link to the original pages; CurseForge projects with
+  third-party downloads disabled show a warning.
 
 ## Next
-- M2 Universal search.
+- M3 Instances.
 
 ## Known issues
-- None yet.
+- CurseForge search is unit-tested but not yet tried live (needs Esteban's key in Settings).
