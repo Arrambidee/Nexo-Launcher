@@ -57,7 +57,7 @@ Search once, see everything from both sites, and install it into the same instan
 - Backup of the mods folder before updating.
 
 ### Accounts and launching
-- **Microsoft login** (planned): requires an Azure app approved by Mojang for the Minecraft API. Approval is pending.
+- **Microsoft login** (planned): requires an Azure app approved by Mojang for the Minecraft API. Approval has been requested and is pending.
 - **Bridge mode** (until then): Nexo prepares the instance, creates a profile in the official Minecraft Launcher pointing to it and selects it. You press Play there. Sign-in happens once in the official launcher.
 - Only official, owned accounts are supported.
 
@@ -78,7 +78,8 @@ CurseForge requires an API key. Keys are personal and can't be shared, so in Nex
 
 - [x] Concept and feature plan
 - [x] CurseForge API key (personal)
-- [ ] Azure app registration + Mojang API approval
+- [x] Azure app registration
+- [ ] Mojang Minecraft API approval (submitted)
 - [ ] Official CurseForge third-party key (requested)
 - [ ] Universal search (Modrinth + CurseForge)
 - [ ] Instances: versions, loaders, Java, shared cache
@@ -149,7 +150,7 @@ Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instanci
 - Respaldo de la carpeta de mods antes de actualizar.
 
 ### Cuentas y lanzamiento
-- **Login de Microsoft** (planeado): requiere una app de Azure aprobada por Mojang para la API de Minecraft. La aprobación está pendiente.
+- **Login de Microsoft** (planeado): requiere una app de Azure aprobada por Mojang para la API de Minecraft. La aprobación ya se solicitó y está pendiente.
 - **Modo puente** (mientras tanto): Nexo prepara la instancia, crea un perfil en el launcher oficial de Minecraft que apunta a ella y lo deja seleccionado. Tú le das Play ahí. El inicio de sesión se hace una sola vez en el launcher oficial.
 - Solo se admiten cuentas oficiales con el juego comprado.
 
@@ -170,7 +171,8 @@ CurseForge pide una API key. Las keys son personales y no se pueden compartir, a
 
 - [x] Concepto y plan de funciones
 - [x] API key de CurseForge (personal)
-- [ ] Registro en Azure + aprobación de Mojang para la API
+- [x] Registro de la app en Azure
+- [ ] Aprobación de Mojang para la API de Minecraft (enviada)
 - [ ] Key oficial de CurseForge para terceros (solicitada)
 - [ ] Buscador universal (Modrinth + CurseForge)
 - [ ] Instancias: versiones, loaders, Java, caché compartida
