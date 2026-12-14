@@ -1,0 +1,180 @@
+<p align="center">
+  <img src="assets/banner.png" alt="Nexo Launcher" width="100%">
+</p>
+
+<a name="english"></a>
+<h1 align="center">Nexo Launcher</h1>
+
+<p align="center"><b>English</b> · <a href="#español">Español</a></p>
+
+> **Status: early development.** The plan is set and work is underway. There's nothing to download yet. Follow along!
+
+**Nexo** is a light, clean Minecraft: Java Edition launcher for Windows that brings **Modrinth** and **CurseForge** together.
+
+Search once, see everything from both sites, and install it into the same instance. No more jumping between apps to finish a modpack.
+
+## Why Nexo?
+
+- **Mods are split across two sites.** Some only live on Modrinth, others only on CurseForge. Nexo shows you both, side by side.
+- **Launchers shouldn't slow your PC down.** The CurseForge app eats a lot of memory just by being open. Nexo is built to stay small and out of your way while you play.
+- **Your packs, your way.** Import or export modpacks in the format your friends use, or as a plain folder.
+
+## Planned features
+
+### Universal search
+- One search, sent to Modrinth and CurseForge in parallel.
+- Results filtered by the instance's Minecraft version and loader.
+- Each result is tagged **Modrinth**, **CurseForge** or **Both**; when a mod is on both, you pick the source.
+- One-click install of the latest compatible file plus required dependencies.
+- Mods, modpacks, resource packs and shaders.
+- If a CurseForge author has disabled third-party downloads, Nexo opens the project page instead of downloading.
+
+### Instances
+- Any Minecraft version (release, snapshot, old) with any loader: Vanilla, Fabric, Quilt, Forge, NeoForge, even if it isn't installed yet. Nexo downloads what's missing.
+- Java is downloaded automatically in the version each game version needs.
+- Shared cache for libraries and assets, so instances don't duplicate hundreds of MB.
+- Import existing CurseForge instances.
+
+### Installed mods
+- List with source (Modrinth, CurseForge or Manual), enable/disable, delete.
+- Drag and drop `.jar` files to add manual mods. Nexo tries to identify them on Modrinth/CurseForge by file fingerprint so they can be updated later.
+
+### Modpacks: import and export
+| Format | Import | Export |
+| --- | --- | --- |
+| CurseForge (`.zip`) | Yes | Yes |
+| Modrinth (`.mrpack`) | Yes | Yes |
+| Plain folder | Yes | Yes |
+
+Mods that don't come from the target platform (and manual mods) are bundled in `overrides` so the pack still works.
+
+### Updates
+- Update all at once or mod by mod.
+- Cross-platform notice when a newer version of a mod exists on the other platform.
+- Backup of the mods folder before updating.
+
+### Accounts and launching
+- **Microsoft login** (planned): requires an Azure app approved by Mojang for the Minecraft API. Approval is pending.
+- **Bridge mode** (until then): Nexo prepares the instance, creates a profile in the official Minecraft Launcher pointing to it and selects it. You press Play there. Sign-in happens once in the official launcher.
+- Only official, owned accounts are supported.
+
+### Skins and capes
+- Skin library with 3D preview, classic/slim model, one-click switch.
+- Choose which of your official capes is shown.
+- Requires the Microsoft login (Minecraft profile API).
+
+## CurseForge API key
+
+CurseForge requires an API key. Keys are personal and can't be shared, so in Nexo:
+
+- On first run you can paste **your own** key (free at [console.curseforge.com](https://console.curseforge.com)).
+- Without a key, Nexo still works with Modrinth only.
+- An official third-party key has been requested; if approved, it will ship with the app.
+
+## Roadmap
+
+- [x] Concept and feature plan
+- [x] CurseForge API key (personal)
+- [ ] Azure app registration + Mojang API approval
+- [ ] Official CurseForge third-party key (requested)
+- [ ] Universal search (Modrinth + CurseForge)
+- [ ] Instances: versions, loaders, Java, shared cache
+- [ ] Bridge mode with the official launcher
+- [ ] Installed mods + manual mods
+- [ ] Modpack import/export
+- [ ] Updates and cross-platform notices
+- [ ] Microsoft login and direct launch
+- [ ] Skins and capes
+
+## Disclaimer
+
+Nexo Launcher is a personal, non-commercial project. It is not affiliated with Mojang, Microsoft, Modrinth or CurseForge/Overwolf. Minecraft is a trademark of Mojang Studios.
+
+---
+
+## Español
+
+<p align="center"><a href="#english">English</a> · <b>Español</b></p>
+
+> **Estado: en desarrollo.** El plan ya está definido y el trabajo ya empezó. Todavía no hay nada para descargar. ¡Síguelo de cerca!
+
+**Nexo** es un launcher ligero y limpio de Minecraft: Java Edition para Windows que junta **Modrinth** y **CurseForge**.
+
+Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instancia. Se acabó brincar entre apps para terminar un modpack.
+
+## ¿Por qué Nexo?
+
+- **Los mods están repartidos en dos sitios.** Algunos solo están en Modrinth y otros solo en CurseForge. Nexo te muestra los dos, lado a lado.
+- **Un launcher no debería alentar tu PC.** La app de CurseForge consume mucha memoria solo por estar abierta. Nexo está hecho para ser pequeño y no estorbar mientras juegas.
+- **Tus packs, a tu manera.** Importa o exporta modpacks en el formato que usan tus amigos, o como una carpeta normal.
+
+## Funciones planeadas
+
+### Buscador universal
+- Una búsqueda que se manda a Modrinth y CurseForge en paralelo.
+- Resultados filtrados por la versión y el loader de la instancia.
+- Cada resultado lleva la etiqueta **Modrinth**, **CurseForge** o **Ambos**; si está en las dos, tú eliges la fuente.
+- Instalación en un clic del archivo compatible más reciente y sus dependencias obligatorias.
+- Mods, modpacks, resource packs y shaders.
+- Si un autor de CurseForge desactivó las descargas de terceros, Nexo abre la página del proyecto en lugar de descargar.
+
+### Instancias
+- Cualquier versión de Minecraft (release, snapshot, viejas) con cualquier loader: Vanilla, Fabric, Quilt, Forge o NeoForge, aunque no la tengas instalada. Nexo baja lo que falte.
+- Java se baja solo, en la versión que pide cada versión del juego.
+- Caché compartida de librerías y assets para no duplicar cientos de MB.
+- Importar instancias existentes de CurseForge.
+
+### Mods instalados
+- Lista con origen (Modrinth, CurseForge o Manual), activar/desactivar y borrar.
+- Arrastra archivos `.jar` para agregar mods manuales. Nexo intenta identificarlos en Modrinth/CurseForge por su huella de archivo para poder actualizarlos después.
+
+### Modpacks: importar y exportar
+| Formato | Importar | Exportar |
+| --- | --- | --- |
+| CurseForge (`.zip`) | Sí | Sí |
+| Modrinth (`.mrpack`) | Sí | Sí |
+| Carpeta normal | Sí | Sí |
+
+Los mods que no son de la plataforma destino (y los manuales) se incluyen en `overrides` para que el pack funcione igual.
+
+### Actualizaciones
+- Actualizar todo de golpe o mod por mod.
+- Aviso cuando un mod tiene una versión más nueva en la otra plataforma.
+- Respaldo de la carpeta de mods antes de actualizar.
+
+### Cuentas y lanzamiento
+- **Login de Microsoft** (planeado): requiere una app de Azure aprobada por Mojang para la API de Minecraft. La aprobación está pendiente.
+- **Modo puente** (mientras tanto): Nexo prepara la instancia, crea un perfil en el launcher oficial de Minecraft que apunta a ella y lo deja seleccionado. Tú le das Play ahí. El inicio de sesión se hace una sola vez en el launcher oficial.
+- Solo se admiten cuentas oficiales con el juego comprado.
+
+### Skins y capas
+- Biblioteca de skins con vista 3D, modelo clásico o delgado y cambio en un clic.
+- Elegir cuál de tus capas oficiales se muestra.
+- Requiere el login de Microsoft (API de perfiles de Minecraft).
+
+## API key de CurseForge
+
+CurseForge pide una API key. Las keys son personales y no se pueden compartir, así que en Nexo:
+
+- La primera vez puedes pegar **tu propia** key (gratis en [console.curseforge.com](https://console.curseforge.com)).
+- Sin key, Nexo funciona solo con Modrinth.
+- Se pidió una key oficial para apps de terceros; si la aprueban, vendrá incluida en la app.
+
+## Roadmap
+
+- [x] Concepto y plan de funciones
+- [x] API key de CurseForge (personal)
+- [ ] Registro en Azure + aprobación de Mojang para la API
+- [ ] Key oficial de CurseForge para terceros (solicitada)
+- [ ] Buscador universal (Modrinth + CurseForge)
+- [ ] Instancias: versiones, loaders, Java, caché compartida
+- [ ] Modo puente con el launcher oficial
+- [ ] Mods instalados + mods manuales
+- [ ] Importar/exportar modpacks
+- [ ] Actualizaciones y avisos entre plataformas
+- [ ] Login de Microsoft y lanzamiento directo
+- [ ] Skins y capas
+
+## Aviso
+
+Nexo Launcher es un proyecto personal y sin fines comerciales. No está afiliado a Mojang, Microsoft, Modrinth ni CurseForge/Overwolf. Minecraft es una marca registrada de Mojang Studios.

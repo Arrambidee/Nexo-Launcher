@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#cdf1ff"/><stop offset="0.5" stop-color="#5cc3f2"/><stop offset="1" stop-color="#0d6fc4"/>
+ </linearGradient>
+ <radialGradient id="sun" cx="0.18" cy="0.05" r="0.6">
+  <stop offset="0" stop-color="#fff" stop-opacity="0.9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+ </radialGradient>
+ <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#c8f77a"/><stop offset="0.35" stop-color="#63c94a"/><stop offset="1" stop-color="#1f8a3b"/>
+ </linearGradient>
+ <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#9ff0d8"/><stop offset="1" stop-color="#2bb39a"/>
+ </linearGradient>
+ <linearGradient id="hillgloss" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#fff" stop-opacity="0.7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+ </linearGradient>
+ <radialGradient id="bub" cx="0.35" cy="0.3" r="0.8">
+  <stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="0.7" stop-color="#bff0ff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.45"/>
+ </radialGradient>
+ <linearGradient id="streak" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+ </linearGradient>
+ <linearGradient id="pill" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0.18"/>
+ </linearGradient>
+ <filter id="tsh" x="-10%" y="-30%" width="120%" height="160%">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="6"/><feOffset dy="4"/>
+  <feComponentTransfer><feFuncA type="linear" slope="0.35"/></feComponentTransfer>
+  <feFlood flood-color="#06386e"/><feComposite operator="in" in2="SourceAlpha"/>
+  <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+ </filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<rect width="1280" height="640" fill="url(#sky)"/>
+<rect width="1280" height="640" fill="url(#sun)"/>
+<g filter="url(#soft)" fill="none" stroke="url(#streak)" stroke-linecap="round">
+ <path d="M-50 300 C 300 180, 700 380, 1330 200" stroke-width="10"/>
+ <path d="M-50 340 C 350 230, 760 420, 1330 260" stroke-width="4"/>
+ <path d="M-50 380 C 400 300, 800 470, 1330 320" stroke-width="2"/>
+</g>
+<path d="M0 520 C 260 470, 520 560, 820 520 C 1020 494, 1160 470, 1280 480 L1280 640 L0 640 Z" fill="url(#hill2)" opacity="0.85"/>
+<path d="M0 560 C 300 510, 600 600, 900 560 C 1080 536, 1200 540, 1280 550 L1280 640 L0 640 Z" fill="url(#hill)"/>
+<path d="M0 563 C 300 513, 600 603, 900 563 C 1080 539, 1200 543, 1280 553 L1280 590 C 1100 585, 900 600, 600 610 C 350 600, 150 580, 0 600 Z" fill="url(#hillgloss)" opacity="0.6"/>
+<g><circle cx="980" cy="90" r="34" fill="url(#bub)" stroke="#fff" stroke-opacity="0.75" stroke-width="2.4"/>
+<ellipse cx="968.1" cy="76.4" rx="12.9" ry="6.8" transform="rotate(-30 968.1 76.4)" fill="#fff" fill-opacity="0.85"/></g><g><circle cx="1050" cy="170" r="16" fill="url(#bub)" stroke="#fff" stroke-opacity="0.75" stroke-width="1.2"/>
+<ellipse cx="1044.4" cy="163.6" rx="6.1" ry="3.2" transform="rotate(-30 1044.4 163.6)" fill="#fff" fill-opacity="0.85"/></g><g><circle cx="1170" cy="120" r="22" fill="url(#bub)" stroke="#fff" stroke-opacity="0.75" stroke-width="1.6"/>
+<ellipse cx="1162.3" cy="111.2" rx="8.4" ry="4.4" transform="rotate(-30 1162.3 111.2)" fill="#fff" fill-opacity="0.85"/></g><g><circle cx="1215" cy="250" r="12" fill="url(#bub)" stroke="#fff" stroke-opacity="0.75" stroke-width="1.2"/>
+<ellipse cx="1210.8" cy="245.2" rx="4.6" ry="2.4" transform="rotate(-30 1210.8 245.2)" fill="#fff" fill-opacity="0.85"/></g><g><circle cx="900" cy="200" r="10" fill="url(#bub)" stroke="#fff" stroke-opacity="0.75" stroke-width="1.2"/>
+<ellipse cx="896.5" cy="196.0" rx="3.8" ry="2.0" transform="rotate(-30 896.5 196.0)" fill="#fff" fill-opacity="0.85"/></g><g><circle cx="1120" cy="520" r="28" fill="url(#bub)" stroke="#fff" stroke-opacity="0.75" stroke-width="2.0"/>
+<ellipse cx="1110.2" cy="508.8" rx="10.6" ry="5.6" transform="rotate(-30 1110.2 508.8)" fill="#fff" fill-opacity="0.85"/></g><g><circle cx="760" cy="560" r="14" fill="url(#bub)" stroke="#fff" stroke-opacity="0.75" stroke-width="1.2"/>
+<ellipse cx="755.1" cy="554.4" rx="5.3" ry="2.8" transform="rotate(-30 755.1 554.4)" fill="#fff" fill-opacity="0.85"/></g><g><circle cx="1235" cy="430" r="18" fill="url(#bub)" stroke="#fff" stroke-opacity="0.75" stroke-width="1.3"/>
+<ellipse cx="1228.7" cy="422.8" rx="6.8" ry="3.6" transform="rotate(-30 1228.7 422.8)" fill="#fff" fill-opacity="0.85"/></g><g><circle cx="640" cy="80" r="12" fill="url(#bub)" stroke="#fff" stroke-opacity="0.75" stroke-width="1.2"/>
+<ellipse cx="635.8" cy="75.2" rx="4.6" ry="2.4" transform="rotate(-30 635.8 75.2)" fill="#fff" fill-opacity="0.85"/></g><g><circle cx="560" cy="150" r="8" fill="url(#bub)" stroke="#fff" stroke-opacity="0.75" stroke-width="1.2"/>
+<ellipse cx="557.2" cy="146.8" rx="3.0" ry="1.6" transform="rotate(-30 557.2 146.8)" fill="#fff" fill-opacity="0.85"/></g>
+<g transform="translate(96,150) scale(0.62)">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fe3ff"/>
+      <stop offset="0.45" stop-color="#22a9ec"/>
+      <stop offset="1" stop-color="#0a5fb4"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="1.05" r="0.7">
+      <stop offset="0" stop-color="#7cf0c4" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#7cf0c4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d4ff8a"/>
+      <stop offset="0.5" stop-color="#6fd34a"/>
+      <stop offset="1" stop-color="#2a9a3a"/>
+    </linearGradient>
+    <linearGradient id="aqua" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2fbff"/>
+      <stop offset="0.5" stop-color="#5fd6ff"/>
+      <stop offset="1" stop-color="#1b86d6"/>
+    </linearGradient>
+    <linearGradient id="white" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dff3ff"/>
+    </linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="9"/>
+      <feOffset dy="10"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.35"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="tile"><rect x="16" y="16" width="480" height="480" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect x="16" y="16" width="480" height="480" fill="url(#bg)"/>
+    <rect x="16" y="16" width="480" height="480" fill="url(#glow)"/>
+    <circle cx="420" cy="110" r="22" fill="#fff" fill-opacity="0.18" stroke="#fff" stroke-opacity="0.55" stroke-width="2"/>
+    <circle cx="452" cy="160" r="10" fill="#fff" fill-opacity="0.18" stroke="#fff" stroke-opacity="0.5" stroke-width="1.5"/>
+    <circle cx="74" cy="420" r="14" fill="#fff" fill-opacity="0.15" stroke="#fff" stroke-opacity="0.45" stroke-width="1.5"/>
+  </g>
+  <g filter="url(#sh)" stroke-linecap="round">
+    <rect x="140" y="132" width="72" height="248" rx="36" fill="url(#green)" stroke="#eaffd0" stroke-opacity="0.8" stroke-width="2"/>
+    <rect x="300" y="132" width="72" height="248" rx="36" fill="url(#aqua)" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2"/>
+    <line x1="176" y1="168" x2="336" y2="344" stroke="url(#white)" stroke-width="66"/>
+  </g>
+  <!-- glass highlights on strokes -->
+  <g stroke-linecap="round" stroke="#fff" stroke-opacity="0.65" stroke-width="12">
+    <line x1="158" y1="250" x2="158" y2="340"/>
+    <line x1="318" y1="160" x2="318" y2="220" stroke-opacity="0.6"/>
+  </g>
+  <!-- tile gloss -->
+  <path d="M16 128 Q16 16 128 16 L384 16 Q496 16 496 128 L496 190 Q256 250 16 190 Z" fill="url(#gloss)" opacity="0.55"/>
+  <rect x="17.5" y="17.5" width="477" height="477" rx="110.5" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="3"/>
+</g>
+<g font-family="Fira Sans" filter="url(#tsh)">
+ <text x="460" y="268" font-size="104" font-weight="600" fill="#ffffff" letter-spacing="-1">Nexo</text>
+ <text x="462" y="330" font-size="40" font-weight="300" fill="#ffffff" letter-spacing="10">LAUNCHER</text>
+</g>
+<g font-family="Fira Sans" fill="#ffffff">
+ <text x="462" y="396" font-size="30" font-weight="500">Modrinth + CurseForge, in one place.</text>
+ <text x="462" y="436" font-size="26" font-weight="300" fill-opacity="0.92">Modrinth + CurseForge, en un solo lugar.</text>
+</g>
+<g>
+ <rect x="462" y="462" width="372" height="40" rx="20" fill="url(#pill)" stroke="#fff" stroke-opacity="0.8" stroke-width="1.5"/>
+ <text x="648" y="489" text-anchor="middle" font-family="Fira Sans" font-size="18" font-weight="500" fill="#0a4f92" letter-spacing="1">EARLY DEVELOPMENT · EN DESARROLLO</text>
+</g>
+</svg>

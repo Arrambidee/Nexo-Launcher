@@ -1,0 +1,15 @@
+# Secrets / Secretos
+.env
+*.key
+config.local.json
+
+# Build output
+/build/
+/dist/
+*.exe
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
