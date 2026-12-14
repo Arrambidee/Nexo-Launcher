@@ -44,9 +44,12 @@ Search once, see everything from both sites, and install it into the same instan
 | --- | --- | --- |
 | CurseForge (`.zip`) | Yes | Yes |
 | Modrinth (`.mrpack`) | Yes | Yes |
-| Plain folder | Yes | Yes |
+| Plain folder | Yes | Yes (local backup) |
 
-Mods that don't come from the target platform (and manual mods) are bundled in `overrides` so the pack still works.
+- **Mods are never redistributed.** Exported packs contain references, not the mod files. Every mod is downloaded from its official platform when the pack is imported, so it counts toward the author's downloads.
+- **Mixed packs:** mods that don't come from the target platform (for example, a CurseForge mod in a `.mrpack`) are listed with a link to their page. Nexo downloads them from the original platform on import.
+- **Plain folder** export is a local backup of your own instance, so it includes the files. It's not meant for sharing.
+- **Manual mods** are only included if you choose to.
 
 ### Updates
 - Update all at once or mod by mod.
@@ -133,9 +136,12 @@ Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instanci
 | --- | --- | --- |
 | CurseForge (`.zip`) | Sí | Sí |
 | Modrinth (`.mrpack`) | Sí | Sí |
-| Carpeta normal | Sí | Sí |
+| Carpeta normal | Sí | Sí (respaldo local) |
 
-Los mods que no son de la plataforma destino (y los manuales) se incluyen en `overrides` para que el pack funcione igual.
+- **Nunca se redistribuyen mods.** Los packs exportados llevan referencias, no los archivos de los mods. Cada mod se baja de su plataforma oficial al importar el pack, para que cuente como descarga del autor.
+- **Packs mixtos:** los mods que no son de la plataforma destino (por ejemplo, un mod de CurseForge en un `.mrpack`) van en una lista con el link a su página. Nexo los baja de su plataforma original al importar.
+- **Carpeta normal:** es un respaldo local de tu propia instancia, por eso incluye los archivos. No es para compartir.
+- **Mods manuales:** se incluyen solo si tú lo eliges.
 
 ### Actualizaciones
 - Actualizar todo de golpe o mod por mod.
