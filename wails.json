@@ -1,0 +1,19 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "Nexo",
+  "outputfilename": "Nexo",
+  "frontend:install": "npm install",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "auto",
+  "author": {
+    "name": "Arrambidee"
+  },
+  "info": {
+    "companyName": "Arrambidee",
+    "productName": "Nexo Launcher",
+    "productVersion": "0.1.0",
+    "copyright": "Open source, non-commercial. Not affiliated with Mojang or Microsoft.",
+    "comments": "Minecraft launcher for Modrinth + CurseForge"
+  }
+}
