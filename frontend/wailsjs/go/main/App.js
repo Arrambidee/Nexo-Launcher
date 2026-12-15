@@ -22,6 +22,10 @@ export function GetInstance(arg1) {
   return window['go']['main']['App']['GetInstance'](arg1);
 }
 
+export function GetLauncherStatus() {
+  return window['go']['main']['App']['GetLauncherStatus']();
+}
+
 export function GetLoaderVersions(arg1, arg2) {
   return window['go']['main']['App']['GetLoaderVersions'](arg1, arg2);
 }
@@ -48,6 +52,10 @@ export function OpenInstanceFolder(arg1) {
 
 export function OpenURL(arg1) {
   return window['go']['main']['App']['OpenURL'](arg1);
+}
+
+export function PlayInstance(arg1) {
+  return window['go']['main']['App']['PlayInstance'](arg1);
 }
 
 export function PrepareInstance(arg1) {

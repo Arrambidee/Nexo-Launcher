@@ -1,11 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { t } from '../lib/i18n'
-  import { GetAppInfo, GetConfig, OpenDataFolder, OpenURL, SaveConfig } from '../../wailsjs/go/main/App'
+  import { GetAppInfo, GetConfig, GetLauncherStatus, OpenDataFolder, OpenURL, SaveConfig } from '../../wailsjs/go/main/App'
   import type { config, main } from '../../wailsjs/go/models'
 
   let cfg: config.Config | null = $state(null)
   let info: main.AppInfo | null = $state(null)
+  let launcher: main.LauncherStatus | null = $state(null)
   let showKey = $state(false)
   let status = $state('')
   let error = $state('')
@@ -13,6 +14,7 @@
   onMount(async () => {
     cfg = await GetConfig()
     info = await GetAppInfo()
+    launcher = await GetLauncherStatus()
   })
 
   async function save() {
@@ -20,6 +22,7 @@
     error = ''
     try {
       cfg = await SaveConfig({ ...cfg, curseforgeApiKey: cfg.curseforgeApiKey.trim() } as config.Config)
+      launcher = await GetLauncherStatus()
       status = t('common.saved')
       setTimeout(() => (status = ''), 2000)
     } catch (e) {
@@ -69,6 +72,19 @@
       </label>
 
       <label class="field">
+        <span class="label">{t('settings.launcherExe')}</span>
+        <input class="input" bind:value={cfg.officialLauncherExe} spellcheck="false" placeholder="C:\Program Files (x86)\Minecraft Launcher\MinecraftLauncher.exe" />
+        <span class="hint">
+          {t('settings.launcherExeHint')}
+          {#if launcher}
+            <span class:found={launcher.found} class:missing={!launcher.found}>
+              {launcher.found ? t('settings.launcherFound', { path: launcher.path }) : t('settings.launcherNotFound')}
+            </span>
+          {/if}
+        </span>
+      </label>
+
+      <label class="field">
         <span class="label">{t('settings.azure')}</span>
         <input class="input" bind:value={cfg.azureClientId} spellcheck="false" />
         <span class="hint">{t('settings.azureHint')}</span>
@@ -115,4 +131,6 @@
   .err { color: var(--danger); font-size: 13px; }
   code { font-size: 12.5px; color: var(--text-dim); user-select: text; flex: 1; word-break: break-all; }
   .about { font-size: 12px; margin: 0; }
+  .found { color: var(--modrinth); }
+  .missing { color: #ffcf66; }
 </style>

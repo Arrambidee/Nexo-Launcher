@@ -29,8 +29,16 @@ Read this first at the start of every session.
   distribution). Shared cache = `%APPDATA%\\Nexo\\cache` laid out like .minecraft. Assets are only
   downloaded for direct launch (M8). Live tests: `NEXO_LIVE_DIR=... go test ./internal/game -run Live`.
 
+- **M4 Bridge mode**: `internal/bridge` installs the loader into the official launcher folder
+  (`%APPDATA%\\.minecraft` or Settings override), writes a `nexo-<id>` profile in
+  `launcher_profiles.json` (+ the Microsoft Store copy if present) with `gameDir` = instance folder and
+  `lastUsed` = now, keeps a `.nexo-backup` of the original file, then opens the launcher (classic exe or
+  Store app). Refuses while the official launcher is running. Profile removed when the instance is deleted.
+
 ## Next
-- M4 Bridge mode.
+- M5 Installed mods.
 
 ## Known issues
+- Bridge mode not tried end-to-end on Esteban's PC: the official launcher is not installed there.
+  Loader install + profile writing were tested live against a fake .minecraft folder.
 - CurseForge search is unit-tested but not yet tried live (needs Esteban's key in Settings).

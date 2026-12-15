@@ -43,6 +43,17 @@ const en = {
   'instances.dependency': 'dependency',
   'instances.memory': 'Memory override (MB, 0 = global)',
 
+  'play.button': 'Play',
+  'play.hint': 'Nexo is opening the official launcher with this instance selected. Press Play there.',
+  'play.noLauncherTitle': 'Official launcher not found',
+  'play.noLauncher':
+    'Bridge mode needs the official Minecraft Launcher. Install it from minecraft.net, sign in once with your Microsoft account, then come back. If it is installed somewhere unusual, set its path in Settings.',
+  'play.getLauncher': 'Get the official launcher',
+  'settings.launcherExe': 'Official launcher program',
+  'settings.launcherExeHint': 'Only if Nexo cannot find it: full path to MinecraftLauncher.exe.',
+  'settings.launcherFound': 'Found: {path}',
+  'settings.launcherNotFound': 'Not found on this PC.',
+
   'stage.metadata': 'Reading version info',
   'stage.java': 'Downloading Java',
   'stage.loader': 'Installing loader',

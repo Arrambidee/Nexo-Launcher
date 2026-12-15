@@ -7,6 +7,7 @@ export namespace config {
 	    launchMode: string;
 	    memoryMb: number;
 	    officialLauncherDir: string;
+	    officialLauncherExe: string;
 	    devOfflineLaunch?: boolean;
 	
 	    static createFrom(source: any = {}) {
@@ -21,6 +22,7 @@ export namespace config {
 	        this.launchMode = source["launchMode"];
 	        this.memoryMb = source["memoryMb"];
 	        this.officialLauncherDir = source["officialLauncherDir"];
+	        this.officialLauncherExe = source["officialLauncherExe"];
 	        this.devOfflineLaunch = source["devOfflineLaunch"];
 	    }
 	}
@@ -270,6 +272,26 @@ export namespace main {
 	        this.source = source["source"];
 	        this.projectId = source["projectId"];
 	        this.versionId = source["versionId"];
+	    }
+	}
+	export class LauncherStatus {
+	    found: boolean;
+	    kind: string;
+	    path: string;
+	    dir: string;
+	    running: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new LauncherStatus(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.found = source["found"];
+	        this.kind = source["kind"];
+	        this.path = source["path"];
+	        this.dir = source["dir"];
+	        this.running = source["running"];
 	    }
 	}
 	export class NewInstance {

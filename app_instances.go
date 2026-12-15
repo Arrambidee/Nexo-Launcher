@@ -172,7 +172,11 @@ func (a *App) DeleteInstance(id string) error {
 		return ErrBusy
 	}
 	defer a.busy.done(id)
-	return a.instances.Delete(id)
+	if err := a.instances.Delete(id); err != nil {
+		return err
+	}
+	a.removeBridgeProfile(id)
+	return nil
 }
 
 // OpenInstanceFolder opens the instance's game folder in Explorer.

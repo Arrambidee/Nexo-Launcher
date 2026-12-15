@@ -83,7 +83,7 @@ CurseForge requires an API key. Keys are personal and can't be shared, so in Nex
 - [ ] Official CurseForge third-party key (requested)
 - [x] Universal search (Modrinth + CurseForge)
 - [x] Instances: versions, loaders, Java, shared cache
-- [ ] Bridge mode with the official launcher
+- [x] Bridge mode with the official launcher
 - [ ] Installed mods + manual mods
 - [ ] Modpack import/export
 - [ ] Updates and cross-platform notices
@@ -176,7 +176,7 @@ CurseForge pide una API key. Las keys son personales y no se pueden compartir, a
 - [ ] Key oficial de CurseForge para terceros (solicitada)
 - [x] Buscador universal (Modrinth + CurseForge)
 - [x] Instancias: versiones, loaders, Java, caché compartida
-- [ ] Modo puente con el launcher oficial
+- [x] Modo puente con el launcher oficial
 - [ ] Mods instalados + mods manuales
 - [ ] Importar/exportar modpacks
 - [ ] Actualizaciones y avisos entre plataformas

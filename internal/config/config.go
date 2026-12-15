@@ -31,6 +31,8 @@ type Config struct {
 	// OfficialLauncherDir is the official launcher's game folder (.minecraft).
 	// Empty means %APPDATA%\.minecraft.
 	OfficialLauncherDir string `json:"officialLauncherDir"`
+	// OfficialLauncherExe overrides launcher detection (path to MinecraftLauncher.exe).
+	OfficialLauncherExe string `json:"officialLauncherExe"`
 	// DevOfflineLaunch is a hidden developer/test option. Not shown in the UI.
 	DevOfflineLaunch bool `json:"devOfflineLaunch,omitempty"`
 }

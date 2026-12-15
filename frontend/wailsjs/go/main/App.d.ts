@@ -17,6 +17,8 @@ export function GetConfig():Promise<config.Config>;
 
 export function GetInstance(arg1:string):Promise<instance.Instance>;
 
+export function GetLauncherStatus():Promise<main.LauncherStatus>;
+
 export function GetLoaderVersions(arg1:string,arg2:string):Promise<Array<loader.Version>>;
 
 export function GetMinecraftVersions(arg1:boolean):Promise<Array<main.GameVersion>>;
@@ -30,6 +32,8 @@ export function OpenDataFolder():Promise<void>;
 export function OpenInstanceFolder(arg1:string):Promise<void>;
 
 export function OpenURL(arg1:string):Promise<void>;
+
+export function PlayInstance(arg1:string):Promise<string>;
 
 export function PrepareInstance(arg1:string):Promise<string>;
 

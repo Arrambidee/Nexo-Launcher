@@ -4,7 +4,8 @@
   import { ui, refreshInstances, jobFor, toast } from '../lib/state.svelte'
   import Progress from './Progress.svelte'
   import ContentList from './ContentList.svelte'
-  import { DeleteInstance, OpenInstanceFolder, PrepareInstance } from '../../wailsjs/go/main/App'
+  import Modal from './Modal.svelte'
+  import { DeleteInstance, OpenInstanceFolder, OpenURL, PlayInstance, PrepareInstance } from '../../wailsjs/go/main/App'
   import type { instance } from '../../wailsjs/go/models'
 
   let { inst, onback }: { inst: instance.Instance; onback: () => void } = $props()
@@ -29,6 +30,19 @@
     }
   }
 
+  let launcherMissing = $state(false)
+
+  async function play() {
+    try {
+      await PlayInstance(inst.id)
+      toast(t('play.hint'), 'info')
+    } catch (e) {
+      const msg = String(e)
+      if (msg.includes('not found')) launcherMissing = true
+      else toast(msg, 'err')
+    }
+  }
+
   function browse() {
     ui.view = 'browse'
   }
@@ -50,8 +64,9 @@
       {#if job}
         <Progress {job} />
       {:else}
+        <button class="btn primary play" onclick={play}>▶ {t('play.button')}</button>
         {#if !inst.ready}
-          <button class="btn primary" onclick={prepare}>{t('instances.prepare')}</button>
+          <button class="btn" onclick={prepare}>{t('instances.prepare')}</button>
         {/if}
         <button class="btn" onclick={() => OpenInstanceFolder(inst.id)}>{t('instances.openFolder')}</button>
         <button class="btn danger" onclick={remove}>{t('instances.delete')}</button>
@@ -66,6 +81,16 @@
   <ContentList {inst} />
 </section>
 
+{#if launcherMissing}
+  <Modal title={t('play.noLauncherTitle')} onclose={() => (launcherMissing = false)}>
+    <p class="muted">{t('play.noLauncher')}</p>
+    <div class="modal-actions">
+      <button class="btn" onclick={() => { launcherMissing = false; ui.view = 'settings' }}>{t('nav.settings')}</button>
+      <button class="btn primary" onclick={() => OpenURL('https://www.minecraft.net/download')}>{t('play.getLauncher')}</button>
+    </div>
+  </Modal>
+{/if}
+
 <style>
   .page { padding: 20px 32px 28px; }
   .back { background: none; border: none; color: var(--text-dim); cursor: pointer; padding: 4px 0; margin-bottom: 10px; font-size: 13px; }
@@ -76,4 +101,6 @@
   .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   h2.label { font-size: 12px; }
+  .play { padding: 10px 22px; font-size: 12px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
 </style>
