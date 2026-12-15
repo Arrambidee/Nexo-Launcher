@@ -41,10 +41,19 @@ Read this first at the start of every session.
   `content.Identify` (Modrinth by SHA1, then CurseForge by fingerprint). Styled confirm dialog replaces
   window.confirm.
 
+- **M6 Modpacks**: `internal/modpack` reads/writes Modrinth `.mrpack` (download hosts whitelisted, sha1
+  checked, client-unsupported files skipped) and CurseForge `.zip` (manifest + modlist.html credits; files
+  with distribution off go to a "get these by hand" list). Mods from the other platform travel in
+  `nexo-external.json`. Exports never contain jars (overrides = config folders + options.txt only);
+  plain-folder export is a full local backup with `nexo-instance.json`. Folder import also reads the
+  CurseForge app's `minecraftinstance.json`. Browse can install packs directly. Tested live with
+  Fabulously Optimized (51 files) and re-exported to .mrpack.
+
 ## Next
-- M6 Modpacks.
+- M7 Updates.
 
 ## Known issues
+- CurseForge pack import/export only tested with fakes (needs the key).
 - CurseForge fingerprint lookup not tried live yet (needs the key).
 - Bridge mode not tried end-to-end on Esteban's PC: the official launcher is not installed there.
   Loader install + profile writing were tested live against a fake .minecraft folder.

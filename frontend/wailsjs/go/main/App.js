@@ -14,6 +14,10 @@ export function DeleteInstance(arg1) {
   return window['go']['main']['App']['DeleteInstance'](arg1);
 }
 
+export function ExportInstance(arg1, arg2) {
+  return window['go']['main']['App']['ExportInstance'](arg1, arg2);
+}
+
 export function GetAppInfo() {
   return window['go']['main']['App']['GetAppInfo']();
 }
@@ -42,8 +46,16 @@ export function IdentifyContent(arg1) {
   return window['go']['main']['App']['IdentifyContent'](arg1);
 }
 
+export function ImportPack(arg1, arg2) {
+  return window['go']['main']['App']['ImportPack'](arg1, arg2);
+}
+
 export function InstallContent(arg1) {
   return window['go']['main']['App']['InstallContent'](arg1);
+}
+
+export function InstallModpack(arg1) {
+  return window['go']['main']['App']['InstallModpack'](arg1);
 }
 
 export function ListInstances() {
@@ -62,6 +74,14 @@ export function OpenURL(arg1) {
   return window['go']['main']['App']['OpenURL'](arg1);
 }
 
+export function PickPackFile() {
+  return window['go']['main']['App']['PickPackFile']();
+}
+
+export function PickPackFolder() {
+  return window['go']['main']['App']['PickPackFolder']();
+}
+
 export function PlayInstance(arg1) {
   return window['go']['main']['App']['PlayInstance'](arg1);
 }
@@ -70,8 +90,16 @@ export function PrepareInstance(arg1) {
   return window['go']['main']['App']['PrepareInstance'](arg1);
 }
 
+export function PreviewPack(arg1) {
+  return window['go']['main']['App']['PreviewPack'](arg1);
+}
+
 export function RemoveContent(arg1, arg2, arg3) {
   return window['go']['main']['App']['RemoveContent'](arg1, arg2, arg3);
+}
+
+export function RevealFile(arg1) {
+  return window['go']['main']['App']['RevealFile'](arg1);
 }
 
 export function SaveConfig(arg1) {

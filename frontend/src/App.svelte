@@ -6,6 +6,7 @@
   import Settings from './views/Settings.svelte'
   import { onMount } from 'svelte'
   import Modal from './components/Modal.svelte'
+  import { OpenURL } from '../wailsjs/go/main/App'
   import { ui, startEvents, refreshInstances, type View } from './lib/state.svelte'
 
   onMount(() => {
@@ -53,6 +54,21 @@
     {/if}
   </main>
 </div>
+
+{#if ui.manual}
+  {@const m = ui.manual}
+  <Modal title={t('pack.manualTitle', { name: m.title })} onclose={() => (ui.manual = null)}>
+    <p class="confirm-text">{t('pack.manualHint')}</p>
+    <ul class="manual-list">
+      {#each m.items as it}
+        <li>
+          {#if it.url}<a href={it.url} onclick={(e) => { e.preventDefault(); OpenURL(it.url) }}>{it.title} ↗</a>{:else}<b>{it.title}</b>{/if}
+          <div class="faint">{it.reason}</div>
+        </li>
+      {/each}
+    </ul>
+  </Modal>
+{/if}
 
 {#if ui.confirm}
   {@const c = ui.confirm}
@@ -159,6 +175,8 @@
     user-select: text;
   }
   .confirm-text { margin: 0 0 18px; color: var(--text-dim); line-height: 1.5; }
+  .manual-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; max-height: 50vh; overflow: auto; }
+  .manual-list .faint { font-size: 12px; }
   .confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
   :global(.btn.primary.danger-fill) { background: #c4234a; border-color: #c4234a; }
   .toast.ok { border-color: rgba(27, 217, 106, 0.5); }

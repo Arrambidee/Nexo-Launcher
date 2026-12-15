@@ -4,7 +4,7 @@
   import { compact, loaderLabel } from '../lib/format'
   import { ui, refreshInstances, toast } from '../lib/state.svelte'
   import Modal from '../components/Modal.svelte'
-  import { GetMinecraftVersions, InstallContent, OpenURL, Search } from '../../wailsjs/go/main/App'
+  import { GetMinecraftVersions, InstallContent, InstallModpack, OpenURL, Search } from '../../wailsjs/go/main/App'
   import type { content, main, search } from '../../wailsjs/go/models'
 
   const types = ['mod', 'modpack', 'resourcepack', 'shader'] as const
@@ -118,6 +118,26 @@
     }
   }
 
+  async function installPack(r: search.Result, source: 'modrinth' | 'curseforge') {
+    const ref = source === 'modrinth' ? r.modrinth : r.curseforge
+    if (!ref) return
+    if (source === 'curseforge' && !ref.distributionAllowed) {
+      OpenURL(ref.url)
+      return
+    }
+    installing[r.key] = true
+    try {
+      const inst = await InstallModpack({ source, projectId: ref.id, versionId: '', title: r.title } as main.PackRequest)
+      await refreshInstances()
+      ui.selected = inst.id
+      ui.view = 'instances'
+    } catch (e) {
+      toast(String(e), 'err')
+    } finally {
+      installing[r.key] = false
+    }
+  }
+
   function onTargetChange() {
     applyTarget()
     run()
@@ -215,7 +235,14 @@
         </div>
         <div class="install">
           {#if isPack}
-            <button class="btn small" disabled>{t('browse.installPack')}</button>
+            {#if installing[r.key]}
+              <span class="faint">{t('pack.installing')}</span>
+            {:else if r.modrinth && r.curseforge}
+              <button class="btn small mr" onclick={() => installPack(r, 'modrinth')}>{t('browse.installPack')} · MR</button>
+              <button class="btn small cf" onclick={() => installPack(r, 'curseforge')}>{t('browse.installPack')} · CF</button>
+            {:else}
+              <button class="btn small primary" onclick={() => installPack(r, r.modrinth ? 'modrinth' : 'curseforge')}>{t('browse.installPack')}</button>
+            {/if}
           {:else if installing[r.key]}
             <span class="faint">{t('browse.installing')}</span>
           {:else if installedFrom(r)}

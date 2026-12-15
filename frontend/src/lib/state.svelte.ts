@@ -26,6 +26,7 @@ export const ui = $state({
   /** Running/finished background jobs by id. */
   jobs: {} as Record<string, JobEvent>,
   toast: null as null | { text: string; kind: 'ok' | 'err' | 'info' },
+  manual: null as null | { title: string; items: { title: string; url: string; reason: string }[] },
   confirm: null as null | { text: string; danger: boolean; resolve: (ok: boolean) => void },
 })
 
@@ -61,6 +62,9 @@ export function jobFor(instanceId: string): JobEvent | undefined {
 }
 
 export function startEvents() {
+  EventsOn('manual', (ev: { title: string; items: { title: string; url: string; reason: string }[] }) => {
+    ui.manual = ev
+  })
   EventsOn('job', (ev: JobEvent) => {
     ui.jobs[ev.id] = ev
     if (ev.state !== 'running') {

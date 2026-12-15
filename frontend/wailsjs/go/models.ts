@@ -328,6 +328,75 @@ export namespace main {
 	        this.loaderVersion = source["loaderVersion"];
 	    }
 	}
+	export class PackRequest {
+	    source: string;
+	    projectId: string;
+	    versionId: string;
+	    title: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new PackRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.source = source["source"];
+	        this.projectId = source["projectId"];
+	        this.versionId = source["versionId"];
+	        this.title = source["title"];
+	    }
+	}
+
+}
+
+export namespace modpack {
+	
+	export class ExportResult {
+	    path: string;
+	    referenced: number;
+	    external: number;
+	    left: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new ExportResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.path = source["path"];
+	        this.referenced = source["referenced"];
+	        this.external = source["external"];
+	        this.left = source["left"];
+	    }
+	}
+	export class Pack {
+	    format: string;
+	    name: string;
+	    version: string;
+	    summary: string;
+	    author: string;
+	    gameVersion: string;
+	    loader: string;
+	    loaderVersion: string;
+	    modCount: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Pack(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.format = source["format"];
+	        this.name = source["name"];
+	        this.version = source["version"];
+	        this.summary = source["summary"];
+	        this.author = source["author"];
+	        this.gameVersion = source["gameVersion"];
+	        this.loader = source["loader"];
+	        this.loaderVersion = source["loaderVersion"];
+	        this.modCount = source["modCount"];
+	    }
+	}
 
 }
 

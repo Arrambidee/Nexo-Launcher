@@ -5,7 +5,7 @@
   import Progress from './Progress.svelte'
   import ContentList from './ContentList.svelte'
   import Modal from './Modal.svelte'
-  import { DeleteInstance, OpenInstanceFolder, OpenURL, PlayInstance, PrepareInstance } from '../../wailsjs/go/main/App'
+  import { DeleteInstance, ExportInstance, RevealFile, OpenInstanceFolder, OpenURL, PlayInstance, PrepareInstance } from '../../wailsjs/go/main/App'
   import type { instance } from '../../wailsjs/go/models'
 
   let { inst, onback }: { inst: instance.Instance; onback: () => void } = $props()
@@ -43,6 +43,26 @@
     }
   }
 
+  let exporting = $state(false)
+  let exportBusy = $state(false)
+
+  async function doExport(format: string) {
+    exportBusy = true
+    try {
+      const res = await ExportInstance(inst.id, format)
+      if (!res) return
+      exporting = false
+      if (format === 'folder') toast(t('pack.backupDone'), 'ok')
+      else toast(t('pack.exported', { ref: res.referenced, ext: res.external }), 'ok')
+      if (res.left.length > 0) toast(t('pack.left', { names: res.left.join(', ') }), 'info')
+      RevealFile(res.path)
+    } catch (e) {
+      toast(String(e), 'err')
+    } finally {
+      exportBusy = false
+    }
+  }
+
   function browse() {
     ui.view = 'browse'
   }
@@ -68,6 +88,7 @@
         {#if !inst.ready}
           <button class="btn" onclick={prepare}>{t('instances.prepare')}</button>
         {/if}
+        <button class="btn" onclick={() => (exporting = true)}>{t('pack.export')}</button>
         <button class="btn" onclick={() => OpenInstanceFolder(inst.id)}>{t('instances.openFolder')}</button>
         <button class="btn danger" onclick={remove}>{t('instances.delete')}</button>
       {/if}
@@ -80,6 +101,17 @@
   </div>
   <ContentList {inst} />
 </section>
+
+{#if exporting}
+  <Modal title={t('pack.export') + ' · ' + inst.name} onclose={() => (exporting = false)}>
+    <p class="muted export-hint">{t('pack.exportHint')}</p>
+    <div class="export-options">
+      <button class="btn" disabled={exportBusy} onclick={() => doExport('mrpack')}>{t('pack.exportMr')}</button>
+      <button class="btn" disabled={exportBusy} onclick={() => doExport('curseforge')}>{t('pack.exportCf')}</button>
+      <button class="btn" disabled={exportBusy} onclick={() => doExport('folder')}>{t('pack.exportFolder')}</button>
+    </div>
+  </Modal>
+{/if}
 
 {#if launcherMissing}
   <Modal title={t('play.noLauncherTitle')} onclose={() => (launcherMissing = false)}>
@@ -102,5 +134,7 @@
   .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   h2.label { font-size: 12px; }
   .play { padding: 10px 22px; font-size: 12px; }
+  .export-hint { font-size: 13px; line-height: 1.5; margin: 0 0 16px; }
+  .export-options { display: flex; flex-direction: column; gap: 8px; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
 </style>
