@@ -46,6 +46,10 @@ export function GetInstance(arg1) {
   return window['go']['main']['App']['GetInstance'](arg1);
 }
 
+export function GetInstanceIcon(arg1) {
+  return window['go']['main']['App']['GetInstanceIcon'](arg1);
+}
+
 export function GetLauncherStatus() {
   return window['go']['main']['App']['GetLauncherStatus']();
 }
@@ -98,6 +102,10 @@ export function OpenURL(arg1) {
   return window['go']['main']['App']['OpenURL'](arg1);
 }
 
+export function PickInstanceIcon(arg1) {
+  return window['go']['main']['App']['PickInstanceIcon'](arg1);
+}
+
 export function PickPackFile() {
   return window['go']['main']['App']['PickPackFile']();
 }
@@ -130,6 +138,10 @@ export function RemoveContent(arg1, arg2, arg3) {
   return window['go']['main']['App']['RemoveContent'](arg1, arg2, arg3);
 }
 
+export function ResetInstanceIcon(arg1) {
+  return window['go']['main']['App']['ResetInstanceIcon'](arg1);
+}
+
 export function ResetSkin() {
   return window['go']['main']['App']['ResetSkin']();
 }
@@ -156,6 +168,10 @@ export function SetCape(arg1) {
 
 export function SetContentEnabled(arg1, arg2, arg3, arg4) {
   return window['go']['main']['App']['SetContentEnabled'](arg1, arg2, arg3, arg4);
+}
+
+export function SetInstanceIcon(arg1, arg2) {
+  return window['go']['main']['App']['SetInstanceIcon'](arg1, arg2);
 }
 
 export function StartLogin() {

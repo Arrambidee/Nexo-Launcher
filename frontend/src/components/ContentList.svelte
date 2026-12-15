@@ -5,9 +5,23 @@
   import { refreshInstances, toast, ask } from '../lib/state.svelte'
   import { AddContentFiles, IdentifyContent, OpenURL, RemoveContent, SetContentEnabled, SyncInstance } from '../../wailsjs/go/main/App'
   import { OnFileDrop, OnFileDropOff } from '../../wailsjs/runtime/runtime'
-  import type { instance } from '../../wailsjs/go/models'
+  import type { content, instance } from '../../wailsjs/go/models'
+  import SourceBadge from './SourceBadge.svelte'
 
-  let { inst }: { inst: instance.Instance } = $props()
+  let {
+    inst,
+    updates = {},
+    busy: jobBusy = false,
+    onupdate,
+  }: {
+    inst: instance.Instance
+    updates?: Record<string, content.Update>
+    busy?: boolean
+    onupdate?: (list: content.Update[]) => void
+  } = $props()
+
+  const updateFor = (c: instance.Content) => updates[c.type + '|' + c.fileName.toLowerCase()]
+  const pending = $derived(Object.values(updates).filter((u) => u.allowed))
 
   const tabs = ['mod', 'resourcepack', 'shader'] as const
   let tab: (typeof tabs)[number] = $state('mod')
@@ -83,6 +97,9 @@
     {/each}
   </div>
   <input class="input search" placeholder={t('content.filter')} bind:value={filter} />
+  {#if pending.length > 1 && !jobBusy}
+    <button class="btn small upd-all" onclick={() => onupdate?.(pending)}>↑ {t('updates.all', { n: pending.length })}</button>
+  {/if}
   {#if manualCount > 0}
     <button class="btn small" onclick={identify} disabled={busy} title={t('content.identifyHint')}>{t('content.identify', { n: manualCount })}</button>
   {/if}
@@ -108,7 +125,15 @@
           </div>
           <div class="faint file">{c.fileName}{c.versionNumber ? ` · ${c.versionNumber}` : ''}{c.size ? ` · ${bytes(c.size)}` : ''}</div>
         </div>
-        <span class="tag {c.source}">{t(`browse.tag.${c.source}` as StringKey)}</span>
+        {#if updateFor(c) && !jobBusy}
+          {@const u = updateFor(c)}
+          {#if u.allowed}
+            <button class="btn small upd" onclick={() => onupdate?.([u])} title={t('updates.versionHint', { from: u.fromVersion || '?', to: u.toVersion })}>↑ {t('updates.one')}</button>
+          {:else}
+            <a class="btn small upd" href={u.pageUrl} onclick={(e) => open(u.pageUrl, e)} title={t('updates.manualHint')}>{t('updates.getManual')}</a>
+          {/if}
+        {/if}
+        <SourceBadge source={c.source} />
         <button class="icon-btn" onclick={() => remove(c)} title={t('content.remove')} aria-label={t('content.remove')}>
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>
         </button>
@@ -128,7 +153,7 @@
   .tab:last-child { border-right: none; }
   .tab.active { background: var(--violet); color: #fff; }
   .n { opacity: 0.7; margin-left: 4px; }
-  .search { width: 220px; padding: 6px 10px; }
+  .search { width: 180px; padding: 6px 10px; flex: 0 1 180px; }
   .drop {
     border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 8px; text-align: center;
     color: var(--text-faint); font-size: 12px; margin-bottom: 10px; transition: all 0.12s;
@@ -146,7 +171,7 @@
   .title a, .plain { color: var(--text); font-weight: 600; }
   .title span { font-size: 12px; }
   .dep { font-style: italic; }
-  .file { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .switch {
     width: 32px; height: 18px; border-radius: 9px; border: 1px solid var(--line-strong);
     background: var(--bg-1); position: relative; cursor: pointer; flex-shrink: 0; padding: 0;
@@ -154,6 +179,9 @@
   .switch span { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 2px; background: var(--text-faint); transition: left 0.12s; }
   .switch.on { background: var(--violet); border-color: var(--violet); }
   .switch.on span { left: 16px; background: #fff; }
+  .upd { border-color: rgba(27, 217, 106, 0.55); color: #8ff0b8; background: rgba(27, 217, 106, 0.08); text-decoration: none; }
+  .upd:hover:not(:disabled) { border-color: var(--modrinth) !important; background: rgba(27, 217, 106, 0.16) !important; text-decoration: none; }
+  .upd-all { border-color: rgba(27, 217, 106, 0.55); color: #8ff0b8; }
   .icon-btn { background: none; border: none; color: var(--text-faint); cursor: pointer; padding: 4px; }
   .icon-btn:hover { color: var(--danger); }
 </style>

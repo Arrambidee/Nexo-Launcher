@@ -290,6 +290,7 @@ export namespace instance {
 	    created: any;
 	    // Go type: time
 	    lastPlayed?: any;
+	    icon?: string;
 	    content: Content[];
 	    pack?: PackInfo;
 	
@@ -310,6 +311,7 @@ export namespace instance {
 	        this.ready = source["ready"];
 	        this.created = this.convertValues(source["created"], null);
 	        this.lastPlayed = this.convertValues(source["lastPlayed"], null);
+	        this.icon = source["icon"];
 	        this.content = this.convertValues(source["content"], Content);
 	        this.pack = this.convertValues(source["pack"], PackInfo);
 	    }

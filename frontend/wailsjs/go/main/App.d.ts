@@ -31,6 +31,8 @@ export function GetConfig():Promise<config.Config>;
 
 export function GetInstance(arg1:string):Promise<instance.Instance>;
 
+export function GetInstanceIcon(arg1:string):Promise<string>;
+
 export function GetLauncherStatus():Promise<main.LauncherStatus>;
 
 export function GetLoaderVersions(arg1:string,arg2:string):Promise<Array<loader.Version>>;
@@ -57,6 +59,8 @@ export function OpenInstanceFolder(arg1:string):Promise<void>;
 
 export function OpenURL(arg1:string):Promise<void>;
 
+export function PickInstanceIcon(arg1:string):Promise<instance.Instance>;
+
 export function PickPackFile():Promise<string>;
 
 export function PickPackFolder():Promise<string>;
@@ -73,6 +77,8 @@ export function RefreshProfile():Promise<main.AccountInfo>;
 
 export function RemoveContent(arg1:string,arg2:string,arg3:string):Promise<instance.Instance>;
 
+export function ResetInstanceIcon(arg1:string):Promise<instance.Instance>;
+
 export function ResetSkin():Promise<main.AccountInfo>;
 
 export function RestoreBackup(arg1:string,arg2:string):Promise<instance.Instance>;
@@ -86,6 +92,8 @@ export function Search(arg1:search.Query):Promise<search.Response>;
 export function SetCape(arg1:string):Promise<main.AccountInfo>;
 
 export function SetContentEnabled(arg1:string,arg2:string,arg3:string,arg4:boolean):Promise<instance.Instance>;
+
+export function SetInstanceIcon(arg1:string,arg2:string):Promise<instance.Instance>;
 
 export function StartLogin():Promise<auth.DeviceCode>;
 

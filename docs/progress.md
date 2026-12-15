@@ -67,6 +67,14 @@ Read this first at the start of every session.
   - Direct launch itself was verified with the hidden `devOfflineLaunch` option: Fabulously Optimized
     (Minecraft 26.2, 49 mods) reached the title screen. Option restored to off afterwards.
 
+- **UI round after Esteban's first try**: the Instances sidebar item always opens the list; instance
+  pictures (pixel cube tinted by loader, or your own image, stored as `icon-*.png` in the instance folder);
+  Modrinth/CurseForge logos (from Simple Icons, CC0, rendered to PNG) instead of text tags; one Install
+  button that tries Modrinth first and falls back to CurseForge (both already filtered to the instance's
+  version and loader); "Add content" opens Browse locked to the instance with a back button; updates
+  show as a button on each item that has one, plus "Update all"; Backups moved to their own button;
+  darker backgrounds and brighter text.
+
 ## Next
 - Wait for Mojang approval, then try Microsoft sign-in + direct launch for real.
 - Try CurseForge features with Esteban's key (search, install, packs, fingerprints, updates).

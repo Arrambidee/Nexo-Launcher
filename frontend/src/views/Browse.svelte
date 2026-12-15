@@ -2,8 +2,9 @@
   import { onMount } from 'svelte'
   import { t, type StringKey } from '../lib/i18n'
   import { compact, loaderLabel } from '../lib/format'
-  import { ui, refreshInstances, toast } from '../lib/state.svelte'
+  import { ui, refreshInstances, toast, openInstance } from '../lib/state.svelte'
   import Modal from '../components/Modal.svelte'
+  import SourceBadge from '../components/SourceBadge.svelte'
   import { GetMinecraftVersions, InstallContent, InstallModpack, OpenURL, Search } from '../../wailsjs/go/main/App'
   import type { content, main, search } from '../../wailsjs/go/models'
 
@@ -93,21 +94,52 @@
     )
   }
 
-  async function install(r: search.Result, source: 'modrinth' | 'curseforge') {
+  const backTo = $derived(ui.instances.find((i) => i.id === ui.returnTo))
+
+  /**
+   * Sources to try, best first. Both sites already filter files to the instance's exact
+   * Minecraft version and loader, so the first one with a compatible file wins. Modrinth goes
+   * first because it never blocks downloads; CurseForge is the fallback.
+   */
+  function order(r: search.Result): ('modrinth' | 'curseforge')[] {
+    const out: ('modrinth' | 'curseforge')[] = []
+    if (r.modrinth) out.push('modrinth')
+    if (r.curseforge && !cfOff) out.push('curseforge')
+    return out
+  }
+
+  async function bestSource<T>(r: search.Result, fn: (source: 'modrinth' | 'curseforge', id: string) => Promise<T>): Promise<T | undefined> {
+    let lastErr: unknown = null
+    for (const source of order(r)) {
+      const ref = source === 'modrinth' ? r.modrinth! : r.curseforge!
+      if (source === 'curseforge' && !ref.distributionAllowed) {
+        // Rule: the author only allows downloads from CurseForge itself.
+        toast(t('browse.noDistribution'), 'info')
+        OpenURL(ref.url)
+        return undefined
+      }
+      try {
+        return await fn(source, ref.id)
+      } catch (e) {
+        lastErr = e
+      }
+    }
+    if (lastErr) throw lastErr
+    return undefined
+  }
+
+  async function install(r: search.Result) {
     if (!target) {
       toast(t('browse.needTarget'), 'err')
       return
     }
-    const ref = source === 'modrinth' ? r.modrinth : r.curseforge
-    if (!ref) return
-    if (source === 'curseforge' && !ref.distributionAllowed) {
-      OpenURL(ref.url)
-      return
-    }
     installing[r.key] = true
     try {
-      const res = await InstallContent({ instanceId: target.id, source, projectId: ref.id, versionId: '' } as main.InstallRequest)
+      const res = await bestSource(r, (source, projectId) =>
+        InstallContent({ instanceId: target.id, source, projectId, versionId: '' } as main.InstallRequest),
+      )
       await refreshInstances()
+      if (!res) return
       if (res.installed.length > 0) toast(t('browse.installed', { n: res.installed.length }), 'ok')
       else if (res.skipped.length > 0) toast(t('browse.alreadyInstalled'), 'info')
       if (res.manual.length > 0) manual = res.manual
@@ -118,19 +150,15 @@
     }
   }
 
-  async function installPack(r: search.Result, source: 'modrinth' | 'curseforge') {
-    const ref = source === 'modrinth' ? r.modrinth : r.curseforge
-    if (!ref) return
-    if (source === 'curseforge' && !ref.distributionAllowed) {
-      OpenURL(ref.url)
-      return
-    }
+  async function installPack(r: search.Result) {
     installing[r.key] = true
     try {
-      const inst = await InstallModpack({ source, projectId: ref.id, versionId: '', title: r.title } as main.PackRequest)
+      const inst = await bestSource(r, (source, projectId) =>
+        InstallModpack({ source, projectId, versionId: '', title: r.title } as main.PackRequest),
+      )
+      if (!inst) return
       await refreshInstances()
-      ui.selected = inst.id
-      ui.view = 'instances'
+      openInstance(inst.id)
     } catch (e) {
       toast(String(e), 'err')
     } finally {
@@ -151,6 +179,9 @@
 </script>
 
 <section class="page">
+  {#if backTo}
+    <button class="back" onclick={() => openInstance(backTo.id)}>← {t('browse.backTo', { name: backTo.name })}</button>
+  {/if}
   <header>
     <h1 class="heading">{t('browse.title')}</h1>
     {#if !isPack}
@@ -200,6 +231,9 @@
     </div>
   </div>
 
+  {#if target && !isPack && gameVersion === target.gameVersion}
+    <div class="notice lock">{t('browse.lockedHint', { version: target.gameVersion, loader: projectType === 'mod' ? loaderLabel(target.loader) : '' })}</div>
+  {/if}
   {#if cfOff}<div class="notice">{t('browse.cfOff')}</div>{/if}
   {#if isPack}<div class="notice">{t('browse.packHint')}</div>{/if}
   {#if mrError}<div class="notice err">{t('browse.mrError', { msg: mrError })}</div>{/if}
@@ -217,16 +251,12 @@
           <div class="title-row">
             <span class="title">{r.title}</span>
             <span class="faint by">{t('common.by')} {r.author}</span>
-            <span class="tag {r.source}">{t(`browse.tag.${r.source}` as StringKey)}</span>
+            <SourceBadge source={r.source} size={20} mrUrl={r.modrinth?.url ?? ''} cfUrl={r.curseforge?.url ?? ''} />
           </div>
           <p class="summary muted">{r.summary}</p>
           <div class="meta">
             <span class="faint">{t('browse.downloads', { n: compact(r.downloads) })}</span>
-            {#if r.modrinth}
-              <a href={r.modrinth.url} onclick={(e) => open(r.modrinth!.url, e)} class="src mr">Modrinth ↗</a>
-            {/if}
-            {#if r.curseforge}
-              <a href={r.curseforge.url} onclick={(e) => open(r.curseforge!.url, e)} class="src cf">CurseForge ↗</a>
+            {#if r.curseforge && !r.modrinth}
               {#if !r.curseforge.distributionAllowed}
                 <span class="warn" title={t('browse.noDistribution')}>⚠ {t('browse.noDistribution')}</span>
               {/if}
@@ -237,21 +267,15 @@
           {#if isPack}
             {#if installing[r.key]}
               <span class="faint">{t('pack.installing')}</span>
-            {:else if r.modrinth && r.curseforge}
-              <button class="btn small mr" onclick={() => installPack(r, 'modrinth')}>{t('browse.installPack')} · MR</button>
-              <button class="btn small cf" onclick={() => installPack(r, 'curseforge')}>{t('browse.installPack')} · CF</button>
             {:else}
-              <button class="btn small primary" onclick={() => installPack(r, r.modrinth ? 'modrinth' : 'curseforge')}>{t('browse.installPack')}</button>
+              <button class="btn small primary" onclick={() => installPack(r)}>{t('browse.installPack')}</button>
             {/if}
           {:else if installing[r.key]}
             <span class="faint">{t('browse.installing')}</span>
           {:else if installedFrom(r)}
             <span class="label ok">✓ {t('browse.alreadyInstalled')}</span>
-          {:else if r.modrinth && r.curseforge}
-            <button class="btn small mr" onclick={() => install(r, 'modrinth')} disabled={!target} title={t('browse.installFrom', { src: 'Modrinth' })}>{t('browse.install')} · MR</button>
-            <button class="btn small cf" onclick={() => install(r, 'curseforge')} disabled={!target} title={t('browse.installFrom', { src: 'CurseForge' })}>{t('browse.install')} · CF</button>
           {:else}
-            <button class="btn small primary" onclick={() => install(r, r.modrinth ? 'modrinth' : 'curseforge')} disabled={!target}>{t('browse.install')}</button>
+            <button class="btn small primary" onclick={() => install(r)} disabled={!target} title={target ? '' : t('browse.needTarget')}>{t('browse.install')}</button>
           {/if}
         </div>
       </article>
@@ -282,7 +306,10 @@
 {/if}
 
 <style>
-  .page { padding: 28px 32px; }
+  .page { padding: 20px 32px 28px; }
+  .back { background: none; border: none; color: var(--text-dim); cursor: pointer; padding: 4px 0; margin-bottom: 10px; font-size: 13px; }
+  .back:hover { color: var(--text); }
+  .notice.lock { border-color: rgba(154, 99, 255, 0.4); color: var(--text); }
   header { margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
   .target { display: flex; align-items: center; gap: 10px; }
   .controls { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
@@ -313,15 +340,11 @@
   .title-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .title { font-weight: 600; font-size: 15px; }
   .by { font-size: 12.5px; }
-  .summary { margin: 3px 0 6px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .summary { margin: 3px 0 6px; font-size: 13px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .meta { display: flex; gap: 14px; font-size: 12px; align-items: center; flex-wrap: wrap; }
-  .src.mr { color: var(--modrinth); }
-  .src.cf { color: var(--curseforge); }
   .warn { color: #ffcf66; }
   .install { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; flex-shrink: 0; }
-  .install .btn.mr:hover:not(:disabled) { border-color: var(--modrinth); }
-  .install .btn.cf:hover:not(:disabled) { border-color: var(--curseforge); }
-  .install .ok { color: var(--modrinth); font-size: 9.5px; }
+  .install .ok { color: var(--modrinth); font-size: 10.5px; }
   .empty { text-align: center; padding: 24px; }
   .more { align-self: center; margin: 10px 0 20px; }
   .manual { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; }

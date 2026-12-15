@@ -1,13 +1,18 @@
 <script lang="ts">
-  import { t, type StringKey } from '../lib/i18n'
+  import { onMount } from 'svelte'
+  import { t } from '../lib/i18n'
   import { loaderLabel } from '../lib/format'
   import { ui, refreshInstances, jobFor, toast, ask } from '../lib/state.svelte'
   import Progress from './Progress.svelte'
   import ContentList from './ContentList.svelte'
   import Modal from './Modal.svelte'
-  import Updates from './Updates.svelte'
-  import { GetConfig, DeleteInstance, ExportInstance, RevealFile, OpenInstanceFolder, OpenURL, PlayInstance, PrepareInstance } from '../../wailsjs/go/main/App'
-  import type { instance } from '../../wailsjs/go/models'
+  import Backups from './Backups.svelte'
+  import InstanceArt from './InstanceArt.svelte'
+  import {
+    ApplyUpdates, CheckUpdates, GetConfig, DeleteInstance, ExportInstance, RevealFile, OpenInstanceFolder,
+    OpenURL, PickInstanceIcon, PlayInstance, PrepareInstance, ResetInstanceIcon,
+  } from '../../wailsjs/go/main/App'
+  import type { content, instance } from '../../wailsjs/go/models'
 
   let { inst, onback }: { inst: instance.Instance; onback: () => void } = $props()
   const job = $derived(jobFor(inst.id))
@@ -45,8 +50,66 @@
     }
   }
 
+  // Picture
+  let picMenu = $state(false)
+  async function changeImage() {
+    picMenu = false
+    try {
+      if (await PickInstanceIcon(inst.id)) await refreshInstances()
+    } catch (e) {
+      toast(String(e), 'err')
+    }
+  }
+  async function defaultImage() {
+    picMenu = false
+    try {
+      await ResetInstanceIcon(inst.id)
+      await refreshInstances()
+    } catch (e) {
+      toast(String(e), 'err')
+    }
+  }
+
+  // Updates: checked in the background, shown as a button on each item that has one.
+  let updates: Record<string, content.Update> = $state({})
+  const updateKey = (type: string, fileName: string) => type + '|' + fileName.toLowerCase()
+
+  async function checkUpdates() {
+    try {
+      const ups = (await CheckUpdates(inst.id)) ?? []
+      const m: Record<string, content.Update> = {}
+      for (const u of ups) if (!u.cross) m[updateKey(u.type, u.fileName)] = u
+      updates = m
+      await refreshInstances()
+    } catch {
+      // Offline or an API hiccup: just show no update buttons.
+    }
+  }
+
+  async function applyUpdates(list: content.Update[]) {
+    const ok = list.filter((u) => u.allowed)
+    if (ok.length === 0) return
+    try {
+      await ApplyUpdates(inst.id, ok)
+      for (const u of ok) delete updates[updateKey(u.type, u.fileName)]
+      toast(ok.length === 1 ? t('updates.started', { name: ok[0].title }) : t('updates.startedAll', { n: ok.length }), 'info')
+    } catch (e) {
+      toast(String(e), 'err')
+    }
+  }
+
+  // Check again once a job on this instance (install, update, restore) finishes.
+  let hadJob = false
+  $effect(() => {
+    const running = !!job
+    if (hadJob && !running) checkUpdates()
+    hadJob = running
+  })
+
+  onMount(checkUpdates)
+
   let exporting = $state(false)
-  let updating = $state(false)
+  let showBackups = $state(false)
   let exportBusy = $state(false)
 
   async function doExport(format: string) {
@@ -67,6 +130,8 @@
   }
 
   function browse() {
+    ui.returnTo = inst.id
+    ui.selected = inst.id
     ui.view = 'browse'
   }
 </script>
@@ -75,6 +140,18 @@
   <button class="back" onclick={onback}>← {t('instances.back')}</button>
 
   <header class="card">
+    <div class="pic">
+      <button class="pic-btn" onclick={() => (inst.icon ? (picMenu = !picMenu) : changeImage())} title={t('instances.changeImage')}>
+        <InstanceArt {inst} size={92} />
+        <span class="pic-hint">{t('instances.changeImage')}</span>
+      </button>
+      {#if picMenu}
+        <div class="pic-menu card">
+          <button onclick={changeImage}>{t('instances.changeImage')}</button>
+          <button onclick={defaultImage}>{t('instances.defaultImage')}</button>
+        </div>
+      {/if}
+    </div>
     <div class="info">
       <h1 class="heading">{inst.name}</h1>
       <div class="meta">
@@ -91,8 +168,8 @@
         {#if !inst.ready}
           <button class="btn" onclick={prepare}>{t('instances.prepare')}</button>
         {/if}
-        <button class="btn" onclick={() => (updating = true)}>{t('updates.button')}</button>
         <button class="btn" onclick={() => (exporting = true)}>{t('pack.export')}</button>
+        <button class="btn" onclick={() => (showBackups = true)}>{t('updates.backups')}</button>
         <button class="btn" onclick={() => OpenInstanceFolder(inst.id)}>{t('instances.openFolder')}</button>
         <button class="btn danger" onclick={remove}>{t('instances.delete')}</button>
       {/if}
@@ -101,13 +178,15 @@
 
   <div class="section-head">
     <h2 class="label">{t('instances.content')}</h2>
-    <button class="btn small" onclick={browse}>+ {t('instances.browseFor')}</button>
+    <button class="btn small primary" onclick={browse}>+ {t('instances.browseFor')}</button>
   </div>
-  <ContentList {inst} />
+  <ContentList {inst} {updates} busy={!!job} onupdate={applyUpdates} />
 </section>
 
-{#if updating}
-  <Updates {inst} onclose={() => (updating = false)} />
+<svelte:window onclick={(e) => { if (picMenu && !(e.target as HTMLElement).closest('.pic')) picMenu = false }} />
+
+{#if showBackups}
+  <Backups {inst} onclose={() => (showBackups = false)} />
 {/if}
 
 {#if exporting}
@@ -135,10 +214,23 @@
   .page { padding: 20px 32px 28px; }
   .back { background: none; border: none; color: var(--text-dim); cursor: pointer; padding: 4px 0; margin-bottom: 10px; font-size: 13px; }
   .back:hover { color: var(--text); }
-  header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 22px; margin-bottom: 22px; flex-wrap: wrap; }
-  .meta { display: flex; gap: 16px; margin-top: 8px; }
+  header { display: flex; align-items: center; gap: 20px; padding: 18px 20px; margin-bottom: 22px; flex-wrap: wrap; }
+  .info { flex: 1; min-width: 200px; }
+  .meta { display: flex; gap: 16px; margin-top: 8px; flex-wrap: wrap; }
   .meta .ok { color: var(--modrinth); }
   .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .pic { position: relative; }
+  .pic-btn { position: relative; padding: 0; border: none; background: none; cursor: pointer; display: block; border-radius: var(--radius); }
+  .pic-hint {
+    position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 6px;
+    background: rgba(5, 1, 18, 0.78); color: var(--text); border-radius: var(--radius);
+    font-family: var(--font-label); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase;
+    opacity: 0; transition: opacity 0.12s;
+  }
+  .pic-btn:hover .pic-hint { opacity: 1; }
+  .pic-menu { position: absolute; top: 100%; left: 0; margin-top: 6px; z-index: 20; display: flex; flex-direction: column; padding: 4px; min-width: 190px; background: var(--bg-2); }
+  .pic-menu button { background: none; border: none; text-align: left; padding: 8px 10px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+  .pic-menu button:hover { background: var(--violet-soft); }
   .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   h2.label { font-size: 12px; }
   .play { padding: 10px 22px; font-size: 12px; }

@@ -1,5 +1,5 @@
 import { EventsOn } from '../../wailsjs/runtime/runtime'
-import { ListInstances } from '../../wailsjs/go/main/App'
+import { GetInstanceIcon, ListInstances } from '../../wailsjs/go/main/App'
 import type { instance } from '../../wailsjs/go/models'
 import { t } from './i18n'
 
@@ -22,6 +22,10 @@ export const ui = $state({
   view: 'instances' as View,
   /** Instance opened in the Instances view and used as Browse's install target. */
   selected: '' as string,
+  /** Instance to go back to from Browse (set by "Add content"). */
+  returnTo: '' as string,
+  /** Custom instance pictures as data URLs, keyed by "<id>:<icon file>". */
+  icons: {} as Record<string, string>,
   instances: [] as instance.Instance[],
   /** Running/finished background jobs by id. */
   jobs: {} as Record<string, JobEvent>,
@@ -47,6 +51,25 @@ export function ask(text: string, danger = true): Promise<boolean> {
 export async function refreshInstances() {
   ui.instances = (await ListInstances()) ?? []
   if (ui.selected && !ui.instances.some((i) => i.id === ui.selected)) ui.selected = ''
+}
+
+const iconLoads = new Set<string>()
+
+/** Loads an instance's custom picture once; read it from ui.icons. */
+export function loadIcon(id: string, icon: string) {
+  const key = id + ':' + icon
+  if (!icon || iconLoads.has(key)) return
+  iconLoads.add(key)
+  GetInstanceIcon(id)
+    .then((url) => (ui.icons[key] = url))
+    .catch(() => iconLoads.delete(key))
+}
+
+/** Opens an instance's page (or the list when id is empty). */
+export function openInstance(id: string) {
+  ui.selected = id
+  ui.returnTo = ''
+  ui.view = 'instances'
 }
 
 let toastTimer: ReturnType<typeof setTimeout>

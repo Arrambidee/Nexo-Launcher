@@ -8,7 +8,7 @@
   import { onMount } from 'svelte'
   import Modal from './components/Modal.svelte'
   import { OpenURL } from '../wailsjs/go/main/App'
-  import { ui, startEvents, refreshInstances, type View } from './lib/state.svelte'
+  import { ui, startEvents, refreshInstances, openInstance, type View } from './lib/state.svelte'
 
   onMount(() => {
     startEvents()
@@ -32,7 +32,7 @@
 
     <nav>
       {#each nav as item}
-        <button class="nav-item" class:active={ui.view === item.id} onclick={() => (ui.view = item.id)}>
+        <button class="nav-item" class:active={ui.view === item.id} onclick={() => (item.id === 'instances' ? openInstance('') : (ui.view = item.id))}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
             <path d={item.icon} />
           </svg>
@@ -99,7 +99,7 @@
   .sidebar {
     display: flex;
     flex-direction: column;
-    background: linear-gradient(180deg, var(--bg-2), var(--bg-0));
+    background: linear-gradient(180deg, #0c0330, #05010f);
     border-right: 1px solid var(--line);
     padding: 18px 12px;
   }
@@ -128,8 +128,8 @@
     background: none;
     color: var(--text-dim);
     font-family: var(--font-label);
-    font-size: 11px;
-    font-weight: 500;
+    font-size: 11.5px;
+    font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     text-align: left;
@@ -167,9 +167,9 @@
     position: relative;
     overflow: auto;
     background:
-      linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px) 0 0 / 32px 32px,
-      linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px) 0 0 / 32px 32px,
-      radial-gradient(ellipse at 70% -10%, rgba(123, 47, 247, 0.22), transparent 60%),
+      linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px) 0 0 / 32px 32px,
+      radial-gradient(ellipse at 70% -10%, rgba(123, 47, 247, 0.12), transparent 55%),
       var(--bg-0);
   }
   .toast {

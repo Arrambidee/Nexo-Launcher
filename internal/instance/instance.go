@@ -71,7 +71,9 @@ type Instance struct {
 	Ready         bool      `json:"ready"`
 	Created       time.Time `json:"created"`
 	LastPlayed    time.Time `json:"lastPlayed,omitempty"`
-	Content       []Content `json:"content"`
+	// Icon is an image file inside the instance folder chosen by the user (empty = default art).
+	Icon    string    `json:"icon,omitempty"`
+	Content []Content `json:"content"`
 	// Pack remembers where a modpack instance came from (for updates and export).
 	Pack *PackInfo `json:"pack,omitempty"`
 }

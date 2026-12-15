@@ -1,16 +1,18 @@
 :root {
   --violet: #7b2ff7;
   --violet-hi: #9a63ff;
-  --violet-soft: rgba(123, 47, 247, 0.18);
-  --bg-0: #0c0424;
-  --bg-1: #110634;
-  --bg-2: #160740;
-  --bg-3: #1f0c55;
-  --line: rgba(201, 180, 255, 0.12);
-  --line-strong: rgba(201, 180, 255, 0.24);
-  --text: #f4f1ff;
-  --text-dim: #b4a6dc;
-  --text-faint: #7d70a8;
+  --violet-soft: rgba(123, 47, 247, 0.2);
+  /* Darker than the brand range on purpose: text and logos stand out more. */
+  --bg-0: #06011a;
+  --bg-1: #0a0322;
+  --bg-2: #0f052d;
+  --bg-3: #19093f;
+  --card: #0c0427;
+  --line: rgba(201, 180, 255, 0.13);
+  --line-strong: rgba(201, 180, 255, 0.26);
+  --text: #f6f3ff;
+  --text-dim: #cdc3ec;
+  --text-faint: #9d92c6;
   --modrinth: #1bd96a;
   --curseforge: #f16436;
   --danger: #ff5577;
@@ -82,10 +84,10 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 }
 .btn:hover:not(:disabled) { border-color: var(--violet-hi); background: var(--bg-3); }
 .btn:disabled { opacity: 0.45; cursor: default; }
-.btn.primary { background: var(--violet); border-color: var(--violet); color: #fff; }
+.btn.primary { background: var(--violet); border-color: var(--violet); color: #fff; font-weight: 600; }
 .btn.primary:hover:not(:disabled) { background: #8c45ff; }
 .btn.danger:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
-.btn.small { padding: 5px 10px; font-size: 10px; }
+.btn.small { padding: 6px 11px; font-size: 10.5px; }
 
 .input {
   width: 100%;
@@ -96,6 +98,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
   outline: none;
   user-select: text;
 }
+.input::placeholder { color: var(--text-faint); }
 .input:focus { border-color: var(--violet); box-shadow: 0 0 0 3px var(--violet-soft); }
 
 select.input { cursor: pointer; }
@@ -103,7 +106,8 @@ select.input { cursor: pointer; }
 .card {
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: linear-gradient(180deg, rgba(31, 12, 85, 0.55), rgba(22, 7, 64, 0.55));
+  background: var(--card);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02) inset;
 }
 
 .tag {
@@ -111,7 +115,7 @@ select.input { cursor: pointer; }
   padding: 1px 7px;
   border-radius: 3px;
   font-family: var(--font-label);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
