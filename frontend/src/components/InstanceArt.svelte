@@ -63,7 +63,7 @@
   })
 </script>
 
-<div class="art" class:fixed={size > 0} style={size > 0 ? `width:${size}px;height:${size}px` : ''}>
+<div class="art {inst.loader}" class:fixed={size > 0} style={size > 0 ? `width:${size}px;height:${size}px` : ''}>
   {#if custom}
     <img src={custom} alt="" />
   {:else}
@@ -76,10 +76,21 @@
 <style>
   .art {
     position: relative; overflow: hidden; display: grid; place-items: center;
-    background: radial-gradient(circle at 50% 38%, rgba(123, 47, 247, 0.28), rgba(10, 10, 14, 0.9) 70%);
+    /* Banner color by loader (abstract gradients, no official art). */
+    background: linear-gradient(135deg, #172554 0%, #1d4ed8 60%, #0284c7 100%);
     width: 100%; height: 100%;
   }
-  .art.fixed { border-radius: 20px; border: 1px solid var(--line); flex-shrink: 0; }
+  .art.fabric { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%); }
+  .art.quilt { background: linear-gradient(135deg, #3b0764 0%, #6b21a8 55%, #a21caf 100%); }
+  .art.forge { background: linear-gradient(135deg, #431407 0%, #9a3412 50%, #b45309 100%); }
+  .art.neoforge { background: linear-gradient(135deg, #064e3b 0%, #047857 55%, #0d9488 100%); }
+  /* A faint light so the cube sits on something. */
+  .art::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.14), transparent 60%);
+  }
+  .art.fixed { border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, 0.15); flex-shrink: 0; }
+  img, svg { position: relative; }
   img { width: 100%; height: 100%; object-fit: cover; display: block; }
   svg { width: 62%; height: 62%; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)); shape-rendering: crispEdges; }
   .art:not(.fixed) svg { width: auto; height: 70%; }

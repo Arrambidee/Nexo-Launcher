@@ -32,85 +32,120 @@
 </script>
 
 <section class="page">
-  <header><h1 class="heading">{t('settings.title')}</h1></header>
+  <header>
+    <div>
+      <h1 class="heading">{t('settings.title')}</h1>
+      <p class="subheading">{t('settings.subtitle')}</p>
+    </div>
+    {#if cfg}
+      <div class="save">
+        {#if status}<span class="ok">{status}</span>{/if}
+        <button class="btn primary" onclick={save}>{t('common.save')}</button>
+      </div>
+    {/if}
+  </header>
+
+  {#if error}<div class="notice err">{error}</div>{/if}
 
   {#if cfg}
-    <div class="card form">
-      <label class="field">
-        <span class="label">{t('settings.curseforge')}</span>
-        <div class="row">
-          <input class="input" type={showKey ? 'text' : 'password'} bind:value={cfg.curseforgeApiKey} spellcheck="false" autocomplete="off" />
-          <button class="btn small" type="button" onclick={() => (showKey = !showKey)}>
-            {showKey ? t('settings.hide') : t('settings.show')}
-          </button>
+    <div class="card panel">
+      <div class="setting">
+        <div class="info">
+          <h4>{t('settings.curseforge')}</h4>
+          <p>
+            {t('settings.curseforgeHint')}
+            <a href={'#'} onclick={(e) => { e.preventDefault(); OpenURL('https://console.curseforge.com') }}>{t('settings.curseforgeGet')}</a>
+          </p>
         </div>
-        <span class="hint">
-          {t('settings.curseforgeHint')}
-          <a href={'#'} onclick={(e) => { e.preventDefault(); OpenURL('https://console.curseforge.com') }}>{t('settings.curseforgeGet')}</a>
-        </span>
-      </label>
+        <div class="control row">
+          <input class="input mono" type={showKey ? 'text' : 'password'} bind:value={cfg.curseforgeApiKey} spellcheck="false" autocomplete="off" />
+          <button class="btn" type="button" onclick={() => (showKey = !showKey)}>{showKey ? t('settings.hide') : t('settings.show')}</button>
+        </div>
+      </div>
 
-      <label class="field">
-        <span class="label">{t('settings.memory')}</span>
-        <input class="input narrow" type="number" min="512" max="65536" step="512" bind:value={cfg.memoryMb} />
-        <span class="hint">{t('settings.memoryHint')}</span>
-      </label>
+      <div class="setting">
+        <div class="info">
+          <h4>{t('settings.memory')}</h4>
+          <p>{t('settings.memoryHint')}</p>
+        </div>
+        <div class="control row">
+          <input class="range" type="range" min="1024" max="16384" step="512" bind:value={cfg.memoryMb} style="--p:{((cfg.memoryMb - 1024) / (16384 - 1024)) * 100}%" />
+          <span class="tag loader ram">{cfg.memoryMb} MB</span>
+        </div>
+      </div>
 
-      <label class="field">
-        <span class="label">{t('settings.launchMode')}</span>
-        <select class="input narrow" bind:value={cfg.launchMode}>
-          <option value="bridge">{t('settings.launchBridge')}</option>
-          <option value="direct">{t('settings.launchDirect')}</option>
-        </select>
-        <span class="hint">{t('settings.launchHint')}</span>
-      </label>
+      <div class="setting">
+        <div class="info">
+          <h4>{t('settings.launchMode')}</h4>
+          <p>{t('settings.launchHint')}</p>
+        </div>
+        <div class="control">
+          <div class="seg">
+            <button class="seg-item" class:active={cfg.launchMode === 'direct'} onclick={() => cfg && (cfg.launchMode = 'direct')}>{t('settings.launchDirect')}</button>
+            <button class="seg-item" class:active={cfg.launchMode === 'bridge'} onclick={() => cfg && (cfg.launchMode = 'bridge')}>{t('settings.launchBridge')}</button>
+          </div>
+        </div>
+      </div>
 
-      <label class="field">
-        <span class="label">{t('settings.launcherDir')}</span>
-        <input class="input" bind:value={cfg.officialLauncherDir} spellcheck="false" placeholder="%APPDATA%\.minecraft" />
-        <span class="hint">{t('settings.launcherDirHint')}</span>
-      </label>
+      <div class="setting">
+        <div class="info">
+          <h4>{t('settings.azure')}</h4>
+          <p>{t('settings.azureHint')}</p>
+        </div>
+        <div class="control">
+          <input class="input mono" bind:value={cfg.azureClientId} spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000" />
+        </div>
+      </div>
+    </div>
 
-      <label class="field">
-        <span class="label">{t('settings.launcherExe')}</span>
-        <input class="input" bind:value={cfg.officialLauncherExe} spellcheck="false" placeholder="C:\Program Files (x86)\Minecraft Launcher\MinecraftLauncher.exe" />
-        <span class="hint">
-          {t('settings.launcherExeHint')}
-          {#if launcher}
-            <span class:found={launcher.found} class:missing={!launcher.found}>
-              {launcher.found ? t('settings.launcherFound', { path: launcher.path }) : t('settings.launcherNotFound')}
-            </span>
-          {/if}
-        </span>
-      </label>
+    <h2 class="label group">{t('settings.officialLauncher')}</h2>
+    <div class="card panel">
+      <div class="setting">
+        <div class="info">
+          <h4>{t('settings.launcherDir')}</h4>
+          <p>{t('settings.launcherDirHint')}</p>
+        </div>
+        <div class="control">
+          <input class="input mono" bind:value={cfg.officialLauncherDir} spellcheck="false" placeholder="%APPDATA%\.minecraft" />
+        </div>
+      </div>
 
-      <label class="field">
-        <span class="label">{t('settings.azure')}</span>
-        <input class="input" bind:value={cfg.azureClientId} spellcheck="false" />
-        <span class="hint">{t('settings.azureHint')}</span>
-      </label>
-
-      <div class="actions">
-        <button class="btn primary" onclick={save}>{t('common.save')}</button>
-        {#if status}<span class="ok">{status}</span>{/if}
-        {#if error}<span class="err">{error}</span>{/if}
+      <div class="setting">
+        <div class="info">
+          <h4>{t('settings.launcherExe')}</h4>
+          <p>
+            {t('settings.launcherExeHint')}
+            {#if launcher}
+              <span class:found={launcher.found} class:missing={!launcher.found}>
+                {launcher.found ? t('settings.launcherFound', { path: launcher.path }) : t('settings.launcherNotFound')}
+              </span>
+            {/if}
+          </p>
+        </div>
+        <div class="control">
+          <input class="input mono" bind:value={cfg.officialLauncherExe} spellcheck="false" placeholder="C:\Program Files (x86)\Minecraft Launcher\MinecraftLauncher.exe" />
+        </div>
       </div>
     </div>
 
     {#if info}
-      <div class="card form meta">
-        <div class="field">
-          <span class="label">{t('settings.data')}</span>
-          <div class="row">
-            <code>{info.dataDir}</code>
-            <button class="btn small" onclick={() => OpenDataFolder()}>{t('settings.openFolder')}</button>
+      <h2 class="label group">{t('settings.data')}</h2>
+      <div class="card panel">
+        <div class="setting">
+          <div class="info">
+            <h4>{t('settings.data')}</h4>
+            <p class="mono path">{info.dataDir}</p>
+          </div>
+          <div class="control end">
+            <button class="btn" onclick={() => OpenDataFolder()}>{t('settings.openFolder')}</button>
           </div>
         </div>
-        <div class="field">
-          <span class="label">{t('settings.version')}</span>
-          <span>{info.version}</span>
+        <div class="setting">
+          <div class="info">
+            <h4>Nexo <span class="mono ver">v{info.version}</span></h4>
+            <p>{t('settings.about')}</p>
+          </div>
         </div>
-        <p class="faint about">{t('settings.about')}</p>
       </div>
     {/if}
   {:else}
@@ -119,18 +154,40 @@
 </section>
 
 <style>
-  .page { padding: 28px 32px; max-width: 760px; }
-  header { margin-bottom: 20px; }
-  .form { padding: 22px; display: flex; flex-direction: column; gap: 20px; margin-bottom: 16px; }
-  .field { display: flex; flex-direction: column; gap: 7px; }
+  .page { padding: 28px 32px; max-width: 980px; display: flex; flex-direction: column; gap: 16px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 8px; }
+  .save { display: flex; align-items: center; gap: 12px; }
+  .ok { color: var(--success); font-size: 13px; font-weight: 600; }
+  .notice { padding: 10px 14px; border-radius: var(--radius); font-size: 13px; }
+  .notice.err { border: 1px solid rgba(239, 68, 68, 0.35); color: var(--danger-text); background: var(--danger-bg); }
+  .group { margin-top: 10px; }
+  .panel { padding: 4px 24px; border-radius: var(--radius-lg); }
+  .setting {
+    display: flex; justify-content: space-between; align-items: center; gap: 24px;
+    padding: 20px 0; border-bottom: 1px solid var(--border-subtle);
+  }
+  .setting:last-child { border-bottom: none; }
+  .info { flex: 1; min-width: 0; }
+  .info h4 { margin: 0; font-size: 15px; font-weight: 600; }
+  .info p { margin: 2px 0 0; font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+  .control { width: 360px; flex-shrink: 0; }
+  .control.end { display: flex; justify-content: flex-end; }
   .row { display: flex; gap: 8px; align-items: center; }
-  .narrow { max-width: 320px; }
-  .hint { color: var(--text-faint); font-size: 12.5px; }
-  .actions { display: flex; align-items: center; gap: 14px; }
-  .ok { color: var(--modrinth); font-size: 13px; }
-  .err { color: var(--danger); font-size: 13px; }
-  code { font-size: 12.5px; color: var(--text-dim); user-select: text; flex: 1; word-break: break-all; }
-  .about { font-size: 12px; margin: 0; }
-  .found { color: var(--modrinth); }
-  .missing { color: #ffcf66; }
+  .input.mono { font-size: 12.5px; }
+  .path { font-size: 12px !important; word-break: break-all; user-select: text; }
+  .ver { font-size: 12px; color: var(--brand-hover); font-weight: 500; margin-left: 4px; }
+  .found { color: var(--success); }
+  .missing { color: var(--warning); }
+
+  .range {
+    flex: 1; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; outline: none; cursor: pointer;
+    background: linear-gradient(90deg, var(--brand) var(--p), var(--bg-app) var(--p));
+  }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--brand); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    transition: transform 200ms var(--ease-spring);
+  }
+  .range:hover::-webkit-slider-thumb { transform: scale(1.15); }
+  .ram { font-size: 12px; padding: 5px 9px; min-width: 82px; justify-content: center; }
 </style>

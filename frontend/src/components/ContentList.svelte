@@ -13,11 +13,13 @@
     updates = {},
     busy: jobBusy = false,
     onupdate,
+    onadd,
   }: {
     inst: instance.Instance
     updates?: Record<string, content.Update>
     busy?: boolean
     onupdate?: (list: content.Update[]) => void
+    onadd?: () => void
   } = $props()
 
   const updateFor = (c: instance.Content) => updates[c.type + '|' + c.fileName.toLowerCase()]
@@ -72,6 +74,14 @@
     OpenURL(url)
   }
 
+  /** "Just Enough Items" -> "JE", "Sodium" -> "So": shown when a mod has no icon. */
+  function initials(title: string): string {
+    const words = title.replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean)
+    if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase()
+    const w = words[0] ?? '?'
+    return w.slice(0, 1).toUpperCase() + w.slice(1, 2).toLowerCase()
+  }
+
   onMount(() => {
     SyncInstance(inst.id).then(refreshInstances).catch(() => {})
     OnFileDrop((_x: number, _y: number, paths: string[]) => {
@@ -89,99 +99,151 @@
 <svelte:window ondragenter={() => (dragging = true)} ondragleave={(e) => { if (!e.relatedTarget) dragging = false }} />
 
 <div class="bar">
-  <div class="seg">
+  <div class="tabs">
     {#each tabs as ty}
-      <button class="seg-item" class:active={tab === ty} onclick={() => (tab = ty)}>
+      <button class="tab" class:active={tab === ty} onclick={() => (tab = ty)}>
         {t(`browse.type.${ty}` as StringKey)} <span class="n">{count(ty)}</span>
       </button>
     {/each}
   </div>
-  <input class="input search" placeholder={t('content.filter')} bind:value={filter} />
-  {#if pending.length > 1 && !jobBusy}
-    <button class="btn small upd-all" onclick={() => onupdate?.(pending)}>↑ {t('updates.all', { n: pending.length })}</button>
-  {/if}
-  {#if manualCount > 0}
-    <button class="btn small" onclick={identify} disabled={busy} title={t('content.identifyHint')}>{t('content.identify', { n: manualCount })}</button>
-  {/if}
+  <div class="bar-actions">
+    <div class="search">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3a7 7 0 1 1 0 14a7 7 0 0 1 0-14zM15.5 15.5L21 21" /></svg>
+      <input class="input" placeholder={t('content.filter')} bind:value={filter} />
+    </div>
+    {#if manualCount > 0}
+      <button class="btn" onclick={identify} disabled={busy} title={t('content.identifyHint')}>{t('content.identify', { n: manualCount })}</button>
+    {/if}
+    {#if pending.length > 1 && !jobBusy}
+      <button class="btn" onclick={() => onupdate?.(pending)}>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" /></svg>
+        {t('updates.all', { n: pending.length })}
+      </button>
+    {/if}
+    {#if onadd}
+      <button class="btn primary" onclick={onadd}>+ {t('instances.browseFor')}</button>
+    {/if}
+  </div>
 </div>
 
-<div class="drop" class:dragging>{t('content.dropHint')}</div>
+<div class="drop" class:dragging>
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14" /></svg>
+  {t('content.dropHint')}
+</div>
 
 {#if items.length === 0}
-  <p class="muted empty card">{t('instances.noContent')}</p>
+  <div class="card empty-state">
+    <p>{t('instances.noContent')}</p>
+  </div>
 {:else}
-  <div class="list card" class:busy>
+  <div class="list" class:busy>
     {#each items as c, idx (c.type + c.fileName)}
       <div class="row rise" style="--i:{idx}" class:off={!c.enabled}>
-        <button class="switch" class:on={c.enabled} onclick={() => toggle(c)} aria-label={c.enabled ? t('content.disable') : t('content.enable')} title={c.enabled ? t('content.disable') : t('content.enable')}>
-          <span></span>
-        </button>
-        {#if c.iconUrl}<img src={c.iconUrl} alt="" loading="lazy" />{:else}<div class="ph"></div>{/if}
-        <div class="main">
-          <div class="title">
-            {#if c.pageUrl}<a href={c.pageUrl} onclick={(e) => open(c.pageUrl!, e)}>{c.title}</a>{:else}<span class="plain">{c.title}</span>{/if}
-            {#if c.author}<span class="faint">{t('common.by')} {c.author}</span>{/if}
-            {#if c.dependency}<span class="faint dep">{t('instances.dependency')}</span>{/if}
+        <div class="main-wrap">
+          {#if c.iconUrl}<img class="ico" src={c.iconUrl} alt="" loading="lazy" />{:else}<div class="ico ph">{initials(c.title)}</div>{/if}
+          <div class="main">
+            <div class="title">
+              {#if c.pageUrl}<a class="tname" href={c.pageUrl} onclick={(e) => open(c.pageUrl!, e)}>{c.title}</a>{:else}<span class="tname">{c.title}</span>{/if}
+              <SourceBadge source={c.source} size={14} labeled />
+              {#if c.dependency}<span class="dep">{t('instances.dependency')}</span>{/if}
+            </div>
+            <div class="sub">
+              {#if c.author}
+                {#if c.pageUrl}<a class="author" href={c.pageUrl} onclick={(e) => open(c.pageUrl!, e)}>{t('common.by')} {c.author} ↗</a>{:else}<span>{t('common.by')} {c.author}</span>{/if}
+                <span class="dot">·</span>
+              {/if}
+              <span class="mono file">{c.versionNumber || c.fileName}{c.size ? ` · ${bytes(c.size)}` : ''}</span>
+            </div>
           </div>
-          <div class="faint file">{c.fileName}{c.versionNumber ? ` · ${c.versionNumber}` : ''}{c.size ? ` · ${bytes(c.size)}` : ''}</div>
         </div>
-        {#if updateFor(c) && !jobBusy}
-          {@const u = updateFor(c)}
-          {#if u.allowed}
-            <button class="btn small upd" onclick={() => onupdate?.([u])} title={t('updates.versionHint', { from: u.fromVersion || '?', to: u.toVersion })}>↑ {t('updates.one')}</button>
-          {:else}
-            <a class="btn small upd" href={u.pageUrl} onclick={(e) => open(u.pageUrl, e)} title={t('updates.manualHint')}>{t('updates.getManual')}</a>
+        <div class="row-actions">
+          {#if updateFor(c) && !jobBusy}
+            {@const u = updateFor(c)}
+            {#if u.allowed}
+              <button class="btn small primary upd" onclick={() => onupdate?.([u])} title={t('updates.versionHint', { from: u.fromVersion || '?', to: u.toVersion })}>↑ {t('updates.one')}</button>
+            {:else}
+              <a class="btn small upd" href={u.pageUrl} onclick={(e) => open(u.pageUrl, e)} title={t('updates.manualHint')}>{t('updates.getManual')}</a>
+            {/if}
           {/if}
-        {/if}
-        <SourceBadge source={c.source} />
-        <button class="icon-btn" onclick={() => remove(c)} title={t('content.remove')} aria-label={t('content.remove')}>
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>
-        </button>
+          <button class="switch" class:on={c.enabled} onclick={() => toggle(c)} aria-label={c.enabled ? t('content.disable') : t('content.enable')} title={c.enabled ? t('content.disable') : t('content.enable')}>
+            <span></span>
+          </button>
+          <button class="icon-btn" onclick={() => remove(c)} title={t('content.remove')} aria-label={t('content.remove')}>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>
+          </button>
+        </div>
       </div>
     {/each}
   </div>
 {/if}
 
 <style>
-  .bar { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
-  .search { width: 200px; padding: 7px 12px; flex: 0 1 200px; }
+  .bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border-default); margin-bottom: 14px;
+  }
+  .tabs { display: flex; gap: 8px; }
+  .tab {
+    display: flex; align-items: center; gap: 8px; padding: 8px 14px; border: none; border-radius: var(--radius-sm);
+    background: none; color: var(--text-dim); font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: background 150ms, color 150ms;
+  }
+  .tab:hover:not(.active) { color: var(--text); }
+  .tab.active { background: var(--bg-elevated); color: var(--text); }
+  .n { font-family: var(--font-mono); font-size: 11px; background: rgba(255, 255, 255, 0.08); padding: 1px 7px; border-radius: 999px; }
+  .bar-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .search { position: relative; width: 190px; }
+  .search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-faint); }
+  .search .input { height: 38px; padding-left: 32px; font-size: 13px; }
+
   .drop {
-    border: 1.5px dashed var(--line-strong); border-radius: 14px; padding: 9px; text-align: center;
-    color: var(--text-faint); font-size: 12.5px; margin-bottom: 12px; transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1px dashed rgba(124, 92, 255, 0.45); background: rgba(124, 92, 255, 0.05);
+    border-radius: var(--radius); padding: 10px 16px; margin-bottom: 14px;
+    color: var(--brand-light); font-size: 12px; transition: all 200ms var(--ease-out);
   }
-  .drop.dragging { border-color: var(--violet-hi); background: var(--violet-soft); color: var(--text); padding: 24px; }
-  .empty { padding: 24px; text-align: center; margin: 0; }
-  .list { display: flex; flex-direction: column; }
+  .drop.dragging { padding: 28px; background: var(--brand-subtle); border-color: var(--brand); color: var(--text); }
+  .empty-state { padding: 28px; }
+
+  .list { display: flex; flex-direction: column; gap: 8px; }
   .list.busy { opacity: 0.7; pointer-events: none; }
-  .list { overflow: hidden; }
-  .row { display: flex; gap: 12px; align-items: center; padding: 9px 16px; border-bottom: 1px solid var(--line); transition: background 0.12s; }
-  .row:hover { background: rgba(255, 255, 255, 0.03); }
-  .row:last-child { border-bottom: none; }
-  .row .main, .row img, .row .ph { transition: opacity 0.25s; }
-  .row.off .main, .row.off img, .row.off .ph { opacity: 0.45; }
-  img, .ph { width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0; background: var(--bg-3); object-fit: cover; }
-  .main { flex: 1; min-width: 0; }
-  .title { display: flex; gap: 8px; align-items: baseline; font-size: 13.5px; }
-  .title a, .plain { color: var(--text); font-weight: 600; }
-  .title span { font-size: 12px; }
-  .dep { font-style: italic; }
-  .file { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row {
+    display: flex; justify-content: space-between; align-items: center; gap: 14px;
+    padding: 12px 16px; border-radius: var(--radius);
+    background: var(--bg-surface); border: 1px solid var(--border-subtle);
+    transition: background 150ms, opacity 250ms;
+  }
+  .row:hover { background: var(--bg-surface-hover); }
+  .row.off { opacity: 0.55; }
+  .main-wrap { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
+  .ico { width: 40px; height: 40px; border-radius: var(--radius-sm); flex-shrink: 0; background: var(--bg-elevated); object-fit: cover; }
+  .ph { display: grid; place-items: center; font-weight: 700; font-size: 15px; color: var(--brand-hover); }
+  .main { min-width: 0; }
+  .title { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tname { color: var(--text); font-weight: 600; font-size: 14px; }
+  a.tname:hover { color: var(--brand-hover); text-decoration: none; }
+  .dep { font-size: 11px; color: var(--text-faint); font-style: italic; }
+  .sub { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--text-dim); min-width: 0; margin-top: 1px; }
+  .author { color: var(--text-dim); white-space: nowrap; }
+  .author:hover { color: var(--brand-hover); }
+  .dot { color: var(--text-faint); }
+  .file { font-size: 11px; color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row-actions { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+
   .switch {
-    width: 38px; height: 22px; border-radius: 11px; border: none;
-    background: rgba(255, 255, 255, 0.16); position: relative; cursor: pointer; flex-shrink: 0; padding: 0;
-    transition: background 0.22s;
+    width: 38px; height: 22px; border-radius: 999px; border: 1px solid var(--border-default);
+    background: var(--bg-canvas); position: relative; cursor: pointer; flex-shrink: 0; padding: 0;
+    transition: background 220ms, border-color 220ms;
   }
-  .switch:active span { width: 22px; }
-  .switch.on:active span { left: 14px; }
   .switch span {
-    position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4); transition: left 0.32s var(--ease-spring), width 0.2s var(--ease-out);
+    position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--text-dim);
+    transition: left 300ms var(--ease-spring), width 200ms var(--ease-out), background 200ms;
   }
-  .switch.on { background: var(--modrinth); }
-  .switch.on span { left: 18px; }
-  .upd { animation: glow 2.4s ease-in-out infinite; border-color: rgba(27, 217, 106, 0.55); color: #8ff0b8; background: rgba(27, 217, 106, 0.08); text-decoration: none; }
-  .upd:hover:not(:disabled) { border-color: var(--modrinth) !important; background: rgba(27, 217, 106, 0.16) !important; text-decoration: none; }
-  .upd-all { border-color: rgba(27, 217, 106, 0.55); color: #8ff0b8; }
-  .icon-btn { background: none; border: none; color: var(--text-faint); cursor: pointer; padding: 6px; border-radius: 8px; display: grid; }
-  .icon-btn:hover { color: var(--danger); background: rgba(255, 92, 122, 0.12); }
+  .switch:active span { width: 20px; }
+  .switch.on { background: var(--brand); border-color: var(--brand); }
+  .switch.on span { left: 18px; background: #fff; }
+  .switch.on:active span { left: 14px; }
+  .upd { animation: glow 2.4s ease-in-out infinite; }
+  .icon-btn { background: none; border: none; color: var(--text-faint); cursor: pointer; padding: 6px; border-radius: var(--radius-sm); display: grid; }
+  .icon-btn:hover { color: var(--danger-text); background: var(--danger-bg); }
 </style>

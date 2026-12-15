@@ -1,6 +1,6 @@
 <script lang="ts">
   import logo from './assets/logo.svg'
-  import { t } from './lib/i18n'
+  import { t, type StringKey } from './lib/i18n'
   import Instances from './views/Instances.svelte'
   import Browse from './views/Browse.svelte'
   import Settings from './views/Settings.svelte'
@@ -9,13 +9,27 @@
   import { fade, fly } from 'svelte/transition'
   import { backOut } from 'svelte/easing'
   import Modal from './components/Modal.svelte'
-  import { OpenURL } from '../wailsjs/go/main/App'
+  import { GetAccount, OpenURL } from '../wailsjs/go/main/App'
+  import type { main } from '../wailsjs/go/models'
   import { ui, startEvents, refreshInstances, openInstance, type View } from './lib/state.svelte'
+
+  let acc = $state<main.AccountInfo | null>(null)
 
   onMount(() => {
     startEvents()
     refreshInstances()
   })
+
+  // Refresh the profile card whenever the page changes (sign-in happens on the Account page).
+  $effect(() => {
+    void ui.view
+    GetAccount().then((a) => (acc = a)).catch(() => {})
+  })
+
+  /** First running job, shown as a small card at the bottom of the sidebar. */
+  const running = $derived(Object.values(ui.jobs).find((j) => j.state === 'running'))
+  const runningPct = $derived(running && running.total > 0 ? Math.round((running.done / running.total) * 100) : null)
+  const runningName = $derived(running ? (ui.instances.find((i) => i.id === running.instanceId)?.name ?? running.title) : '')
 
   const nav: { id: View; key: 'nav.instances' | 'nav.browse' | 'nav.account' | 'nav.settings'; icon: string }[] = [
     { id: 'instances', key: 'nav.instances', icon: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z' },
@@ -28,8 +42,8 @@
 <div class="shell">
   <aside class="sidebar">
     <div class="brand">
-      <img src={logo} alt="" width="34" height="34" />
-      <span class="wordmark">NEXO</span>
+      <img src={logo} alt="" width="30" height="30" />
+      <span class="wordmark">Nexo</span>
     </div>
 
     <nav>
@@ -43,8 +57,41 @@
       {/each}
     </nav>
 
-    <div class="blocks" aria-hidden="true">
-      <i></i><i></i><i class="g"></i><i></i><i class="o"></i>
+    <div class="bottom">
+      {#if running}
+        <button class="task" in:fly|global={{ y: 10, duration: 260 }} onclick={() => running && openInstance(running.instanceId)}>
+          <div class="task-head">
+            <span class="task-name">{runningName}</span>
+            {#if runningPct !== null}<span class="mono pct">{runningPct}%</span>{/if}
+          </div>
+          <div class="task-stage">{running.stage ? t(`stage.${running.stage}` as StringKey) : running.title}</div>
+          <div class="track" class:indeterminate={runningPct === null}>
+            <div class="fill" style:width={runningPct === null ? '35%' : `${runningPct}%`}></div>
+          </div>
+        </button>
+      {/if}
+
+      <button class="profile" onclick={() => (ui.view = 'account')}>
+        {#if acc?.signedIn}
+          {@const skin = acc.skins.find((s) => s.state === 'ACTIVE')}
+          {#if skin}
+            <!-- The face is the 8x8 square at (8,8) of the 64x64 skin, scaled 4x. -->
+            <div class="head face" style:background-image="url({skin.url})"></div>
+          {:else}
+            <div class="head blank" aria-hidden="true"><i></i></div>
+          {/if}
+          <div class="who">
+            <span class="pname">{acc.name}</span>
+            <span class="pstate ok">{t('account.connected')}</span>
+          </div>
+        {:else}
+          <div class="head blank" aria-hidden="true"><i></i></div>
+          <div class="who">
+            <span class="pname">{t('account.guest')}</span>
+            <span class="pstate">{t('account.signInShort')}</span>
+          </div>
+        {/if}
+      </button>
     </div>
   </aside>
 
@@ -82,124 +129,134 @@
 
 {#if ui.confirm}
   {@const c = ui.confirm}
-  <Modal title={t('common.confirm')} onclose={() => c.resolve(false)} width={440}>
+  <Modal title={t('common.confirm')} onclose={() => c.resolve(false)} width={440} danger={c.danger}>
     <p class="confirm-text">{c.text}</p>
     <div class="confirm-actions">
       <button class="btn" onclick={() => c.resolve(false)}>{t('common.cancel')}</button>
-      <button class="btn primary" class:danger-fill={c.danger} onclick={() => c.resolve(true)}>{t('common.ok')}</button>
+      <button class="btn" class:primary={!c.danger} class:danger={c.danger} onclick={() => c.resolve(true)}>{t('common.ok')}</button>
     </div>
   </Modal>
 {/if}
 
 {#if ui.toast}
   {#key ui.toast}
-    <div class="toast {ui.toast.kind}" role="status" in:fly|global={{ y: 24, duration: 320, easing: backOut }} out:fade|global={{ duration: 160 }}>{ui.toast.text}</div>
+    <div class="toast {ui.toast.kind}" role="status" in:fly|global={{ y: 24, duration: 320, easing: backOut }} out:fade|global={{ duration: 160 }}>
+      <span class="ticon">{ui.toast.kind === 'ok' ? '✓' : ui.toast.kind === 'err' ? '!' : 'i'}</span>
+      <span>{ui.toast.text}</span>
+    </div>
   {/key}
 {/if}
 
 <style>
   .shell {
     display: grid;
-    grid-template-columns: 220px 1fr;
+    grid-template-columns: 224px 1fr;
     height: 100%;
-    gap: 0;
-    position: relative;
-    background: #000;
-  }
-  /* Soft color light behind the glass so the blur has something to show. */
-  .shell::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background:
-      radial-gradient(600px 420px at 85% -5%, rgba(123, 47, 247, 0.22), transparent 70%),
-      radial-gradient(520px 380px at 10% 105%, rgba(80, 40, 200, 0.14), transparent 70%),
-      radial-gradient(400px 300px at 55% 60%, rgba(123, 47, 247, 0.05), transparent 70%);
+    background: var(--bg-app);
   }
 
   .sidebar {
-    position: relative;
-    z-index: 1;
     display: flex;
     flex-direction: column;
-    margin: 10px 0 10px 10px;
-    padding: 16px 10px;
-    border-radius: 20px;
-    border: 1px solid var(--line);
-    background: rgba(22, 22, 28, 0.55);
-    backdrop-filter: var(--blur);
-    -webkit-backdrop-filter: var(--blur);
+    padding: 16px 12px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border-subtle);
+    min-height: 0;
   }
 
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 4px 10px 22px;
-  }
-  .wordmark {
-    font-family: var(--font-brand);
-    font-size: 18px;
-    letter-spacing: 0.22em;
-  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 22px; }
+  .wordmark { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
 
-  nav { display: flex; flex-direction: column; gap: 3px; }
+  nav { display: flex; flex-direction: column; gap: 4px; }
 
   .nav-item {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 9px 12px;
+    padding: 10px 12px;
     border: none;
-    border-radius: 11px;
+    border-radius: var(--radius-sm);
     background: none;
     color: var(--text-dim);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     text-align: left;
     cursor: pointer;
-    transition: background 0.15s, color 0.15s;
+    transition: background 150ms var(--ease-out), color 150ms, box-shadow 200ms var(--ease-out);
   }
-  .nav-item:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+  .nav-item:hover { color: var(--text); background: var(--bg-surface); }
   .nav-item.active {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    color: var(--text);
+    font-weight: 600;
+    background: var(--brand-subtle);
+    box-shadow: inset 3px 0 0 var(--brand);
   }
   .nav-item svg { transition: transform 0.3s var(--ease-spring), color 0.2s; }
   .nav-item:hover svg { transform: scale(1.08); }
-  .nav-item.active svg { color: var(--violet-hi); transform: scale(1.1); }
+  .nav-item.active svg { color: var(--brand-hover); }
   .nav-item:active { transform: scale(0.97); }
 
-  .blocks {
-    margin-top: auto;
-    display: flex;
-    gap: 4px;
-    padding: 0 10px;
-    opacity: 0.5;
-  }
-  .blocks i { width: 7px; height: 7px; border-radius: 2px; background: #2a2a33; }
-  .blocks i.g { background: var(--modrinth); opacity: 0.6; }
-  .blocks i.o { background: var(--curseforge); opacity: 0.6; }
+  .bottom { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
 
-  .content {
-    position: relative;
-    z-index: 1;
-    overflow: auto;
+  .task {
+    text-align: left; cursor: pointer;
+    background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius);
+    padding: 12px; display: flex; flex-direction: column; gap: 4px;
   }
+  .task:hover { border-color: var(--border-strong); }
+  .task-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; }
+  .task-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pct { color: var(--brand-hover); font-size: 11px; }
+  .task-stage { font-size: 11px; color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .track { height: 6px; background: var(--bg-canvas); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .fill {
+    height: 100%; border-radius: 999px; position: relative; overflow: hidden;
+    background: linear-gradient(90deg, var(--brand), #a78bfa); transition: width 0.35s var(--ease-out);
+  }
+  .fill::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    animation: shimmer 1.6s linear infinite;
+  }
+  .indeterminate .fill { animation: slide 1.2s ease-in-out infinite; }
+  @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  @keyframes slide { 0% { margin-left: -35%; } 100% { margin-left: 100%; } }
+
+  .profile {
+    display: flex; align-items: center; gap: 10px; padding: 10px; text-align: left; cursor: pointer;
+    background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius);
+    transition: border-color 150ms, background 150ms;
+  }
+  .profile:hover { border-color: var(--border-default); background: var(--bg-surface-hover); }
+  .head { width: 32px; height: 32px; border-radius: 6px; image-rendering: pixelated; flex-shrink: 0; }
+  .head.face { background-size: 256px 256px; background-position: -32px -32px; background-repeat: no-repeat; }
+  /* Original blocky face for signed-out users. */
+  .head.blank { position: relative; overflow: hidden; background: #e0a986; }
+  .head.blank::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 9px; background: #2c221e; }
+  .head.blank i { position: absolute; top: 14px; left: 6px; width: 5px; height: 5px; background: #1e1b4b; box-shadow: 15px 0 0 #1e1b4b; }
+  .who { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+  .pname { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pstate { font-size: 11px; color: var(--text-faint); }
+  .pstate.ok { color: var(--success); }
+  .pstate.ok::before { content: '● '; font-size: 8px; vertical-align: 1px; }
+
+  .content { overflow: auto; min-width: 0; }
+
   .toast {
-    position: fixed; right: 20px; bottom: 20px; z-index: 60; max-width: 440px;
-    padding: 12px 16px; border-radius: 14px;
-    background: var(--popup); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
-    border: 1px solid var(--line-strong); box-shadow: 0 14px 40px rgba(0,0,0,.55); font-size: 13.5px;
-    user-select: text;
+    position: fixed; right: 24px; bottom: 20px; z-index: 60; max-width: 460px;
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; border-radius: var(--radius);
+    background: var(--bg-elevated); border: 1px solid var(--border-default); border-left: 4px solid var(--brand);
+    box-shadow: var(--shadow-toast); font-size: 13px; user-select: text;
   }
-  .confirm-text { margin: 0 0 18px; color: var(--text-dim); line-height: 1.5; }
+  .ticon { font-weight: 800; font-size: 13px; color: var(--brand-hover); width: 14px; text-align: center; flex-shrink: 0; }
+  .toast.ok { border-left-color: var(--success); }
+  .toast.ok .ticon { color: var(--success); }
+  .toast.err { border-left-color: var(--danger); }
+  .toast.err .ticon { color: var(--danger); }
+
+  .confirm-text { margin: 0 0 20px; color: var(--text-dim); line-height: 1.55; font-size: 13.5px; }
   .manual-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; max-height: 50vh; overflow: auto; }
   .manual-list .faint { font-size: 12px; }
   .confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
-  :global(.btn.primary.danger-fill) { background: #e0284f; box-shadow: 0 4px 18px rgba(224, 40, 79, 0.35); }
-  .toast.ok { border-color: rgba(27, 217, 106, 0.45); }
-  .toast.err { border-color: rgba(255, 92, 122, 0.55); }
 </style>

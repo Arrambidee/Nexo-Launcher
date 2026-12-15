@@ -33,7 +33,7 @@ func TestSaveAndReload(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if saved.LaunchMode != LaunchBridge {
+	if saved.LaunchMode != LaunchDirect {
 		t.Errorf("invalid launch mode not normalized: %q", saved.LaunchMode)
 	}
 	s2, err := Open(dir)

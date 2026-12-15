@@ -16,8 +16,8 @@ const AppVersion = "0.1.0"
 
 // Launch modes.
 const (
-	LaunchBridge = "bridge" // through the official Minecraft Launcher (default)
-	LaunchDirect = "direct" // Nexo starts the game itself (needs Microsoft login)
+	LaunchBridge = "bridge" // through the official Minecraft Launcher (fallback when not signed in)
+	LaunchDirect = "direct" // Nexo starts the game itself with the Microsoft account (default)
 )
 
 // Config is everything the user can change in Settings.
@@ -39,7 +39,7 @@ type Config struct {
 
 // Defaults returns a fresh config.
 func Defaults() Config {
-	return Config{Language: "en", LaunchMode: LaunchBridge, MemoryMB: 4096}
+	return Config{Language: "en", LaunchMode: LaunchDirect, MemoryMB: 4096}
 }
 
 // normalize fixes missing or invalid values after loading.

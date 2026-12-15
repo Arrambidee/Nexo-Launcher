@@ -31,9 +31,9 @@ Nexo is a lightweight Minecraft: Java Edition launcher for Windows that unifies 
 
 ## Design
 
-- **Palette:** black background (`#000`) with frosted-glass panels (translucent dark fills + backdrop blur, thin white borders), violet accent `#7B2FF7`, text `#F5F5F7` / `#BCBCC6`. Accents only: Modrinth green `#1BD96A`, CurseForge orange `#F16436` (shown as their logos).
-- **Fonts:** Michroma for the wordmark only; Inter for everything else (iOS-like large bold titles, semibold buttons, small uppercase section labels). All OFL; bundle the files locally, no CDN.
-- **Style:** dark, minimal, current iOS glass look: rounded panels, segmented controls, round switches, soft shadows. Subtle Minecraft hints (pixel cube instance art), no Mojang assets or logos. Theme variables live in `frontend/src/app.css`.
+- **Palette:** "obsidian" dark slate (app `#0C0E14`, sidebar `#0F1219`, surfaces `#141822`, elevated `#22283A`), thin white borders, violet accent `#7C5CFF`, text `#F3F4F8` / `#9CA3AF`. Green `#22C55E` for Play and Ready. Accents only: Modrinth green `#1BD96A`, CurseForge orange `#F16436` (shown as their logos and small tags).
+- **Fonts:** Plus Jakarta Sans for the UI, JetBrains Mono for versions, sizes and numbers, Silkscreen for rare pixel touches. All OFL; bundled locally with @fontsource, no CDN.
+- **Style:** dark and minimal, solid panels (no glass), 8–16 px corners, mono tags for version and loader, violet switches, loader-colored instance banners with the pixel cube. Subtle Minecraft hints only, no Mojang assets or logos. Theme variables live in `frontend/src/app.css`. The layout follows the Gemini mockup Esteban chose (Dec 2026).
 - **Logo:** `assets/logo.svg` (faceted N). Banner: `assets/banner.svg`.
 - **UI language:** English first, with every string in one place so Spanish can be added later.
 
@@ -55,5 +55,5 @@ Keep `README.md` (EN + ES sections) roadmap checkboxes in sync when a milestone 
 - Work through the milestones in order without waiting for approval between them. Stop and ask only for something only Esteban can do or decide (installing a tool, entering his CurseForge key in Settings, signing in, a choice that changes the plan).
 - After each milestone: make sure `wails build` succeeds, run `go vet ./...` and the tests, commit with a clear message, push to `main`, tick the roadmap in both README sections, and give Esteban a short summary in Spanish with how to try it.
 - Write Go tests for the logic that doesn't need the UI (API parsing, merging results, version/loader matching, pack import/export, the Modrinth hash and CurseForge fingerprint helpers).
-- Milestone 8: Mojang approved the app on 2026-12-15. Next: test real Microsoft sign-in, direct launch and skins/capes with Esteban, fix what breaks, then make direct launch the default when signed in (bridge mode stays as a fallback).
+- Milestone 8: Mojang approved the app on 2026-12-15. Next: test real Microsoft sign-in, direct launch and skins/capes with Esteban, fix what breaks. Direct launch is now the default and bridge mode is used automatically when nobody is signed in.
 - Keep a short `docs/progress.md` log: what's done, what's next, known issues. Read it first at the start of every session.

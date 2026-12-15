@@ -118,16 +118,22 @@
 </Modal>
 
 <style>
-  .form { display: flex; flex-direction: column; gap: 16px; }
-  .field { display: flex; flex-direction: column; gap: 7px; }
+  .form { display: flex; flex-direction: column; gap: 20px; }
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  /* Form labels here are normal-case, like the design. */
+  .field :global(.label) { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--text-dim); }
+  .field select { font-family: var(--font-mono); font-size: 13px; }
   .check { display: flex; gap: 6px; align-items: center; color: var(--text-dim); font-size: 12.5px; cursor: pointer; }
-  .loaders { display: flex; gap: 6px; flex-wrap: wrap; }
+  .check input { accent-color: var(--brand); }
+  .loaders { display: flex; gap: 8px; flex-wrap: wrap; }
   .chip {
-    padding: 7px 14px; border: 1px solid var(--line); border-radius: 10px;
-    background: var(--glass-fill); cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-dim);
+    padding: 8px 14px; border: 1px solid var(--border-default); border-radius: var(--radius-sm);
+    background: var(--bg-app); cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-dim);
+    transition: border-color 150ms, background 150ms, color 150ms, transform 150ms var(--ease-spring);
   }
-  .chip:hover { color: var(--text); }
-  .chip.active { border-color: rgba(162, 116, 255, 0.6); background: var(--violet-soft); color: #fff; }
-  .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
-  .err { color: var(--danger); font-size: 12.5px; margin: 0; }
+  .chip:hover { color: var(--text); border-color: var(--border-strong); }
+  .chip:active { transform: scale(0.96); }
+  .chip.active { border-color: var(--brand); background: var(--brand-subtle); color: var(--text); }
+  .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+  .err { color: var(--danger-text); font-size: 12.5px; margin: 0; }
 </style>

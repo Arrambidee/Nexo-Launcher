@@ -9,7 +9,7 @@
   import Backups from './Backups.svelte'
   import InstanceArt from './InstanceArt.svelte'
   import {
-    ApplyUpdates, CheckUpdates, GetConfig, DeleteInstance, ExportInstance, RevealFile, OpenInstanceFolder,
+    ApplyUpdates, CheckUpdates, GetAccount, DeleteInstance, ExportInstance, RevealFile, OpenInstanceFolder,
     OpenURL, PickInstanceIcon, PlayInstance, PrepareInstance, ResetInstanceIcon,
   } from '../../wailsjs/go/main/App'
   import type { content, instance } from '../../wailsjs/go/models'
@@ -41,8 +41,9 @@
   async function play() {
     try {
       await PlayInstance(inst.id)
-      const cfg = await GetConfig()
-      toast(t(cfg.launchMode === 'direct' ? 'play.starting' : 'play.hint'), 'info')
+      // Direct launch needs a signed-in account; otherwise Nexo used the official launcher.
+      const acc = await GetAccount()
+      toast(t(acc.direct && acc.signedIn ? 'play.starting' : 'play.hint'), 'info')
     } catch (e) {
       const msg = String(e)
       if (msg.includes('not found')) launcherMissing = true
@@ -137,50 +138,58 @@
 </script>
 
 <section class="page enter">
-  <button class="back" onclick={onback}>← {t('instances.back')}</button>
-
-  <header class="card">
+  <header class="card hero">
     <div class="pic">
       <button class="pic-btn" onclick={() => (inst.icon ? (picMenu = !picMenu) : changeImage())} title={t('instances.changeImage')}>
-        <InstanceArt {inst} size={92} />
+        <InstanceArt {inst} size={88} />
         <span class="pic-hint">{t('instances.changeImage')}</span>
       </button>
       {#if picMenu}
-        <div class="pic-menu card pop">
+        <div class="pic-menu pop">
           <button onclick={changeImage}>{t('instances.changeImage')}</button>
           <button onclick={defaultImage}>{t('instances.defaultImage')}</button>
         </div>
       {/if}
     </div>
     <div class="info">
-      <h1 class="heading">{inst.name}</h1>
+      <button class="back" onclick={onback}>← {t('instances.back')}</button>
+      <h1 class="name">{inst.name}</h1>
       <div class="meta">
-        <span class="label">Minecraft {inst.gameVersion}</span>
-        <span class="label">{loaderLabel(inst.loader)}{inst.loaderVersion ? ` ${inst.loaderVersion}` : ''}</span>
-        <span class="label" class:ok={inst.ready}>{inst.ready ? t('instances.ready') : t('instances.notReady')}</span>
+        <span class="tag version">{inst.gameVersion}</span>
+        <span class="tag loader">{loaderLabel(inst.loader)}{inst.loaderVersion ? ` ${inst.loaderVersion}` : ''}</span>
+        {#if !inst.ready}<span class="tag version">{t('instances.notReady')}</span>{/if}
       </div>
     </div>
     <div class="actions">
       {#if job}
         <Progress {job} />
       {:else}
-        <button class="btn primary play" onclick={play}>▶ {t('play.button')}</button>
+        <button class="btn" onclick={() => (showBackups = true)}>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" /></svg>
+          {t('updates.backups')}
+        </button>
+        <button class="btn" onclick={() => (exporting = true)}>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9" /></svg>
+          {t('pack.export')}
+        </button>
+        <button class="btn icon" onclick={() => OpenInstanceFolder(inst.id)} title={t('instances.openFolder')} aria-label={t('instances.openFolder')}>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" /></svg>
+        </button>
+        <button class="btn icon danger" onclick={remove} title={t('instances.delete')} aria-label={t('instances.delete')}>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>
+        </button>
         {#if !inst.ready}
-          <button class="btn" onclick={prepare}>{t('instances.prepare')}</button>
+          <button class="btn primary" onclick={prepare}>{t('instances.prepare')}</button>
         {/if}
-        <button class="btn" onclick={() => (exporting = true)}>{t('pack.export')}</button>
-        <button class="btn" onclick={() => (showBackups = true)}>{t('updates.backups')}</button>
-        <button class="btn" onclick={() => OpenInstanceFolder(inst.id)}>{t('instances.openFolder')}</button>
-        <button class="btn danger" onclick={remove}>{t('instances.delete')}</button>
+        <button class="btn play" onclick={play}>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z" /></svg>
+          {t('play.button')}
+        </button>
       {/if}
     </div>
   </header>
 
-  <div class="section-head">
-    <h2 class="label">{t('instances.content')}</h2>
-    <button class="btn small primary" onclick={browse}>+ {t('instances.browseFor')}</button>
-  </div>
-  <ContentList {inst} {updates} busy={!!job} onupdate={applyUpdates} />
+  <ContentList {inst} {updates} busy={!!job} onupdate={applyUpdates} onadd={browse} />
 </section>
 
 <svelte:window onclick={(e) => { if (picMenu && !(e.target as HTMLElement).closest('.pic')) picMenu = false }} />
@@ -211,31 +220,32 @@
 {/if}
 
 <style>
-  .page { padding: 20px 32px 28px; }
-  .back { background: none; border: none; color: var(--text-dim); cursor: pointer; padding: 4px 0; margin-bottom: 10px; font-size: 13px; }
-  .back:hover { color: var(--text); }
-  header { display: flex; align-items: center; gap: 20px; padding: 18px 20px; margin-bottom: 24px; flex-wrap: wrap; border-radius: 24px; }
-  .info { flex: 1; min-width: 200px; }
-  .meta { display: flex; gap: 16px; margin-top: 8px; flex-wrap: wrap; }
-  .meta .ok { color: var(--modrinth); }
-  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .page { padding: 28px 32px; display: flex; flex-direction: column; gap: 24px; }
+  .hero { display: flex; align-items: center; gap: 20px; padding: 20px; border-radius: var(--radius-lg); flex-wrap: wrap; }
+  .info { flex: 1; min-width: 200px; display: flex; flex-direction: column; align-items: flex-start; }
+  .back { background: none; border: none; color: var(--text-dim); cursor: pointer; padding: 0; font-size: 12px; margin-bottom: 4px; }
+  .back:hover { color: var(--brand-hover); }
+  .name { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+  .meta { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .pic { position: relative; }
-  .pic-btn { position: relative; padding: 0; border: none; background: none; cursor: pointer; display: block; border-radius: 20px; }
+  .pic-btn { position: relative; padding: 0; border: none; background: none; cursor: pointer; display: block; border-radius: var(--radius); }
   .pic-hint {
     position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 6px;
-    background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(6px); color: #fff; border-radius: 20px;
-    font-size: 12px; font-weight: 600;
-    opacity: 0; transition: opacity 0.12s;
+    background: rgba(0, 0, 0, 0.6); color: #fff; border-radius: var(--radius);
+    font-size: 11px; font-weight: 600;
+    opacity: 0; transition: opacity 150ms;
   }
   .pic-btn:hover .pic-hint { opacity: 1; }
   .pic-btn :global(svg), .pic-btn :global(img) { transition: transform 0.45s var(--ease-spring); }
   .pic-btn:hover :global(svg) { transform: translateY(-4px) rotate(-3deg) scale(1.05); }
-  .pic-menu { position: absolute; top: 100%; left: 0; margin-top: 8px; z-index: 20; display: flex; flex-direction: column; padding: 5px; min-width: 200px; background: var(--popup); border-radius: 14px; }
-  .pic-menu button { background: none; border: none; text-align: left; padding: 9px 12px; border-radius: 9px; cursor: pointer; font-size: 13.5px; }
-  .pic-menu button:hover { background: var(--glass-fill-hi); }
-  .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  h2.label { font-size: 12px; }
-  .play { padding: 10px 26px; font-size: 14px; }
+  .pic-menu {
+    position: absolute; top: 100%; left: 0; margin-top: 8px; z-index: 20; display: flex; flex-direction: column;
+    padding: 5px; min-width: 200px; background: var(--bg-elevated); border: 1px solid var(--border-default);
+    border-radius: var(--radius); box-shadow: var(--shadow-toast);
+  }
+  .pic-menu button { background: none; border: none; text-align: left; padding: 9px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; }
+  .pic-menu button:hover { background: var(--bg-surface-hover); }
   .export-hint { font-size: 13px; line-height: 1.5; margin: 0 0 16px; }
   .export-options { display: flex; flex-direction: column; gap: 8px; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }

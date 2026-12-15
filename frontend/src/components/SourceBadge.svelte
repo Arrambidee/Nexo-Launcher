@@ -4,13 +4,17 @@
   import { OpenURL } from '../../wailsjs/go/main/App'
   import { t } from '../lib/i18n'
 
-  /** Modrinth / CurseForge logos instead of text tags. Pass URLs to make them links to the project pages. */
+  /**
+   * Modrinth / CurseForge logos. `labeled` shows them as small tags with the site's name.
+   * Pass URLs to make them links to the project pages.
+   */
   let {
     source,
     size = 18,
     mrUrl = '',
     cfUrl = '',
-  }: { source: string; size?: number; mrUrl?: string; cfUrl?: string } = $props()
+    labeled = false,
+  }: { source: string; size?: number; mrUrl?: string; cfUrl?: string; labeled?: boolean } = $props()
 
   const showMr = $derived(source === 'modrinth' || source === 'both')
   const showCf = $derived(source === 'curseforge' || source === 'both')
@@ -22,21 +26,21 @@
   }
 </script>
 
+{#snippet item(logo: string, name: string, cls: string, url: string)}
+  {#if url}
+    <a class="src {cls}" class:labeled href={url} onclick={(e) => open(url, e)} title={t('source.openOn', { src: name })}>
+      <img src={logo} alt={name} width={size} height={size} />{#if labeled}<span>{name}</span>{/if}
+    </a>
+  {:else}
+    <span class="src {cls}" class:labeled title={name}>
+      <img src={logo} alt={name} width={size} height={size} />{#if labeled}<span>{name}</span>{/if}
+    </span>
+  {/if}
+{/snippet}
+
 <span class="badge">
-  {#if showMr}
-    {#if mrUrl}
-      <a href={mrUrl} onclick={(e) => open(mrUrl, e)} title={t('source.openOn', { src: 'Modrinth' })}><img src={mrLogo} alt="Modrinth" width={size} height={size} /></a>
-    {:else}
-      <img src={mrLogo} alt="Modrinth" title="Modrinth" width={size} height={size} />
-    {/if}
-  {/if}
-  {#if showCf}
-    {#if cfUrl}
-      <a href={cfUrl} onclick={(e) => open(cfUrl, e)} title={t('source.openOn', { src: 'CurseForge' })}><img src={cfLogo} alt="CurseForge" width={size} height={size} /></a>
-    {:else}
-      <img src={cfLogo} alt="CurseForge" title="CurseForge" width={size} height={size} />
-    {/if}
-  {/if}
+  {#if showMr}{@render item(mrLogo, 'Modrinth', 'mr', mrUrl)}{/if}
+  {#if showCf}{@render item(cfLogo, 'CurseForge', 'cf', cfUrl)}{/if}
   {#if source === 'manual'}
     <span class="manual" title={t('source.manualHint')}>{t('browse.tag.manual')}</span>
   {/if}
@@ -45,10 +49,14 @@
 <style>
   .badge { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
   img { display: block; object-fit: contain; }
-  a { display: inline-flex; border-radius: 4px; padding: 2px; margin: -2px; transition: background 0.12s; }
-  a:hover { background: rgba(255, 255, 255, 0.08); text-decoration: none; }
+  .src { display: inline-flex; align-items: center; border-radius: var(--radius-xs); transition: background 150ms, filter 150ms; }
+  a.src:hover { text-decoration: none; filter: brightness(1.2); }
+  .src:not(.labeled) { padding: 2px; margin: -2px; }
+  .src.labeled { gap: 5px; padding: 3px 8px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; line-height: 1.3; }
+  .src.labeled.mr { background: var(--modrinth-bg); color: var(--modrinth); }
+  .src.labeled.cf { background: var(--curseforge-bg); color: var(--curseforge); }
   .manual {
-    font-size: 11px; font-weight: 600;
-    color: var(--text-dim); background: var(--glass-fill); border-radius: 6px; padding: 2px 8px;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    color: var(--text-dim); background: var(--bg-elevated); border-radius: var(--radius-xs); padding: 3px 8px;
   }
 </style>

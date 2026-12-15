@@ -80,8 +80,16 @@ Read this first at the start of every session.
   the instance's mods. Nexo now removes those installer profiles before writing its own. New look: black
   background, frosted-glass panels, iOS-style buttons, segmented controls and switches.
 
+## Redesign (Dec 2026)
+- New look from the Gemini mockup Esteban picked: obsidian slate surfaces, violet #7C5CFF, Plus Jakarta Sans + JetBrains Mono.
+- Sidebar with active bar, running-job card and profile card (face cut from the account skin, no outside service).
+- Instance cards with loader-colored banners and status pills; instance page with a hero panel and green Play.
+- Mod rows as cards with source tags and violet switches; Browse with a filter panel on the left.
+- Account shows a front view of the player built from the skin texture; Settings uses rows and a RAM slider.
+- Direct launch is now the default (falls back to bridge mode when nobody is signed in).
+
 ## Next
-- Mojang approved the Azure app on 2026-12-15: try Microsoft sign-in + direct launch + skins/capes for real, then make direct launch the default when signed in.
+- Mojang approved the Azure app on 2026-12-15: try Microsoft sign-in + direct launch + skins/capes for real. Direct launch is already the default (bridge mode when nobody is signed in).
 - Try CurseForge features with Esteban's key (search, install, packs, fingerprints, updates).
 - Try bridge mode with the official launcher installed.
 - Spanish UI strings (all strings already live in `frontend/src/lib/i18n.ts`).

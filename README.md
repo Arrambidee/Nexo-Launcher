@@ -58,7 +58,7 @@ Search once, see everything from both sites, and install it into the same instan
 
 ### Accounts and launching
 - **Microsoft login**: sign in with your own Microsoft account and launch the game directly. The Azure app was approved by Mojang for the Minecraft API on December 15, 2026.
-- **Bridge mode** (until then): Nexo prepares the instance, creates a profile in the official Minecraft Launcher pointing to it and selects it. You press Play there. Sign-in happens once in the official launcher.
+- **Bridge mode** (fallback when you are not signed in): Nexo prepares the instance, creates a profile in the official Minecraft Launcher pointing to it and selects it. You press Play there. Sign-in happens once in the official launcher.
 - Only official, owned accounts are supported.
 
 ### Skins and capes
@@ -151,7 +151,7 @@ Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instanci
 
 ### Cuentas y lanzamiento
 - **Login de Microsoft**: inicias sesión con tu propia cuenta de Microsoft y el juego abre directo. Mojang aprobó la app de Azure para la API de Minecraft el 15 de diciembre de 2026.
-- **Modo puente** (mientras tanto): Nexo prepara la instancia, crea un perfil en el launcher oficial de Minecraft que apunta a ella y lo deja seleccionado. Tú le das Play ahí. El inicio de sesión se hace una sola vez en el launcher oficial.
+- **Modo puente** (si no has iniciado sesión): Nexo prepara la instancia, crea un perfil en el launcher oficial de Minecraft que apunta a ella y lo deja seleccionado. Tú le das Play ahí. El inicio de sesión se hace una sola vez en el launcher oficial.
 - Solo se admiten cuentas oficiales con el juego comprado.
 
 ### Skins y capas

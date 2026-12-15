@@ -52,8 +52,8 @@ func (a *App) GetLauncherStatus() LauncherStatus {
 	return LauncherStatus{Found: ok, Kind: l.Kind, Path: l.Path, Dir: a.launcherDir(), Running: bridge.LauncherRunning()}
 }
 
-// PlayInstance launches an instance. Until Microsoft login is approved this
-// always uses bridge mode (the official launcher).
+// PlayInstance launches an instance: directly with the signed-in Microsoft account,
+// or through the official launcher (bridge mode) when that is chosen or nobody is signed in.
 func (a *App) PlayInstance(id string) (string, error) {
 	in, err := a.instances.Get(id)
 	if err != nil {

@@ -179,116 +179,141 @@
 </script>
 
 <section class="page">
-  {#if backTo}
-    <button class="back" onclick={() => openInstance(backTo.id)}>← {t('browse.backTo', { name: backTo.name })}</button>
-  {/if}
-  <header>
-    <h1 class="heading">{t('browse.title')}</h1>
-    {#if !isPack}
-      <label class="target">
-        <span class="label">{t('browse.target')}</span>
-        <select class="input sel" bind:value={ui.selected} onchange={onTargetChange}>
-          <option value="">{t('browse.noTarget')}</option>
-          {#each ui.instances as i}
-            <option value={i.id}>{i.name} · {i.gameVersion} {loaderLabel(i.loader)}</option>
-          {/each}
-        </select>
-      </label>
-    {/if}
-  </header>
-
-  <div class="controls">
-    <div class="searchbox">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3a7 7 0 1 1 0 14a7 7 0 0 1 0-14zM15.5 15.5L21 21" /></svg>
-      <input class="input" placeholder={t('browse.placeholder')} bind:value={text} oninput={onType} spellcheck="false" />
-    </div>
-
-    <div class="row">
-      <div class="seg">
-        {#each types as ty}
-          <button class="seg-item" class:active={projectType === ty} onclick={() => { projectType = ty; applyTarget(); run() }}>
-            {t(`browse.type.${ty}` as StringKey)}
-          </button>
-        {/each}
+  <div class="top">
+    {#if backTo}
+      <button class="back" onclick={() => openInstance(backTo.id)}>← {t('browse.backTo', { name: backTo.name })}</button>
+    {:else}
+      <div>
+        <h1 class="heading">{t('browse.title')}</h1>
+        <p class="subheading">{t('browse.subtitle')}</p>
       </div>
-
-      <select class="input sel" bind:value={gameVersion} onchange={() => run()}>
-        <option value="">{t('browse.anyVersion')}</option>
-        {#each versions as v}
-          <option value={v.id}>{v.id}{v.type !== 'release' ? ` (${v.type})` : ''}</option>
-        {/each}
-      </select>
-
-      <select class="input sel" bind:value={loader} onchange={() => run()} disabled={projectType === 'resourcepack' || projectType === 'shader'}>
-        <option value="">{t('browse.anyLoader')}</option>
-        {#each loaders as l}<option value={l}>{loaderLabel(l)}</option>{/each}
-      </select>
-
-      <label class="check">
-        <input type="checkbox" bind:checked={showSnapshots} onchange={loadVersions} />
-        <span>{t('browse.snapshots')}</span>
-      </label>
+    {/if}
+    <div class="seg">
+      {#each types as ty}
+        <button class="seg-item" class:active={projectType === ty} onclick={() => { projectType = ty; applyTarget(); run() }}>
+          {t(`browse.type.${ty}` as StringKey)}
+        </button>
+      {/each}
     </div>
   </div>
 
-  {#if target && !isPack && gameVersion === target.gameVersion}
-    <div class="notice lock">{t('browse.lockedHint', { version: target.gameVersion, loader: projectType === 'mod' ? loaderLabel(target.loader) : '' })}</div>
-  {/if}
-  {#if cfOff}<div class="notice">{t('browse.cfOff')}</div>{/if}
-  {#if isPack}<div class="notice">{t('browse.packHint')}</div>{/if}
-  {#if mrError}<div class="notice err">{t('browse.mrError', { msg: mrError })}</div>{/if}
-  {#if cfError}<div class="notice err">{t('browse.cfError', { msg: cfError })}</div>{/if}
+  <div class="searchbox">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3a7 7 0 1 1 0 14a7 7 0 0 1 0-14zM15.5 15.5L21 21" /></svg>
+    <input class="input" placeholder={t('browse.placeholder')} bind:value={text} oninput={onType} spellcheck="false" />
+  </div>
 
-  <div class="list">
-    {#each results as r, idx (r.key)}
-      <article class="item card rise" style="--i:{idx % 20}">
-        {#if r.iconUrl}
-          <img class="icon" src={r.iconUrl} alt="" loading="lazy" />
-        {:else}
-          <div class="icon blank"></div>
-        {/if}
-        <div class="body">
-          <div class="title-row">
-            <span class="title">{r.title}</span>
-            <span class="faint by">{t('common.by')} {r.author}</span>
-            <SourceBadge source={r.source} size={20} mrUrl={r.modrinth?.url ?? ''} cfUrl={r.curseforge?.url ?? ''} />
-          </div>
-          <p class="summary muted">{r.summary}</p>
-          <div class="meta">
-            <span class="faint">{t('browse.downloads', { n: compact(r.downloads) })}</span>
-            {#if r.curseforge && !r.modrinth}
-              {#if !r.curseforge.distributionAllowed}
+  <div class="layout">
+    <aside class="filters card">
+      {#if !isPack}
+        <div class="fgroup">
+          <div class="label">{t('browse.target')}</div>
+          <select class="input sel" bind:value={ui.selected} onchange={onTargetChange}>
+            <option value="">{t('browse.noTarget')}</option>
+            {#each ui.instances as i}
+              <option value={i.id}>{i.name}</option>
+            {/each}
+          </select>
+        </div>
+      {/if}
+
+      <div class="fgroup">
+        <div class="label">{t('browse.version')}</div>
+        <select class="input sel mono" bind:value={gameVersion} onchange={() => run()}>
+          <option value="">{t('browse.anyVersion')}</option>
+          {#each versions as v}
+            <option value={v.id}>{v.id}{v.type !== 'release' ? ` (${v.type})` : ''}</option>
+          {/each}
+        </select>
+        <label class="check">
+          <input type="checkbox" bind:checked={showSnapshots} onchange={loadVersions} />
+          <span class="box"></span>
+          <span>{t('browse.snapshots')}</span>
+        </label>
+      </div>
+
+      {#if projectType !== 'resourcepack' && projectType !== 'shader'}
+        <div class="fgroup">
+          <div class="label">{t('browse.loader')}</div>
+          {#each ['', ...loaders] as l}
+            <label class="check">
+              <input type="radio" name="loader" value={l} bind:group={loader} onchange={() => run()} />
+              <span class="box"></span>
+              <span>{l ? loaderLabel(l) : t('browse.anyLoader')}</span>
+            </label>
+          {/each}
+        </div>
+      {/if}
+
+      {#if target && !isPack && gameVersion === target.gameVersion}
+        <p class="lock">{t('browse.lockedHint', { version: target.gameVersion, loader: projectType === 'mod' ? loaderLabel(target.loader) : '' })}</p>
+      {/if}
+    </aside>
+
+    <div class="results">
+      {#if cfOff}<div class="notice">{t('browse.cfOff')}</div>{/if}
+      {#if isPack}<div class="notice">{t('browse.packHint')}</div>{/if}
+      {#if mrError}<div class="notice err">{t('browse.mrError', { msg: mrError })}</div>{/if}
+      {#if cfError}<div class="notice err">{t('browse.cfError', { msg: cfError })}</div>{/if}
+
+      {#each results as r, idx (r.key)}
+        <article class="item card rise" style="--i:{idx % 20}">
+          {#if r.iconUrl}
+            <img class="icon" src={r.iconUrl} alt="" loading="lazy" />
+          {:else}
+            <div class="icon blank">{r.title.slice(0, 2)}</div>
+          {/if}
+          <div class="body">
+            <div class="title-row">
+              <span class="title">{r.title}</span>
+              <a class="by" href={r.modrinth?.url ?? r.curseforge?.url ?? ''} onclick={(e) => open(r.modrinth?.url ?? r.curseforge?.url ?? '', e)}>{t('common.by')} {r.author} ↗</a>
+            </div>
+            <p class="summary">{r.summary}</p>
+            <div class="meta">
+              <span class="dl">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14" /></svg>
+                {t('browse.downloads', { n: compact(r.downloads) })}
+              </span>
+              <SourceBadge source={r.source} size={12} labeled mrUrl={r.modrinth?.url ?? ''} cfUrl={r.curseforge?.url ?? ''} />
+              {#if r.curseforge && !r.modrinth && !r.curseforge.distributionAllowed}
                 <span class="warn" title={t('browse.noDistribution')}>⚠ {t('browse.noDistribution')}</span>
               {/if}
+            </div>
+          </div>
+          <div class="install">
+            {#if isPack}
+              {#if installing[r.key]}
+                <span class="faint">{t('pack.installing')}</span>
+              {:else}
+                <button class="btn primary" onclick={() => installPack(r)}>{t('browse.installPack')}</button>
+              {/if}
+            {:else if installing[r.key]}
+              <span class="faint">{t('browse.installing')}</span>
+            {:else if installedFrom(r)}
+              <span class="tag ok">✓ {t('browse.alreadyInstalled')}</span>
+            {:else}
+              <button class="btn primary" onclick={() => install(r)} disabled={!target} title={target ? '' : t('browse.needTarget')}>{t('browse.install')}</button>
             {/if}
           </div>
-        </div>
-        <div class="install">
-          {#if isPack}
-            {#if installing[r.key]}
-              <span class="faint">{t('pack.installing')}</span>
-            {:else}
-              <button class="btn small primary" onclick={() => installPack(r)}>{t('browse.installPack')}</button>
-            {/if}
-          {:else if installing[r.key]}
-            <span class="faint">{t('browse.installing')}</span>
-          {:else if installedFrom(r)}
-            <span class="label ok">✓ {t('browse.alreadyInstalled')}</span>
-          {:else}
-            <button class="btn small primary" onclick={() => install(r)} disabled={!target} title={target ? '' : t('browse.needTarget')}>{t('browse.install')}</button>
+        </article>
+      {/each}
+
+      {#if !loading && results.length === 0}
+        <div class="card empty-state">
+          <div class="ring">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3a7 7 0 1 1 0 14a7 7 0 0 1 0-14zM15.5 15.5L21 21" /></svg>
+          </div>
+          <p>{t('browse.noResults')}</p>
+          {#if gameVersion || loader}
+            <button class="btn" onclick={() => { gameVersion = ''; loader = ''; run() }}>{t('browse.clearFilters')}</button>
           {/if}
         </div>
-      </article>
-    {/each}
-
-    {#if !loading && results.length === 0}
-      <p class="muted empty">{t('browse.noResults')}</p>
-    {/if}
-    {#if loading}
-      <p class="muted empty">{t('common.loading')}</p>
-    {:else if hasMore}
-      <button class="btn more" onclick={more}>{t('browse.loadMore')}</button>
-    {/if}
+      {/if}
+      {#if loading}
+        <p class="muted center">{t('common.loading')}</p>
+      {:else if hasMore}
+        <button class="btn more" onclick={more}>{t('browse.loadMore')}</button>
+      {/if}
+    </div>
   </div>
 </section>
 
@@ -306,42 +331,58 @@
 {/if}
 
 <style>
-  .page { padding: 20px 32px 28px; }
-  .back { background: none; border: none; color: var(--text-dim); cursor: pointer; padding: 4px 0; margin-bottom: 10px; font-size: 13px; }
-  .back:hover { color: var(--text); }
-  .notice.lock { border-color: rgba(162, 116, 255, 0.35); color: var(--text); }
-  header { margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .target { display: flex; align-items: center; gap: 10px; }
-  .controls { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+  .page { padding: 28px 32px; display: flex; flex-direction: column; gap: 20px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .back { background: none; border: none; color: var(--brand-hover); cursor: pointer; padding: 0; font-size: 13px; font-weight: 600; }
+  .back:hover { text-decoration: underline; }
   .searchbox { position: relative; }
-  .searchbox svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-faint); }
-  .searchbox .input { padding: 11px 12px 11px 36px; font-size: 15px; }
-  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .sel { width: auto; min-width: 140px; padding: 7px 10px; }
-  .searchbox .input { border-radius: 14px; background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
-  .check { display: flex; gap: 6px; align-items: center; color: var(--text-dim); font-size: 13px; cursor: pointer; }
+  .searchbox svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-faint); }
+  .searchbox .input { height: 44px; padding-left: 40px; font-size: 15px; background: var(--bg-surface); border-radius: var(--radius); }
 
-  .notice { padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; font-size: 13px; color: var(--text-dim); background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
-  .notice.err { border-color: rgba(255, 85, 119, 0.4); color: #ffb3c2; }
+  .layout { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; }
+  .filters { padding: 16px; display: flex; flex-direction: column; gap: 18px; position: sticky; top: 0; }
+  .fgroup { display: flex; flex-direction: column; gap: 6px; }
+  .fgroup .label { margin-bottom: 4px; }
+  .sel { height: 36px; font-size: 13px; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-dim); padding: 3px 0; cursor: pointer; }
+  .check:hover { color: var(--text); }
+  .check input { position: absolute; opacity: 0; pointer-events: none; }
+  .box {
+    width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--border-default); flex-shrink: 0;
+    display: grid; place-items: center; transition: background 150ms, border-color 150ms;
+  }
+  .check input[type='radio'] + .box { border-radius: 50%; }
+  .check input:checked + .box { background: var(--brand); border-color: var(--brand); }
+  .check input[type='checkbox']:checked + .box::after { content: '✓'; color: #fff; font-size: 11px; line-height: 1; }
+  .check input[type='radio']:checked + .box::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+  .check input:checked ~ span:last-child { color: var(--text); }
+  .check input:focus-visible + .box { box-shadow: 0 0 0 3px var(--brand-subtle); }
+  .lock { margin: 0; font-size: 12px; color: var(--brand-light); line-height: 1.45; }
 
-  .list { display: flex; flex-direction: column; gap: 10px; }
-  .item { display: flex; gap: 14px; padding: 12px 16px; align-items: center; transition: background 0.15s; }
-  .item:hover { background: rgba(40, 40, 48, 0.6); transform: translateY(-1px); }
-  .icon { transition: transform 0.35s var(--ease-spring); }
+  .results { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .notice { padding: 10px 14px; border: 1px solid var(--border-subtle); border-radius: var(--radius); font-size: 13px; color: var(--text-dim); background: var(--bg-surface); }
+  .notice.err { border-color: rgba(239, 68, 68, 0.35); color: var(--danger-text); }
+
+  .item { display: flex; gap: 16px; padding: 16px; align-items: center; }
+  .item:hover { background: var(--bg-surface-hover); border-color: var(--border-default); }
+  .icon { width: 52px; height: 52px; border-radius: var(--radius); object-fit: cover; flex-shrink: 0; background: var(--bg-elevated); align-self: flex-start; transition: transform 0.35s var(--ease-spring); }
   .item:hover .icon { transform: scale(1.06) rotate(-2deg); }
-  .icon { width: 56px; height: 56px; border-radius: 13px; object-fit: cover; flex-shrink: 0; background: var(--bg-3); }
-  .icon.blank { background: repeating-linear-gradient(45deg, var(--bg-3) 0 6px, var(--bg-2) 6px 12px); }
+  .icon.blank { display: grid; place-items: center; font-weight: 700; color: var(--brand-hover); text-transform: capitalize; }
   .body { min-width: 0; flex: 1; }
   .title-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-  .title { font-weight: 600; font-size: 15px; }
-  .by { font-size: 12.5px; }
-  .summary { margin: 3px 0 6px; font-size: 13px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .meta { display: flex; gap: 14px; font-size: 12px; align-items: center; flex-wrap: wrap; }
-  .warn { color: #ffcf66; }
-  .install { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; flex-shrink: 0; }
-  .install .ok { color: var(--modrinth); font-size: 10.5px; }
-  .empty { text-align: center; padding: 24px; }
-  .more { align-self: center; margin: 10px 0 20px; }
+  .title { font-weight: 700; font-size: 15px; }
+  .by { font-size: 12px; color: var(--text-dim); }
+  .by:hover { color: var(--brand-hover); }
+  .summary {
+    margin: 4px 0 8px; font-size: 13px; color: var(--text-dim);
+    display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .meta { display: flex; gap: 12px; font-size: 12px; align-items: center; flex-wrap: wrap; color: var(--text-faint); }
+  .dl { display: inline-flex; align-items: center; gap: 4px; }
+  .warn { color: var(--warning); }
+  .install { flex-shrink: 0; }
+  .center { text-align: center; }
+  .more { align-self: center; margin: 6px 0 16px; }
   .manual { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; }
   .manual .faint { font-size: 12px; }
 </style>
