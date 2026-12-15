@@ -52,8 +52,10 @@
           <button class="tile card rise" style="--i:{idx}" onclick={() => (ui.selected = inst.id)}>
             <div class="pic">
               <InstanceArt {inst} />
-              <span class="pill status" class:ok={!job && inst.ready} class:busy={!!job}>
-                {#if job}
+              <span class="pill status" class:ok={!job && inst.ready} class:busy={!!job || ui.running.includes(inst.id)}>
+                {#if ui.running.includes(inst.id)}
+                  {t('instances.playing')}
+                {:else if job}
                   {job.stage ? t(`stage.${job.stage}` as StringKey) : job.title}{pct !== null ? ` ${pct}%` : ''}
                 {:else}
                   {inst.ready ? t('instances.ready') : t('instances.notReady')}

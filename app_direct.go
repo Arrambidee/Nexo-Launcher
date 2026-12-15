@@ -301,15 +301,18 @@ func (a *App) launchDirect(in *instance.Instance) (string, error) {
 		if err != nil {
 			return err
 		}
-		if _, err := launch.Start(o, args, func(err error) {
-			ev := GameEvent{InstanceID: in.ID, Name: in.Name}
-			if err != nil {
+		cmd, err := launch.Start(o, args, func(err error) {
+			ev := GameEvent{InstanceID: in.ID, Name: in.Name, State: "closed"}
+			if stopped := untrackGame(in.ID); err != nil && !stopped {
 				ev.Error = "the game closed with an error, see logs/nexo-launch.log in the instance folder"
 			}
 			runtime.EventsEmit(a.ctx, "game", ev)
-		}); err != nil {
+		})
+		if err != nil {
 			return err
 		}
+		trackGame(in.ID, cmd)
+		runtime.EventsEmit(a.ctx, "game", GameEvent{InstanceID: in.ID, Name: in.Name, State: "started"})
 		_, err = a.instances.Update(in.ID, func(x *instance.Instance) error {
 			x.LastPlayed = time.Now()
 			return nil
@@ -322,5 +325,6 @@ func (a *App) launchDirect(in *instance.Instance) (string, error) {
 type GameEvent struct {
 	InstanceID string `json:"instanceId"`
 	Name       string `json:"name"`
+	State      string `json:"state"` // started, closed
 	Error      string `json:"error,omitempty"`
 }

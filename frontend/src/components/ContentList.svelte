@@ -126,10 +126,15 @@
   </div>
 </div>
 
-<div class="drop" class:dragging>
-  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14" /></svg>
-  {t('content.dropHint')}
-</div>
+{#if dragging}
+  <!-- Only shows up while files are dragged over Nexo. -->
+  <div class="drop-overlay">
+    <div class="drop-box">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14" /></svg>
+      <span>{t('content.dropHint')}</span>
+    </div>
+  </div>
+{/if}
 
 {#if items.length === 0}
   <div class="card empty-state">
@@ -177,6 +182,8 @@
   </div>
 {/if}
 
+<p class="tip">{t('content.dropTip')}</p>
+
 <style>
   .bar {
     display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
@@ -195,14 +202,16 @@
   .search { position: relative; width: 190px; }
   .search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-faint); }
   .search .input { height: 38px; padding-left: 32px; font-size: 13px; }
-
-  .drop {
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    border: 1px dashed rgba(124, 92, 255, 0.45); background: rgba(124, 92, 255, 0.05);
-    border-radius: var(--radius); padding: 10px 16px; margin-bottom: 14px;
-    color: var(--brand-light); font-size: 12px; transition: all 200ms var(--ease-out);
+  .drop-overlay {
+    position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; pointer-events: none;
+    background: rgba(7, 8, 11, 0.6); animation: page-in 0.18s var(--ease-out) backwards;
   }
-  .drop.dragging { padding: 28px; background: var(--brand-subtle); border-color: var(--brand); color: var(--text); }
+  .drop-box {
+    display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px 48px;
+    border: 2px dashed var(--brand); border-radius: var(--radius-lg); background: var(--bg-surface);
+    color: var(--brand-light); font-size: 13px; font-weight: 600; box-shadow: var(--shadow-modal);
+  }
+  .tip { margin: 14px 0 0; text-align: center; font-size: 11.5px; color: var(--text-faint); }
   .empty-state { padding: 28px; }
 
   .list { display: flex; flex-direction: column; gap: 8px; }

@@ -2,6 +2,7 @@
   import { onDestroy, onMount } from 'svelte'
   import { t } from '../lib/i18n'
   import { ask, toast, ui } from '../lib/state.svelte'
+  import SkinViewer from '../components/SkinViewer.svelte'
   import {
     CancelLogin, GetAccount, Logout, OpenURL, PickSkinFile, RefreshProfile, ResetSkin, SetCape, StartLogin, UploadSkin,
   } from '../../wailsjs/go/main/App'
@@ -12,6 +13,7 @@
   let code = $state<auth.DeviceCode | null>(null)
   let busy = $state(false)
   let variant = $state('classic')
+  let viewer: SkinViewer | undefined = $state()
 
   const activeSkin = $derived(acc?.skins.find((s) => s.state === 'ACTIVE'))
   const activeCape = $derived(acc?.capes.find((c) => c.state === 'ACTIVE'))
@@ -115,18 +117,13 @@
         </div>
 
         {#if activeSkin}
-          <div class="figure" class:slim={variant === 'slim'} style="--skin:url({activeSkin.url})" aria-label={t('account.skin')}>
-            <div class="p head"></div>
-            <div class="torso">
-              <div class="p arm r"></div>
-              <div class="p body"></div>
-              <div class="p arm l"></div>
-            </div>
-            <div class="legs">
-              <div class="p leg r"></div>
-              <div class="p leg l"></div>
-            </div>
+          <SkinViewer bind:this={viewer} url={activeSkin.url} slim={variant === 'slim'} scale={7} />
+          <div class="view-btns">
+            <button class="btn small ghost" onclick={() => viewer?.face(0)}>{t('account.front')}</button>
+            <button class="btn small ghost" onclick={() => viewer?.face(180)}>{t('account.back')}</button>
+            <button class="btn small ghost" onclick={() => viewer?.spin()}>{t('account.spin')}</button>
           </div>
+          <p class="faint drag-hint">{t('account.dragHint')}</p>
         {:else}
           <p class="faint">{t('account.defaultSkin')}</p>
         {/if}
@@ -199,21 +196,8 @@
   .name { font-size: 18px; font-weight: 700; }
   .uuid { font-size: 11px; color: var(--text-faint); }
 
-  /* Front view of the player built from the skin texture (64x64), drawn 6x. */
-  .figure {
-    --s: 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 8px 0;
-    filter: drop-shadow(0 18px 20px rgba(0, 0, 0, 0.5));
-    animation: idle 3.2s ease-in-out infinite;
-  }
-  @keyframes idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-  .p { background-image: var(--skin); background-size: calc(64 * var(--s)) calc(64 * var(--s)); image-rendering: pixelated; }
-  .head { width: calc(8 * var(--s)); height: calc(8 * var(--s)); background-position: calc(-8 * var(--s)) calc(-8 * var(--s)); }
-  .torso, .legs { display: flex; gap: 2px; }
-  .body { width: calc(8 * var(--s)); height: calc(12 * var(--s)); background-position: calc(-20 * var(--s)) calc(-20 * var(--s)); }
-  .arm { width: calc(4 * var(--s)); height: calc(12 * var(--s)); background-position: calc(-44 * var(--s)) calc(-20 * var(--s)); }
-  .slim .arm { width: calc(3 * var(--s)); }
-  .arm.l, .leg.l { transform: scaleX(-1); }
-  .leg { width: calc(4 * var(--s)); height: calc(12 * var(--s)); background-position: calc(-4 * var(--s)) calc(-20 * var(--s)); }
+  .view-btns { display: flex; gap: 4px; margin-top: -6px; }
+  .drag-hint { font-size: 11px; margin: -10px 0 0; }
 
   .skin-actions { display: flex; gap: 8px; width: 100%; }
   .wide { flex: 1; }

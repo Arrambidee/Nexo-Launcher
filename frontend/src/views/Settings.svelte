@@ -8,6 +8,7 @@
   let info: main.AppInfo | null = $state(null)
   let launcher: main.LauncherStatus | null = $state(null)
   let showKey = $state(false)
+  let showAdvanced = $state(false)
   let status = $state('')
   let error = $state('')
 
@@ -86,16 +87,6 @@
           </div>
         </div>
       </div>
-
-      <div class="setting">
-        <div class="info">
-          <h4>{t('settings.azure')}</h4>
-          <p>{t('settings.azureHint')}</p>
-        </div>
-        <div class="control">
-          <input class="input mono" bind:value={cfg.azureClientId} spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000" />
-        </div>
-      </div>
     </div>
 
     <h2 class="label group">{t('settings.officialLauncher')}</h2>
@@ -148,6 +139,25 @@
         </div>
       </div>
     {/if}
+
+    <!-- Developer settings stay folded away. -->
+    <button class="advanced-toggle" onclick={() => (showAdvanced = !showAdvanced)} aria-expanded={showAdvanced}>
+      <svg class:open={showAdvanced} viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6" /></svg>
+      {t('settings.advanced')}
+    </button>
+    {#if showAdvanced}
+      <div class="card panel pop">
+        <div class="setting">
+          <div class="info">
+            <h4>{t('settings.azure')}</h4>
+            <p>{t('settings.azureHint')}</p>
+          </div>
+          <div class="control">
+            <input class="input mono" bind:value={cfg.azureClientId} spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000" />
+          </div>
+        </div>
+      </div>
+    {/if}
   {:else}
     <p class="muted">{t('common.loading')}</p>
   {/if}
@@ -189,5 +199,9 @@
     transition: transform 200ms var(--ease-spring);
   }
   .range:hover::-webkit-slider-thumb { transform: scale(1.15); }
+  .advanced-toggle { display: flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 8px; background: none; border: none; padding: 4px 0; color: var(--text-faint); font-size: 12px; font-weight: 600; cursor: pointer; }
+  .advanced-toggle:hover { color: var(--text-dim); }
+  .advanced-toggle svg { transition: transform 200ms var(--ease-out); }
+  .advanced-toggle svg.open { transform: rotate(90deg); }
   .ram { font-size: 12px; padding: 5px 9px; min-width: 82px; justify-content: center; }
 </style>

@@ -38,6 +38,10 @@ export function GetAppInfo() {
   return window['go']['main']['App']['GetAppInfo']();
 }
 
+export function GetBlockTextures(arg1) {
+  return window['go']['main']['App']['GetBlockTextures'](arg1);
+}
+
 export function GetConfig() {
   return window['go']['main']['App']['GetConfig']();
 }
@@ -154,6 +158,10 @@ export function RevealFile(arg1) {
   return window['go']['main']['App']['RevealFile'](arg1);
 }
 
+export function RunningInstances() {
+  return window['go']['main']['App']['RunningInstances']();
+}
+
 export function SaveConfig(arg1) {
   return window['go']['main']['App']['SaveConfig'](arg1);
 }
@@ -176,6 +184,10 @@ export function SetInstanceIcon(arg1, arg2) {
 
 export function StartLogin() {
   return window['go']['main']['App']['StartLogin']();
+}
+
+export function StopInstance(arg1) {
+  return window['go']['main']['App']['StopInstance'](arg1);
 }
 
 export function SyncInstance(arg1) {

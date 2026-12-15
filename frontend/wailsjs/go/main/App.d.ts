@@ -27,6 +27,8 @@ export function GetAccount():Promise<main.AccountInfo>;
 
 export function GetAppInfo():Promise<main.AppInfo>;
 
+export function GetBlockTextures(arg1:Array<string>):Promise<Record<string, string>>;
+
 export function GetConfig():Promise<config.Config>;
 
 export function GetInstance(arg1:string):Promise<instance.Instance>;
@@ -85,6 +87,8 @@ export function RestoreBackup(arg1:string,arg2:string):Promise<instance.Instance
 
 export function RevealFile(arg1:string):Promise<void>;
 
+export function RunningInstances():Promise<Array<string>>;
+
 export function SaveConfig(arg1:config.Config):Promise<config.Config>;
 
 export function Search(arg1:search.Query):Promise<search.Response>;
@@ -96,6 +100,8 @@ export function SetContentEnabled(arg1:string,arg2:string,arg3:string,arg4:boole
 export function SetInstanceIcon(arg1:string,arg2:string):Promise<instance.Instance>;
 
 export function StartLogin():Promise<auth.DeviceCode>;
+
+export function StopInstance(arg1:string):Promise<void>;
 
 export function SyncInstance(arg1:string):Promise<instance.Instance>;
 

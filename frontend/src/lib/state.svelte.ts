@@ -1,5 +1,6 @@
 import { EventsOn } from '../../wailsjs/runtime/runtime'
-import { GetInstanceIcon, ListInstances } from '../../wailsjs/go/main/App'
+import { GetBlockTextures, GetInstanceIcon, ListInstances, RunningInstances } from '../../wailsjs/go/main/App'
+import { ALL_TEXTURES } from './blocks'
 import type { instance } from '../../wailsjs/go/models'
 import { t } from './i18n'
 
@@ -29,6 +30,10 @@ export const ui = $state({
   instances: [] as instance.Instance[],
   /** Running/finished background jobs by id. */
   jobs: {} as Record<string, JobEvent>,
+  /** Instances whose game Nexo started and is still open. */
+  running: [] as string[],
+  /** Real block textures (data URLs) read from the user's downloaded game. */
+  textures: {} as Record<string, string>,
   toast: null as null | { text: string; kind: 'ok' | 'err' | 'info' },
   manual: null as null | { title: string; items: { title: string; url: string; reason: string }[] },
   confirm: null as null | { text: string; danger: boolean; resolve: (ok: boolean) => void },
@@ -88,7 +93,13 @@ export function startEvents() {
   EventsOn('manual', (ev: { title: string; items: { title: string; url: string; reason: string }[] }) => {
     ui.manual = ev
   })
-  EventsOn('game', (ev: { name: string; error?: string }) => {
+  RunningInstances().then((ids) => (ui.running = ids ?? [])).catch(() => {})
+  EventsOn('game', (ev: { instanceId: string; name: string; state: 'started' | 'closed'; error?: string }) => {
+    if (ev.state === 'started') {
+      if (!ui.running.includes(ev.instanceId)) ui.running = [...ui.running, ev.instanceId]
+      return
+    }
+    ui.running = ui.running.filter((id) => id !== ev.instanceId)
     if (ev.error) toast(`${ev.name}: ${ev.error}`, 'err')
     else toast(t('play.closed', { name: ev.name }), 'info')
   })
@@ -96,9 +107,23 @@ export function startEvents() {
     ui.jobs[ev.id] = ev
     if (ev.state !== 'running') {
       refreshInstances()
+      loadTextures() // a finished download may have brought the game's textures
       if (ev.state === 'error') toast(`${ev.title}: ${ev.error}`, 'err')
       else toast(`${ev.title}: ${t('common.done')}`, 'ok')
       setTimeout(() => delete ui.jobs[ev.id], 4000)
     }
   })
+}
+
+let texturesLoaded = false
+/** Reads the block textures once (again later if no game was downloaded yet). */
+export function loadTextures() {
+  if (texturesLoaded) return
+  texturesLoaded = true
+  GetBlockTextures(ALL_TEXTURES)
+    .then((m) => {
+      ui.textures = m ?? {}
+      if (Object.keys(ui.textures).length === 0) texturesLoaded = false
+    })
+    .catch(() => (texturesLoaded = false))
 }

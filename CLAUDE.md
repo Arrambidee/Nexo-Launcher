@@ -33,8 +33,8 @@ Nexo is a lightweight Minecraft: Java Edition launcher for Windows that unifies 
 
 - **Palette:** "obsidian" dark slate (app `#0C0E14`, sidebar `#0F1219`, surfaces `#141822`, elevated `#22283A`), thin white borders, violet accent `#7C5CFF`, text `#F3F4F8` / `#9CA3AF`. Green `#22C55E` for Play and Ready. Accents only: Modrinth green `#1BD96A`, CurseForge orange `#F16436` (shown as their logos and small tags).
 - **Fonts:** Plus Jakarta Sans for the UI, JetBrains Mono for versions, sizes and numbers, Silkscreen for rare pixel touches. All OFL; bundled locally with @fontsource, no CDN.
-- **Style:** dark and minimal, solid panels (no glass), 8–16 px corners, mono tags for version and loader, violet switches, loader-colored instance banners with the pixel cube. Subtle Minecraft hints only, no Mojang assets or logos. Theme variables live in `frontend/src/app.css`. The layout follows the Gemini mockup Esteban chose (Dec 2026).
-- **Logo:** `assets/logo.svg` (faceted N). Banner: `assets/banner.svg`.
+- **Style:** dark and minimal, solid panels (no glass), 8–16 px corners, mono tags for version and loader, violet switches, default instance pictures show a real Minecraft block on a tiled block background. Those textures are read at runtime from the client jar already downloaded on the user's PC (`app_textures.go`); never commit, bundle or redistribute Mojang files, and no Mojang logos. Theme variables live in `frontend/src/app.css`. The layout follows the Gemini mockup Esteban chose (Dec 2026).
+- **Logo:** `assets/logo.svg`: two violet pillars joined by a light diagonal bridge forming an N (Modrinth and CurseForge connected), drawn as thick slabs on a dark rounded tile. `assets/logo.png` and `build/appicon.png` are 512 px renders of it. Banner: `assets/banner.png`, made from `assets/banner.html`.
 - **UI language:** English first, with every string in one place so Spanish can be added later.
 
 ## Milestones (do them in order)

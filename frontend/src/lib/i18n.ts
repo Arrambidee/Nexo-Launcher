@@ -49,6 +49,8 @@ const en = {
   'instances.memory': 'Memory override (MB, 0 = global)',
 
   'play.button': 'Play',
+  'play.close': 'Close',
+  'instances.playing': 'Playing',
   'play.hint': 'Nexo is opening the official launcher with this instance selected. Press Play there.',
   'play.noLauncherTitle': 'Official launcher not found',
   'play.noLauncher':
@@ -69,6 +71,7 @@ const en = {
   'content.identified': 'Identified {n} file(s)',
   'content.added': 'Added {n} file(s), identified {id}',
   'content.dropHint': 'Drop .jar mods or .zip resource/shader packs here to add them manually',
+  'content.dropTip': 'Tip: drag .jar mods or .zip packs onto this window to add them.',
 
   'pack.import': 'Import',
   'pack.importTitle': 'Import a modpack',
@@ -151,6 +154,10 @@ const en = {
   'account.signInShort': 'Sign in to play',
   'account.subtitle': 'Your Microsoft sign-in, skin and cape',
   'account.verified': 'Verified',
+  'account.front': 'Front',
+  'account.back': 'Back',
+  'account.spin': 'Spin',
+  'account.dragHint': 'Drag to turn it around',
   'account.linked': 'Microsoft account linked',
   'account.capesHint': 'Pick one of the capes your account has unlocked',
   'instances.subtitle': '{n} separate profiles, ready to play',
@@ -223,6 +230,7 @@ const en = {
   'settings.launchHint':
     'Direct starts the game from Nexo with your Microsoft account. Official launcher opens it with the instance selected and you press Play there.',
   'settings.officialLauncher': 'Official launcher',
+  'settings.advanced': 'Advanced',
   'settings.launcherDir': 'Official launcher folder',
   'settings.launcherDirHint': 'Leave empty to use %APPDATA%\\.minecraft.',
   'settings.azure': 'Azure client ID',

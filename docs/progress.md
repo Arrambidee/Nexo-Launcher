@@ -87,9 +87,10 @@ Read this first at the start of every session.
 - Mod rows as cards with source tags and violet switches; Browse with a filter panel on the left.
 - Account shows a front view of the player built from the skin texture; Settings uses rows and a RAM slider.
 - Direct launch is now the default (falls back to bridge mode when nobody is signed in).
+- Round 2 (2026-12-15): default instance pictures are a real Minecraft block on a tiled block background, with textures read at runtime from the client jar already on the PC (`app_textures.go`, nothing bundled); a plain cube is the fallback. Account has a 3D skin viewer (front/back, drag to turn, idle pose with a wave). Play turns into a red Close while that instance's game runs (`app_running.go`). Sidebar shows only the player name and face. The drop hint is a small tip plus an overlay while dragging. Azure client ID moved under a folded "Advanced" section. Skin upload sends a proper image/png part, checks the size and shows Mojang's error text. New logo (pillars + bridge N) and GitHub banner.
 
 ## Next
-- 2026-12-15: Microsoft sign-in + direct launch tested for real with Esteban's account (Forge 1.21.1 started as "Arrambide", mods loaded). Still to try for real: skin upload and cape change.
+- 2026-12-15: Microsoft sign-in + direct launch tested for real with Esteban's account (Forge 1.21.1 started as "Arrambide", mods loaded). Skin upload failed on the first real try (no error text then); fixed the upload request and added Mojang's error message, needs a retry. Cape change still to try.
 - Try CurseForge features with Esteban's key (search, install, packs, fingerprints, updates).
 - Try bridge mode with the official launcher installed.
 - Spanish UI strings (all strings already live in `frontend/src/lib/i18n.ts`).

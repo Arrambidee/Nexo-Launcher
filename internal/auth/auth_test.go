@@ -169,7 +169,7 @@ func TestSkinsAndCapes(t *testing.T) {
 	f := newFake(t)
 	dir := t.TempDir()
 	png := filepath.Join(dir, "skin.png")
-	os.WriteFile(png, []byte("\x89PNG\r\n\x1a\nrest"), 0o644)
+	os.WriteFile(png, pngOf(64, 64), 0o644)
 	if _, err := UploadSkin(context.Background(), "mctoken", png, "slim"); err != nil {
 		t.Fatal(err)
 	}

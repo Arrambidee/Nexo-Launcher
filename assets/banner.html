@@ -1,0 +1,25 @@
+<!-- Source of assets/banner.png. Render it at 1280x640, e.g.: msedge --headless=new --window-size=1280,640 --screenshot=banner.png assets/banner.html (fonts come from frontend/node_modules, run npm install first). -->
+<html><head><style>
+@font-face{font-family:'PJS';src:url('../frontend/node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');font-weight:200 800}
+@font-face{font-family:'JBM';src:url('../frontend/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');font-weight:100 800}
+html,body{margin:0;width:1280px;height:640px;overflow:hidden}
+body{background:#0c0e14;font-family:PJS;color:#f3f4f8;position:relative}
+.glow{position:absolute;inset:0;background:radial-gradient(620px 420px at 18% 30%,rgba(124,92,255,.22),transparent 70%),radial-gradient(520px 380px at 95% 110%,rgba(124,92,255,.12),transparent 70%)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(circle at 30% 45%,#000,transparent 75%)}
+.wrap{position:absolute;left:96px;top:0;bottom:0;display:flex;align-items:center;gap:56px}
+img{width:240px;height:240px;filter:drop-shadow(0 24px 48px rgba(0,0,0,.6))}
+h1{margin:0;font-size:132px;font-weight:800;letter-spacing:-.045em;line-height:1}
+.tag{margin:14px 0 0;font-size:30px;font-weight:600;color:#c9ccd6;letter-spacing:-.01em}
+.sub{margin:10px 0 0;font-size:21px;color:#9ca3af;max-width:760px;line-height:1.45}
+.chips{display:flex;gap:10px;margin-top:30px}
+.chip{font-family:JBM;font-size:17px;font-weight:600;padding:7px 14px;border-radius:8px}
+.mr{background:rgba(27,217,106,.12);color:#1bd96a}.cf{background:rgba(241,100,54,.12);color:#f16436}
+.os{background:#22283a;color:#f3f4f8;border:1px solid rgba(255,255,255,.08)}
+.foot{position:absolute;right:56px;bottom:40px;font-family:JBM;font-size:15px;color:#646d82}
+</style></head><body><div class="glow"></div><div class="grid"></div>
+<div class="wrap"><img src="logo.svg"><div>
+<h1>Nexo</h1>
+<p class="tag">A light launcher for Minecraft: Java Edition</p>
+<p class="sub">Search Modrinth and CurseForge together, keep every instance separate and play with your Microsoft account.</p>
+<div class="chips"><span class="chip mr">Modrinth</span><span class="chip cf">CurseForge</span><span class="chip os">Windows 10/11</span></div>
+</div></div><div class="foot">github.com/Arrambidee/Nexo-Launcher</div></body></html>

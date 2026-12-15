@@ -10,7 +10,7 @@
   import InstanceArt from './InstanceArt.svelte'
   import {
     ApplyUpdates, CheckUpdates, GetAccount, DeleteInstance, ExportInstance, RevealFile, OpenInstanceFolder,
-    OpenURL, PickInstanceIcon, PlayInstance, PrepareInstance, ResetInstanceIcon,
+    OpenURL, PickInstanceIcon, PlayInstance, PrepareInstance, ResetInstanceIcon, StopInstance,
   } from '../../wailsjs/go/main/App'
   import type { content, instance } from '../../wailsjs/go/models'
 
@@ -48,6 +48,17 @@
       const msg = String(e)
       if (msg.includes('not found')) launcherMissing = true
       else toast(msg, 'err')
+    }
+  }
+
+  // The game Nexo started for this instance is open: Play becomes Close.
+  const isRunning = $derived(ui.running.includes(inst.id))
+
+  async function stop() {
+    try {
+      await StopInstance(inst.id)
+    } catch (e) {
+      toast(String(e), 'err')
     }
   }
 
@@ -181,10 +192,17 @@
         {#if !inst.ready}
           <button class="btn primary" onclick={prepare}>{t('instances.prepare')}</button>
         {/if}
-        <button class="btn play" onclick={play}>
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z" /></svg>
-          {t('play.button')}
-        </button>
+        {#if isRunning}
+          <button class="btn play stop" onclick={stop}>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
+            {t('play.close')}
+          </button>
+        {:else}
+          <button class="btn play" onclick={play}>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z" /></svg>
+            {t('play.button')}
+          </button>
+        {/if}
       {/if}
     </div>
   </header>

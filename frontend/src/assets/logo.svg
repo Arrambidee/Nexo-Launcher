@@ -1,39 +1,48 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<defs>
- <radialGradient id="bg" cx="0.5" cy="0.4" r="0.8">
-  <stop offset="0" stop-color="#6a2cf0"/><stop offset="0.45" stop-color="#3a12a0"/><stop offset="0.85" stop-color="#160740"/><stop offset="1" stop-color="#0c0424"/>
- </radialGradient>
- <radialGradient id="core" cx="0.5" cy="0.42" r="0.38">
-  <stop offset="0" stop-color="#b07bff" stop-opacity="0.5"/><stop offset="1" stop-color="#b07bff" stop-opacity="0"/>
- </radialGradient>
- <pattern id="px" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#fff" stroke-opacity="0.05"/></pattern>
- <radialGradient id="fg" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.15"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></radialGradient>
- <mask id="gm"><rect width="512" height="512" fill="url(#fg)"/></mask>
- <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1bd96a"/><stop offset="0.5" stop-color="#b892ff"/><stop offset="1" stop-color="#f16436"/></linearGradient>
- <clipPath id="t"><rect x="16" y="16" width="480" height="480" rx="96"/></clipPath>
-</defs>
-<g clip-path="url(#t)">
- <rect width="512" height="512" fill="url(#bg)"/>
- <rect width="512" height="512" fill="url(#px)" mask="url(#gm)"/>
- <rect width="512" height="512" fill="url(#core)"/>
- <g fill="#1d0b4d">
-  <rect x="16" y="460" width="48" height="40"/><rect x="64" y="448" width="32" height="52"/><rect x="96" y="468" width="64" height="32"/>
-  <rect x="352" y="468" width="64" height="32"/><rect x="416" y="448" width="32" height="52"/><rect x="448" y="460" width="48" height="40"/>
- </g>
- <g fill="#9a63ff" fill-opacity="0.6">
-  <rect x="16" y="460" width="48" height="3"/><rect x="64" y="448" width="32" height="3"/><rect x="96" y="468" width="64" height="3"/>
-  <rect x="352" y="468" width="64" height="3"/><rect x="416" y="448" width="32" height="3"/><rect x="448" y="460" width="48" height="3"/>
- </g>
- <rect x="84" y="96" width="8" height="8" fill="#b892ff" fill-opacity="0.6"/>
- <rect x="420" y="120" width="6" height="6" fill="#ffffff" fill-opacity="0.5"/>
- <rect x="400" y="380" width="6" height="6" fill="#1bd96a" fill-opacity="0.5"/>
- <rect x="104" y="360" width="6" height="6" fill="#f16436" fill-opacity="0.5"/>
-</g>
-<rect x="17" y="17" width="478" height="478" rx="95" fill="none" stroke="#c9b4ff" stroke-opacity="0.18" stroke-width="2"/>
-<g transform="translate(256 240) scale(0.82) translate(-256 -256)"><g fill="#F4F1FF">
-  <polygon points="136,154.7 196,234.7 196,376 160,376 136,352"/>
-  <polygon points="136,136 196,136 376,376 316,376"/>
-  <polygon points="316,136 352,136 376,160 376,357.3 316,277.3"/>
-</g></g>
-<rect x="206" y="404" width="100" height="5" fill="url(#acc)"/>
+  <!-- Nexo: two pillars (Modrinth and CurseForge) joined by a diagonal bridge, forming an N.
+       Each piece is a thick slab, like a block seen at an angle. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2030"/>
+      <stop offset="1" stop-color="#0c0e14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.35" r="0.6">
+      <stop offset="0" stop-color="#7c5cff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#7c5cff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pillar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9f85ff"/>
+      <stop offset="1" stop-color="#6a47f0"/>
+    </linearGradient>
+    <linearGradient id="pillar2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a6dff"/>
+      <stop offset="1" stop-color="#5335d9"/>
+    </linearGradient>
+    <linearGradient id="bridge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e2d9ff"/>
+      <stop offset="1" stop-color="#b9a6ff"/>
+    </linearGradient>
+    <clipPath id="t"><rect x="16" y="16" width="480" height="480" rx="108"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#t)">
+    <rect x="16" y="16" width="480" height="480" fill="url(#tile)"/>
+    <rect x="16" y="16" width="480" height="480" fill="url(#glow)"/>
+  </g>
+  <rect x="17" y="17" width="478" height="478" rx="107" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="2"/>
+
+  <g transform="translate(64 64) scale(8)">
+    <!-- Slab thickness: the same shapes, shifted and darker, sit behind. -->
+    <g transform="translate(2.2 1.6)" fill="#2a1a78">
+      <path d="M10 10L18 6V38L10 42Z"/>
+      <path d="M30 10L38 6V38L30 42Z"/>
+      <path d="M10 10L18 6L38 38L30 42Z"/>
+    </g>
+    <path d="M10 10L18 6V38L10 42Z" fill="url(#pillar)"/>
+    <path d="M30 10L38 6V38L30 42Z" fill="url(#pillar2)"/>
+    <path d="M10 10L18 6L38 38L30 42Z" fill="url(#bridge)"/>
+    <!-- Thin top edges catch the light. -->
+    <path d="M10 10L18 6" stroke="#ffffff" stroke-opacity="0.7" stroke-width="0.6" stroke-linecap="round"/>
+    <path d="M30 10L38 6" stroke="#ffffff" stroke-opacity="0.5" stroke-width="0.6" stroke-linecap="round"/>
+  </g>
 </svg>

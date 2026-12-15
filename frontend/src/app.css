@@ -312,3 +312,7 @@ select.input option { background: var(--bg-surface); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Play turns into Close while the game is open. */
+.btn.play.stop { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3); }
+.btn.play.stop:hover:not(:disabled) { background: linear-gradient(135deg, #f25757, #e23434); box-shadow: 0 8px 26px rgba(239, 68, 68, 0.42); }

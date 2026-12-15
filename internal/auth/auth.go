@@ -9,9 +9,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"image/png"
 	"io"
 	"mime/multipart"
 	"net/http"
+	"net/textproto"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -101,13 +103,19 @@ type apiError struct {
 	Step   string
 	Status int
 	Code   string
+	// Message is the service's own short explanation (Mojang's "errorMessage"), never a token.
+	Message string
 }
 
 func (e *apiError) Error() string {
+	s := fmt.Sprintf("%s failed (%d)", e.Step, e.Status)
 	if e.Code != "" {
-		return fmt.Sprintf("%s failed (%d: %s)", e.Step, e.Status, e.Code)
+		s = fmt.Sprintf("%s failed (%d: %s)", e.Step, e.Status, e.Code)
 	}
-	return fmt.Sprintf("%s failed (%d)", e.Step, e.Status)
+	if e.Message != "" {
+		s += ": " + e.Message
+	}
+	return s
 }
 
 func doJSON(ctx context.Context, step, method, u string, headers map[string]string, body io.Reader, contentType string, out any) error {
@@ -142,7 +150,11 @@ func doJSON(ctx context.Context, step, method, u string, headers map[string]stri
 		if e.XErr != 0 {
 			code = fmt.Sprint(e.XErr)
 		}
-		return &apiError{Step: step, Status: resp.StatusCode, Code: code}
+		msg := e.Err
+		if len(msg) > 200 {
+			msg = msg[:200]
+		}
+		return &apiError{Step: step, Status: resp.StatusCode, Code: code, Message: msg}
 	}
 	if out == nil || len(b) == 0 {
 		return nil
@@ -390,13 +402,17 @@ func UploadSkin(ctx context.Context, token, pngPath, variant string) (*Profile, 
 	if err != nil {
 		return nil, err
 	}
-	if len(data) < 8 || !bytes.Equal(data[:8], []byte("\x89PNG\r\n\x1a\n")) {
-		return nil, errors.New("the skin must be a PNG image")
+	if err := CheckSkin(data); err != nil {
+		return nil, err
 	}
 	var buf bytes.Buffer
 	mw := multipart.NewWriter(&buf)
 	_ = mw.WriteField("variant", variant)
-	fw, err := mw.CreateFormFile("file", filepath.Base(pngPath))
+	// Mojang wants the file part marked as a PNG (CreateFormFile would say octet-stream).
+	h := make(textproto.MIMEHeader)
+	h.Set("Content-Disposition", fmt.Sprintf(`form-data; name="file"; filename="%s"`, strings.ReplaceAll(filepath.Base(pngPath), `"`, "")))
+	h.Set("Content-Type", "image/png")
+	fw, err := mw.CreatePart(h)
 	if err != nil {
 		return nil, err
 	}
@@ -406,7 +422,30 @@ func UploadSkin(ctx context.Context, token, pngPath, variant string) (*Profile, 
 	if err := doJSON(ctx, "Skin upload", http.MethodPost, MinecraftAPI+"/minecraft/profile/skins", bearer(token), &buf, mw.FormDataContentType(), &p); err != nil {
 		return nil, err
 	}
-	return &p, nil
+	return fresh(ctx, token, &p)
+}
+
+// CheckSkin makes sure the file is a PNG skin Minecraft accepts (64x64, or the old 64x32).
+func CheckSkin(data []byte) error {
+	if len(data) < 8 || !bytes.Equal(data[:8], []byte("\x89PNG\r\n\x1a\n")) {
+		return errors.New("the skin must be a PNG image")
+	}
+	cfg, err := png.DecodeConfig(bytes.NewReader(data))
+	if err != nil {
+		return errors.New("the skin PNG could not be read")
+	}
+	if cfg.Width != 64 || (cfg.Height != 64 && cfg.Height != 32) {
+		return fmt.Errorf("a skin must be 64×64 pixels (this image is %d×%d)", cfg.Width, cfg.Height)
+	}
+	return nil
+}
+
+// fresh returns p, or reloads the profile when the service answered without one.
+func fresh(ctx context.Context, token string, p *Profile) (*Profile, error) {
+	if p != nil && p.ID != "" {
+		return p, nil
+	}
+	return GetProfile(ctx, token)
 }
 
 // ResetSkin goes back to the default skin.
@@ -415,7 +454,7 @@ func ResetSkin(ctx context.Context, token string) (*Profile, error) {
 	if err := doJSON(ctx, "Skin reset", http.MethodDelete, MinecraftAPI+"/minecraft/profile/skins/active", bearer(token), nil, "", &p); err != nil {
 		return nil, err
 	}
-	return &p, nil
+	return fresh(ctx, token, &p)
 }
 
 // SetCape shows a cape the player owns; an empty id hides the cape.
@@ -430,7 +469,7 @@ func SetCape(ctx context.Context, token, capeID string) (*Profile, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &p, nil
+	return fresh(ctx, token, &p)
 }
 
 func postJSONMethod(ctx context.Context, step, method, u string, headers map[string]string, payload, out any) error {

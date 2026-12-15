@@ -82,7 +82,6 @@
           {/if}
           <div class="who">
             <span class="pname">{acc.name}</span>
-            <span class="pstate ok">{t('account.connected')}</span>
           </div>
         {:else}
           <div class="head blank" aria-hidden="true"><i></i></div>
