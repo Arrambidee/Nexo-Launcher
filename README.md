@@ -57,7 +57,7 @@ Search once, see everything from both sites, and install it into the same instan
 - Backup of the mods folder before updating.
 
 ### Accounts and launching
-- **Microsoft login** (planned): requires an Azure app approved by Mojang for the Minecraft API. Approval has been requested and is pending.
+- **Microsoft login**: sign in with your own Microsoft account and launch the game directly. The Azure app was approved by Mojang for the Minecraft API on December 15, 2026.
 - **Bridge mode** (until then): Nexo prepares the instance, creates a profile in the official Minecraft Launcher pointing to it and selects it. You press Play there. Sign-in happens once in the official launcher.
 - Only official, owned accounts are supported.
 
@@ -79,7 +79,7 @@ CurseForge requires an API key. Keys are personal and can't be shared, so in Nex
 - [x] Concept and feature plan
 - [x] CurseForge API key (personal)
 - [x] Azure app registration
-- [ ] Mojang Minecraft API approval (submitted)
+- [x] Mojang Minecraft API approval
 - [ ] Official CurseForge third-party key (requested)
 - [x] Universal search (Modrinth + CurseForge)
 - [x] Instances: versions, loaders, Java, shared cache
@@ -87,8 +87,8 @@ CurseForge requires an API key. Keys are personal and can't be shared, so in Nex
 - [x] Installed mods + manual mods
 - [x] Modpack import/export
 - [x] Updates and cross-platform notices
-- [x] Microsoft login and direct launch (works once Mojang approves the app)
-- [x] Skins and capes (works once Mojang approves the app)
+- [x] Microsoft login and direct launch (approved, first real test pending)
+- [x] Skins and capes (approved, first real test pending)
 
 ## Disclaimer
 
@@ -150,7 +150,7 @@ Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instanci
 - Respaldo de la carpeta de mods antes de actualizar.
 
 ### Cuentas y lanzamiento
-- **Login de Microsoft** (planeado): requiere una app de Azure aprobada por Mojang para la API de Minecraft. La aprobación ya se solicitó y está pendiente.
+- **Login de Microsoft**: inicias sesión con tu propia cuenta de Microsoft y el juego abre directo. Mojang aprobó la app de Azure para la API de Minecraft el 15 de diciembre de 2026.
 - **Modo puente** (mientras tanto): Nexo prepara la instancia, crea un perfil en el launcher oficial de Minecraft que apunta a ella y lo deja seleccionado. Tú le das Play ahí. El inicio de sesión se hace una sola vez en el launcher oficial.
 - Solo se admiten cuentas oficiales con el juego comprado.
 
@@ -172,7 +172,7 @@ CurseForge pide una API key. Las keys son personales y no se pueden compartir, a
 - [x] Concepto y plan de funciones
 - [x] API key de CurseForge (personal)
 - [x] Registro de la app en Azure
-- [ ] Aprobación de Mojang para la API de Minecraft (enviada)
+- [x] Aprobación de Mojang para la API de Minecraft
 - [ ] Key oficial de CurseForge para terceros (solicitada)
 - [x] Buscador universal (Modrinth + CurseForge)
 - [x] Instancias: versiones, loaders, Java, caché compartida
@@ -180,8 +180,8 @@ CurseForge pide una API key. Las keys son personales y no se pueden compartir, a
 - [x] Mods instalados + mods manuales
 - [x] Importar/exportar modpacks
 - [x] Actualizaciones y avisos entre plataformas
-- [x] Login de Microsoft y lanzamiento directo (funcionará cuando Mojang apruebe la app)
-- [x] Skins y capas (funcionará cuando Mojang apruebe la app)
+- [x] Login de Microsoft y lanzamiento directo (aprobado, falta la primera prueba real)
+- [x] Skins y capas (aprobado, falta la primera prueba real)
 
 ## Aviso
 

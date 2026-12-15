@@ -81,7 +81,7 @@ Read this first at the start of every session.
   background, frosted-glass panels, iOS-style buttons, segmented controls and switches.
 
 ## Next
-- Wait for Mojang approval, then try Microsoft sign-in + direct launch for real.
+- Mojang approved the Azure app on 2026-12-15: try Microsoft sign-in + direct launch + skins/capes for real, then make direct launch the default when signed in.
 - Try CurseForge features with Esteban's key (search, install, packs, fingerprints, updates).
 - Try bridge mode with the official launcher installed.
 - Spanish UI strings (all strings already live in `frontend/src/lib/i18n.ts`).

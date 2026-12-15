@@ -27,7 +27,7 @@ Nexo is a lightweight Minecraft: Java Edition launcher for Windows that unifies 
 
 **Minecraft / Mojang:** versions from `https://piston-meta.mojang.com/mc/game/version_manifest_v2.json`; Java runtimes from Mojang's runtime manifest. Fabric/Quilt via their meta APIs; Forge/NeoForge by running their official installer headless.
 
-**Microsoft login:** Azure app is registered; Mojang approval is **pending**. Flow: MSA (auth code + PKCE on `http://localhost`, or device code) → Xbox Live → XSTS → `api.minecraftservices.com` login → entitlements → profile. Until approved, use **bridge mode**: install the loader into the official launcher's folder, write a profile in `launcher_profiles.json` pointing to the instance's game dir, mark it as most recent, open the official launcher; the user presses Play.
+**Microsoft login:** Azure app is registered and **approved by Mojang (2026-12-15)**. Flow: MSA (auth code + PKCE on `http://localhost`, or device code) → Xbox Live → XSTS → `api.minecraftservices.com` login → entitlements → profile. **Bridge mode** stays available as a fallback: install the loader into the official launcher's folder, write a profile in `launcher_profiles.json` pointing to the instance's game dir, mark it as most recent, open the official launcher; the user presses Play.
 
 ## Design
 
@@ -55,5 +55,5 @@ Keep `README.md` (EN + ES sections) roadmap checkboxes in sync when a milestone 
 - Work through the milestones in order without waiting for approval between them. Stop and ask only for something only Esteban can do or decide (installing a tool, entering his CurseForge key in Settings, signing in, a choice that changes the plan).
 - After each milestone: make sure `wails build` succeeds, run `go vet ./...` and the tests, commit with a clear message, push to `main`, tick the roadmap in both README sections, and give Esteban a short summary in Spanish with how to try it.
 - Write Go tests for the logic that doesn't need the UI (API parsing, merging results, version/loader matching, pack import/export, the Modrinth hash and CurseForge fingerprint helpers).
-- Milestone 8: build the Microsoft login flow with the client ID read from config, but keep bridge mode as the default until Mojang approves the app. It can't be fully tested before then; say so.
+- Milestone 8: Mojang approved the app on 2026-12-15. Next: test real Microsoft sign-in, direct launch and skins/capes with Esteban, fix what breaks, then make direct launch the default when signed in (bridge mode stays as a fallback).
 - Keep a short `docs/progress.md` log: what's done, what's next, known issues. Read it first at the start of every session.
