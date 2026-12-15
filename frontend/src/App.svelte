@@ -4,9 +4,13 @@
   import Instances from './views/Instances.svelte'
   import Browse from './views/Browse.svelte'
   import Settings from './views/Settings.svelte'
+  import { onMount } from 'svelte'
+  import { ui, startEvents, refreshInstances, type View } from './lib/state.svelte'
 
-  type View = 'instances' | 'browse' | 'settings'
-  let view: View = $state('instances')
+  onMount(() => {
+    startEvents()
+    refreshInstances()
+  })
 
   const nav: { id: View; key: 'nav.instances' | 'nav.browse' | 'nav.settings'; icon: string }[] = [
     { id: 'instances', key: 'nav.instances', icon: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z' },
@@ -24,7 +28,7 @@
 
     <nav>
       {#each nav as item}
-        <button class="nav-item" class:active={view === item.id} onclick={() => (view = item.id)}>
+        <button class="nav-item" class:active={ui.view === item.id} onclick={() => (ui.view = item.id)}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
             <path d={item.icon} />
           </svg>
@@ -39,15 +43,19 @@
   </aside>
 
   <main class="content">
-    {#if view === 'instances'}
+    {#if ui.view === 'instances'}
       <Instances />
-    {:else if view === 'browse'}
+    {:else if ui.view === 'browse'}
       <Browse />
     {:else}
       <Settings />
     {/if}
   </main>
 </div>
+
+{#if ui.toast}
+  <div class="toast {ui.toast.kind}" role="status">{ui.toast.text}</div>
+{/if}
 
 <style>
   .shell {
@@ -132,4 +140,12 @@
       radial-gradient(ellipse at 70% -10%, rgba(123, 47, 247, 0.22), transparent 60%),
       var(--bg-0);
   }
+  .toast {
+    position: fixed; right: 20px; bottom: 20px; z-index: 60; max-width: 440px;
+    padding: 11px 16px; border-radius: var(--radius); background: var(--bg-3);
+    border: 1px solid var(--line-strong); box-shadow: 0 10px 30px rgba(0,0,0,.45); font-size: 13px;
+    user-select: text;
+  }
+  .toast.ok { border-color: rgba(27, 217, 106, 0.5); }
+  .toast.err { border-color: rgba(255, 85, 119, 0.6); }
 </style>

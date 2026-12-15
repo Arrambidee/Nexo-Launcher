@@ -1,0 +1,58 @@
+import { EventsOn } from '../../wailsjs/runtime/runtime'
+import { ListInstances } from '../../wailsjs/go/main/App'
+import type { instance } from '../../wailsjs/go/models'
+import { t } from './i18n'
+
+/** Mirrors JobEvent in app_instances.go (sent as the "job" event). */
+export interface JobEvent {
+  id: string
+  instanceId: string
+  title: string
+  stage: string
+  done: number
+  total: number
+  state: 'running' | 'done' | 'error'
+  error?: string
+}
+
+export type View = 'instances' | 'browse' | 'settings'
+
+/** Shared app state (Svelte 5 runes). */
+export const ui = $state({
+  view: 'instances' as View,
+  /** Instance opened in the Instances view and used as Browse's install target. */
+  selected: '' as string,
+  instances: [] as instance.Instance[],
+  /** Running/finished background jobs by id. */
+  jobs: {} as Record<string, JobEvent>,
+  toast: null as null | { text: string; kind: 'ok' | 'err' | 'info' },
+})
+
+export async function refreshInstances() {
+  ui.instances = (await ListInstances()) ?? []
+  if (ui.selected && !ui.instances.some((i) => i.id === ui.selected)) ui.selected = ''
+}
+
+let toastTimer: ReturnType<typeof setTimeout>
+export function toast(text: string, kind: 'ok' | 'err' | 'info' = 'info') {
+  ui.toast = { text, kind }
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => (ui.toast = null), kind === 'err' ? 8000 : 4000)
+}
+
+/** The running job of an instance, if any. */
+export function jobFor(instanceId: string): JobEvent | undefined {
+  return Object.values(ui.jobs).find((j) => j.instanceId === instanceId && j.state === 'running')
+}
+
+export function startEvents() {
+  EventsOn('job', (ev: JobEvent) => {
+    ui.jobs[ev.id] = ev
+    if (ev.state !== 'running') {
+      refreshInstances()
+      if (ev.state === 'error') toast(`${ev.title}: ${ev.error}`, 'err')
+      else toast(`${ev.title}: ${t('common.done')}`, 'ok')
+      setTimeout(() => delete ui.jobs[ev.id], 4000)
+    }
+  })
+}

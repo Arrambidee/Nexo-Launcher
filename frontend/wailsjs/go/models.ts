@@ -27,6 +27,203 @@ export namespace config {
 
 }
 
+export namespace content {
+	
+	export class Manual {
+	    title: string;
+	    url: string;
+	    reason: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Manual(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.title = source["title"];
+	        this.url = source["url"];
+	        this.reason = source["reason"];
+	    }
+	}
+	export class Result {
+	    installed: instance.Content[];
+	    manual: Manual[];
+	    skipped: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new Result(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.installed = this.convertValues(source["installed"], instance.Content);
+	        this.manual = this.convertValues(source["manual"], Manual);
+	        this.skipped = source["skipped"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+
+}
+
+export namespace instance {
+	
+	export class Content {
+	    fileName: string;
+	    type: string;
+	    source: string;
+	    projectId?: string;
+	    versionId?: string;
+	    versionNumber?: string;
+	    title: string;
+	    author?: string;
+	    pageUrl?: string;
+	    iconUrl?: string;
+	    sha1?: string;
+	    enabled: boolean;
+	    dependency?: boolean;
+	    size?: number;
+	    downloadUrl?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Content(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.fileName = source["fileName"];
+	        this.type = source["type"];
+	        this.source = source["source"];
+	        this.projectId = source["projectId"];
+	        this.versionId = source["versionId"];
+	        this.versionNumber = source["versionNumber"];
+	        this.title = source["title"];
+	        this.author = source["author"];
+	        this.pageUrl = source["pageUrl"];
+	        this.iconUrl = source["iconUrl"];
+	        this.sha1 = source["sha1"];
+	        this.enabled = source["enabled"];
+	        this.dependency = source["dependency"];
+	        this.size = source["size"];
+	        this.downloadUrl = source["downloadUrl"];
+	    }
+	}
+	export class PackInfo {
+	    source: string;
+	    projectId?: string;
+	    versionId?: string;
+	    name: string;
+	    version?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new PackInfo(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.source = source["source"];
+	        this.projectId = source["projectId"];
+	        this.versionId = source["versionId"];
+	        this.name = source["name"];
+	        this.version = source["version"];
+	    }
+	}
+	export class Instance {
+	    id: string;
+	    name: string;
+	    gameVersion: string;
+	    loader: string;
+	    loaderVersion?: string;
+	    versionId?: string;
+	    javaComponent?: string;
+	    memoryMb?: number;
+	    ready: boolean;
+	    // Go type: time
+	    created: any;
+	    // Go type: time
+	    lastPlayed?: any;
+	    content: Content[];
+	    pack?: PackInfo;
+	
+	    static createFrom(source: any = {}) {
+	        return new Instance(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.gameVersion = source["gameVersion"];
+	        this.loader = source["loader"];
+	        this.loaderVersion = source["loaderVersion"];
+	        this.versionId = source["versionId"];
+	        this.javaComponent = source["javaComponent"];
+	        this.memoryMb = source["memoryMb"];
+	        this.ready = source["ready"];
+	        this.created = this.convertValues(source["created"], null);
+	        this.lastPlayed = this.convertValues(source["lastPlayed"], null);
+	        this.content = this.convertValues(source["content"], Content);
+	        this.pack = this.convertValues(source["pack"], PackInfo);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+
+}
+
+export namespace loader {
+	
+	export class Version {
+	    version: string;
+	    stable: boolean;
+	    recommended: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Version(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.version = source["version"];
+	        this.stable = source["stable"];
+	        this.recommended = source["recommended"];
+	    }
+	}
+
+}
+
 export namespace main {
 	
 	export class AppInfo {
@@ -55,6 +252,42 @@ export namespace main {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.id = source["id"];
 	        this.type = source["type"];
+	    }
+	}
+	export class InstallRequest {
+	    instanceId: string;
+	    source: string;
+	    projectId: string;
+	    versionId: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new InstallRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.instanceId = source["instanceId"];
+	        this.source = source["source"];
+	        this.projectId = source["projectId"];
+	        this.versionId = source["versionId"];
+	    }
+	}
+	export class NewInstance {
+	    name: string;
+	    gameVersion: string;
+	    loader: string;
+	    loaderVersion: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new NewInstance(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.gameVersion = source["gameVersion"];
+	        this.loader = source["loader"];
+	        this.loaderVersion = source["loaderVersion"];
 	    }
 	}
 

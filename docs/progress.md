@@ -20,8 +20,17 @@ Read this first at the start of every session.
   Results credit the author and link to the original pages; CurseForge projects with
   third-party downloads disabled show a warning.
 
+- **M3 Instances**: `internal/instance` (instance.json + own game folder under
+  `%APPDATA%\\Nexo\\instances\\<id>\\minecraft`), `internal/minecraft` (version JSON, rules,
+  inheritance merge, libraries, assets), `internal/java` (Mojang runtimes into `%APPDATA%\\Nexo\\java`),
+  `internal/loader` (Fabric/Quilt meta, Forge/NeoForge official installers run headless with
+  `--installClient` into the shared cache), `internal/game.Prepare`, `internal/content` (install with
+  required deps, skips projects already present from the other platform, respects CurseForge
+  distribution). Shared cache = `%APPDATA%\\Nexo\\cache` laid out like .minecraft. Assets are only
+  downloaded for direct launch (M8). Live tests: `NEXO_LIVE_DIR=... go test ./internal/game -run Live`.
+
 ## Next
-- M3 Instances.
+- M4 Bridge mode.
 
 ## Known issues
 - CurseForge search is unit-tested but not yet tried live (needs Esteban's key in Settings).

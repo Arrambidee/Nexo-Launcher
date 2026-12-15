@@ -7,6 +7,9 @@ import (
 
 	"github.com/Arrambidee/nexo-launcher/internal/config"
 	"github.com/Arrambidee/nexo-launcher/internal/curseforge"
+	"github.com/Arrambidee/nexo-launcher/internal/download"
+	"github.com/Arrambidee/nexo-launcher/internal/instance"
+	"github.com/Arrambidee/nexo-launcher/internal/java"
 	"github.com/Arrambidee/nexo-launcher/internal/minecraft"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -16,19 +19,30 @@ type App struct {
 	ctx       context.Context
 	cfg       *config.Store
 	manifests *minecraft.ManifestCache
+	instances *instance.Manager
+	busy      busySet
 }
 
 // NewApp creates the app around an opened config store.
 func NewApp(cfg *config.Store) *App {
-	return &App{
+	a := &App{
 		cfg:       cfg,
 		manifests: &minecraft.ManifestCache{Path: filepath.Join(cfg.CacheDir(), "version_manifest_v2.json")},
+		instances: &instance.Manager{Root: cfg.InstancesDir()},
 	}
+	// CurseForge's CDN wants the key on downloads too.
+	download.CurseForgeKey = func() string { return a.cfg.Get().CurseForgeAPIKey }
+	return a
 }
 
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
 }
+
+// cacheDir is the shared .minecraft-style cache (versions, libraries, assets).
+func (a *App) cacheDir() minecraft.GameDir { return minecraft.GameDir{Root: a.cfg.CacheDir()} }
+
+func (a *App) javaMgr() java.Manager { return java.Manager{Dir: a.cfg.JavaDir()} }
 
 // curseforge returns a client for the configured key, or nil without a key.
 func (a *App) curseforge() *curseforge.Client {
