@@ -204,9 +204,9 @@
     </div>
 
     <div class="row">
-      <div class="tabs">
+      <div class="seg">
         {#each types as ty}
-          <button class="tab" class:active={projectType === ty} onclick={() => { projectType = ty; applyTarget(); run() }}>
+          <button class="seg-item" class:active={projectType === ty} onclick={() => { projectType = ty; applyTarget(); run() }}>
             {t(`browse.type.${ty}` as StringKey)}
           </button>
         {/each}
@@ -309,7 +309,7 @@
   .page { padding: 20px 32px 28px; }
   .back { background: none; border: none; color: var(--text-dim); cursor: pointer; padding: 4px 0; margin-bottom: 10px; font-size: 13px; }
   .back:hover { color: var(--text); }
-  .notice.lock { border-color: rgba(154, 99, 255, 0.4); color: var(--text); }
+  .notice.lock { border-color: rgba(162, 116, 255, 0.35); color: var(--text); }
   header { margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
   .target { display: flex; align-items: center; gap: 10px; }
   .controls { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
@@ -317,24 +317,17 @@
   .searchbox svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-faint); }
   .searchbox .input { padding: 11px 12px 11px 36px; font-size: 15px; }
   .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .tabs { display: flex; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; }
-  .tab {
-    padding: 8px 14px; background: var(--bg-1); border: none; border-right: 1px solid var(--line);
-    font-family: var(--font-label); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--text-dim); cursor: pointer;
-  }
-  .tab:last-child { border-right: none; }
-  .tab.active { background: var(--violet); color: #fff; }
-  .tab:hover:not(.active) { color: var(--text); background: var(--bg-2); }
   .sel { width: auto; min-width: 140px; padding: 7px 10px; }
+  .searchbox .input { border-radius: 14px; background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
   .check { display: flex; gap: 6px; align-items: center; color: var(--text-dim); font-size: 13px; cursor: pointer; }
 
-  .notice { padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); margin-bottom: 10px; font-size: 13px; color: var(--text-dim); background: var(--bg-1); }
+  .notice { padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; font-size: 13px; color: var(--text-dim); background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
   .notice.err { border-color: rgba(255, 85, 119, 0.4); color: #ffb3c2; }
 
-  .list { display: flex; flex-direction: column; gap: 8px; }
-  .item { display: flex; gap: 14px; padding: 12px 14px; align-items: center; }
-  .icon { width: 56px; height: 56px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: var(--bg-3); }
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .item { display: flex; gap: 14px; padding: 12px 16px; align-items: center; transition: background 0.15s; }
+  .item:hover { background: rgba(40, 40, 48, 0.6); }
+  .icon { width: 56px; height: 56px; border-radius: 13px; object-fit: cover; flex-shrink: 0; background: var(--bg-3); }
   .icon.blank { background: repeating-linear-gradient(45deg, var(--bg-3) 0 6px, var(--bg-2) 6px 12px); }
   .body { min-width: 0; flex: 1; }
   .title-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }

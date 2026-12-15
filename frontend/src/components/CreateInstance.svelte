@@ -123,10 +123,11 @@
   .check { display: flex; gap: 6px; align-items: center; color: var(--text-dim); font-size: 12.5px; cursor: pointer; }
   .loaders { display: flex; gap: 6px; flex-wrap: wrap; }
   .chip {
-    padding: 7px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius);
-    background: var(--bg-1); cursor: pointer; font-size: 13px;
+    padding: 7px 14px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--glass-fill); cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-dim);
   }
-  .chip.active { border-color: var(--violet); background: var(--violet-soft); }
+  .chip:hover { color: var(--text); }
+  .chip.active { border-color: rgba(162, 116, 255, 0.6); background: var(--violet-soft); color: #fff; }
   .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
   .err { color: var(--danger); font-size: 12.5px; margin: 0; }
 </style>

@@ -121,6 +121,11 @@ func (a *App) bridgeLaunch(ctx context.Context, in *instance.Instance, l bridge.
 	now := time.Now()
 	prof := bridge.Profile{Name: in.Name, Version: versionID, GameDir: a.instances.GameDir(in.ID), MemoryMB: mem, When: now}
 	for _, f := range bridge.ProfileFiles(dir) {
+		// The loader installer adds its own profile that uses the shared .minecraft
+		// folder; remove it so only the instance profile (with its own folder) is offered.
+		if _, err := bridge.RemoveInstallerProfiles(f, versionID); err != nil {
+			return err
+		}
 		if err := bridge.WriteProfile(f, bridge.ProfileKey(in.ID), prof); err != nil {
 			return err
 		}

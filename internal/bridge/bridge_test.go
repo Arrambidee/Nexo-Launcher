@@ -90,3 +90,38 @@ func TestProfileFiles(t *testing.T) {
 		t.Error("store file should be included")
 	}
 }
+
+func TestRemoveInstallerProfiles(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "launcher_profiles.json")
+	doc := `{"profiles":{
+	  "forge":{"name":"forge","type":"custom","lastVersionId":"1.21.1-forge-52.1.20","lastUsed":"2026-12-15T01:25:14.308Z"},
+	  "mine":{"name":"My Forge","type":"custom","lastVersionId":"1.21.1-forge-52.1.20","gameDir":"C:\\games\\x"},
+	  "old":{"name":"forge","type":"custom","lastVersionId":"1.20.1-forge-47.4.0"},
+	  "nexo-a":{"name":"Nexo · a","type":"custom","lastVersionId":"1.21.1-forge-52.1.20","gameDir":"C:\\n"}
+	},"selectedProfile":"forge","settings":{"keep":true}}`
+	if err := os.WriteFile(path, []byte(doc), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	n, err := RemoveInstallerProfiles(path, "1.21.1-forge-52.1.20")
+	if err != nil || n != 1 {
+		t.Fatalf("n=%d err=%v", n, err)
+	}
+	raw, _ := os.ReadFile(path)
+	var got map[string]any
+	if err := json.Unmarshal(raw, &got); err != nil {
+		t.Fatal(err)
+	}
+	ps := got["profiles"].(map[string]any)
+	if ps["forge"] != nil || ps["mine"] == nil || ps["old"] == nil || ps["nexo-a"] == nil {
+		t.Fatalf("wrong profiles left: %v", ps)
+	}
+	if _, ok := got["selectedProfile"]; ok {
+		t.Fatal("selectedProfile should be cleared when it pointed at a removed profile")
+	}
+	if got["settings"] == nil {
+		t.Fatal("other fields must be kept")
+	}
+	if n, _ := RemoveInstallerProfiles(filepath.Join(t.TempDir(), "none.json"), "x"); n != 0 {
+		t.Fatal("missing file is fine")
+	}
+}

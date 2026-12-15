@@ -31,9 +31,9 @@ Nexo is a lightweight Minecraft: Java Edition launcher for Windows that unifies 
 
 ## Design
 
-- **Palette:** strong violet primary `#7B2FF7`, deep backgrounds `#0C0424`–`#160740`, text `#F4F1FF` / `#B4A6DC`. Accents only: Modrinth green `#1BD96A`, CurseForge orange `#F16436`.
-- **Fonts:** Michroma (wordmark/headings), Orbitron (labels, uppercase, tracked), Inter (body/UI text). All OFL; bundle the files locally, no CDN.
-- **Style:** dark, minimal, techno; subtle Minecraft hints (pixel grid, small block shapes), no Mojang assets or logos.
+- **Palette:** black background (`#000`) with frosted-glass panels (translucent dark fills + backdrop blur, thin white borders), violet accent `#7B2FF7`, text `#F5F5F7` / `#BCBCC6`. Accents only: Modrinth green `#1BD96A`, CurseForge orange `#F16436` (shown as their logos).
+- **Fonts:** Michroma for the wordmark only; Inter for everything else (iOS-like large bold titles, semibold buttons, small uppercase section labels). All OFL; bundle the files locally, no CDN.
+- **Style:** dark, minimal, current iOS glass look: rounded panels, segmented controls, round switches, soft shadows. Subtle Minecraft hints (pixel cube instance art), no Mojang assets or logos. Theme variables live in `frontend/src/app.css`.
 - **Logo:** `assets/logo.svg` (faceted N). Banner: `assets/banner.svg`.
 - **UI language:** English first, with every string in one place so Spanish can be added later.
 

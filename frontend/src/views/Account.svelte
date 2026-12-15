@@ -159,12 +159,12 @@
   .player { flex-direction: row; justify-content: space-between; align-items: center; }
   .name { font-family: var(--font-heading); font-size: 20px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .skin { width: 192px; height: auto; image-rendering: pixelated; background: var(--bg-3); border-radius: 6px; }
+  .skin { width: 192px; height: auto; image-rendering: pixelated; background: var(--glass-fill); border-radius: 14px; }
   .radio { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--text-dim); cursor: pointer; }
   .capes { display: flex; flex-wrap: wrap; gap: 8px; }
   .cape {
     display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; min-width: 70px;
-    background: var(--bg-1); border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--text-dim);
+    background: var(--glass-fill); border: 1px solid var(--line); border-radius: 12px; color: var(--text-dim);
     font-size: 11px; cursor: pointer;
   }
   .cape.on { border-color: var(--violet-hi); color: var(--text); background: var(--violet-soft); }

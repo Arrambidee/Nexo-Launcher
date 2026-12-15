@@ -33,7 +33,7 @@
     <nav>
       {#each nav as item}
         <button class="nav-item" class:active={ui.view === item.id} onclick={() => (item.id === 'instances' ? openInstance('') : (ui.view = item.id))}>
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d={item.icon} />
           </svg>
           <span>{t(item.key)}</span>
@@ -92,97 +92,103 @@
 <style>
   .shell {
     display: grid;
-    grid-template-columns: 210px 1fr;
+    grid-template-columns: 220px 1fr;
     height: 100%;
+    gap: 0;
+    position: relative;
+    background: #000;
+  }
+  /* Soft color light behind the glass so the blur has something to show. */
+  .shell::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(600px 420px at 85% -5%, rgba(123, 47, 247, 0.22), transparent 70%),
+      radial-gradient(520px 380px at 10% 105%, rgba(80, 40, 200, 0.14), transparent 70%),
+      radial-gradient(400px 300px at 55% 60%, rgba(123, 47, 247, 0.05), transparent 70%);
   }
 
   .sidebar {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
-    background: linear-gradient(180deg, #0c0330, #05010f);
-    border-right: 1px solid var(--line);
-    padding: 18px 12px;
+    margin: 10px 0 10px 10px;
+    padding: 16px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    background: rgba(22, 22, 28, 0.55);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
   }
 
   .brand {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 4px 8px 22px;
+    padding: 4px 10px 22px;
   }
   .wordmark {
     font-family: var(--font-brand);
-    font-size: 19px;
+    font-size: 18px;
     letter-spacing: 0.22em;
   }
 
-  nav { display: flex; flex-direction: column; gap: 4px; }
+  nav { display: flex; flex-direction: column; gap: 3px; }
 
   .nav-item {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px 12px;
-    border: 1px solid transparent;
-    border-radius: var(--radius);
+    padding: 9px 12px;
+    border: none;
+    border-radius: 11px;
     background: none;
     color: var(--text-dim);
-    font-family: var(--font-label);
-    font-size: 11.5px;
+    font-size: 14px;
     font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
     text-align: left;
     cursor: pointer;
-    position: relative;
+    transition: background 0.15s, color 0.15s;
   }
-  .nav-item:hover { color: var(--text); background: rgba(123, 47, 247, 0.08); }
+  .nav-item:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
   .nav-item.active {
-    color: var(--text);
-    background: var(--violet-soft);
-    border-color: rgba(154, 99, 255, 0.35);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
   }
-  .nav-item.active::before {
-    content: '';
-    position: absolute;
-    left: -12px;
-    top: 9px;
-    bottom: 9px;
-    width: 3px;
-    background: var(--violet);
-  }
+  .nav-item.active svg { color: var(--violet-hi); }
 
   .blocks {
     margin-top: auto;
     display: flex;
     gap: 4px;
-    padding: 0 8px;
-    opacity: 0.6;
+    padding: 0 10px;
+    opacity: 0.5;
   }
-  .blocks i { width: 8px; height: 8px; background: #2c1475; }
+  .blocks i { width: 7px; height: 7px; border-radius: 2px; background: #2a2a33; }
   .blocks i.g { background: var(--modrinth); opacity: 0.6; }
   .blocks i.o { background: var(--curseforge); opacity: 0.6; }
 
   .content {
     position: relative;
+    z-index: 1;
     overflow: auto;
-    background:
-      linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px) 0 0 / 32px 32px,
-      linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px) 0 0 / 32px 32px,
-      radial-gradient(ellipse at 70% -10%, rgba(123, 47, 247, 0.12), transparent 55%),
-      var(--bg-0);
   }
   .toast {
     position: fixed; right: 20px; bottom: 20px; z-index: 60; max-width: 440px;
-    padding: 11px 16px; border-radius: var(--radius); background: var(--bg-3);
-    border: 1px solid var(--line-strong); box-shadow: 0 10px 30px rgba(0,0,0,.45); font-size: 13px;
+    padding: 12px 16px; border-radius: 14px;
+    background: var(--glass-strong); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    border: 1px solid var(--line-strong); box-shadow: 0 14px 40px rgba(0,0,0,.55); font-size: 13.5px;
     user-select: text;
   }
   .confirm-text { margin: 0 0 18px; color: var(--text-dim); line-height: 1.5; }
   .manual-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; max-height: 50vh; overflow: auto; }
   .manual-list .faint { font-size: 12px; }
   .confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
-  :global(.btn.primary.danger-fill) { background: #c4234a; border-color: #c4234a; }
-  .toast.ok { border-color: rgba(27, 217, 106, 0.5); }
-  .toast.err { border-color: rgba(255, 85, 119, 0.6); }
+  :global(.btn.primary.danger-fill) { background: #e0284f; box-shadow: 0 4px 18px rgba(224, 40, 79, 0.35); }
+  .toast.ok { border-color: rgba(27, 217, 106, 0.45); }
+  .toast.err { border-color: rgba(255, 92, 122, 0.55); }
 </style>

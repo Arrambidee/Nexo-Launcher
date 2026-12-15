@@ -23,17 +23,21 @@
 <style>
   .backdrop {
     position: fixed; inset: 0; z-index: 50;
-    background: rgba(6, 2, 18, 0.72);
+    background: rgba(0, 0, 0, 0.55);
     display: grid; place-items: center;
-    backdrop-filter: blur(2px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
   .modal {
     max-width: calc(100vw - 48px); max-height: calc(100vh - 48px); overflow: auto;
-    padding: 20px 22px; background: var(--bg-2);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    padding: 22px 24px; background: var(--glass-strong); border-radius: 22px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 30px 80px rgba(0, 0, 0, 0.6);
   }
   header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  .small { font-size: 15px; }
-  .x { background: none; border: none; font-size: 22px; color: var(--text-dim); cursor: pointer; line-height: 1; }
-  .x:hover { color: var(--text); }
+  .small { font-size: 18px; font-weight: 700; }
+  .x {
+    width: 28px; height: 28px; border-radius: 50%; border: none; background: var(--glass-fill);
+    font-size: 17px; color: var(--text-dim); cursor: pointer; line-height: 1; display: grid; place-items: center;
+  }
+  .x:hover { color: var(--text); background: var(--glass-fill-hi); }
 </style>

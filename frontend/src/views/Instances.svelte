@@ -80,18 +80,18 @@
   .empty { padding: 40px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .empty p { margin: 0; }
   .empty .btn { margin-top: 14px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
   .tile {
     display: flex; flex-direction: column; padding: 0; overflow: hidden; text-align: left; cursor: pointer;
     transition: border-color 0.12s, transform 0.12s, box-shadow 0.12s;
   }
-  .tile:hover { border-color: rgba(154, 99, 255, 0.6); transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5); }
+  .tile:hover { border-color: var(--line-strong); transform: translateY(-3px); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55); }
   .pic { height: 132px; border-bottom: 1px solid var(--line); }
   .info { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; }
   .name { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .meta { color: var(--text-dim); font-size: 12.5px; display: flex; gap: 6px; }
   .dot { color: var(--text-faint); }
   .status { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-top: 2px; }
-  .status .label { font-size: 10px; color: var(--text-faint); }
+  .status .label { font-size: 10.5px; color: var(--text-faint); }
   .status .label.ok { color: var(--modrinth); }
 </style>

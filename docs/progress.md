@@ -75,6 +75,11 @@ Read this first at the start of every session.
   show as a button on each item that has one, plus "Update all"; Backups moved to their own button;
   darker backgrounds and brighter text.
 
+- **Bridge fix + black glass redesign**: the Forge/NeoForge/Fabric/Quilt installers add their own launcher
+  profile (e.g. "forge") that uses the shared .minecraft folder; if it is picked, the game starts without
+  the instance's mods. Nexo now removes those installer profiles before writing its own. New look: black
+  background, frosted-glass panels, iOS-style buttons, segmented controls and switches.
+
 ## Next
 - Wait for Mojang approval, then try Microsoft sign-in + direct launch for real.
 - Try CurseForge features with Esteban's key (search, install, packs, fingerprints, updates).

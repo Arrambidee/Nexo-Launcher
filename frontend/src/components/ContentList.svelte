@@ -89,9 +89,9 @@
 <svelte:window ondragenter={() => (dragging = true)} ondragleave={(e) => { if (!e.relatedTarget) dragging = false }} />
 
 <div class="bar">
-  <div class="tabs">
+  <div class="seg">
     {#each tabs as ty}
-      <button class="tab" class:active={tab === ty} onclick={() => (tab = ty)}>
+      <button class="seg-item" class:active={tab === ty} onclick={() => (tab = ty)}>
         {t(`browse.type.${ty}` as StringKey)} <span class="n">{count(ty)}</span>
       </button>
     {/each}
@@ -144,28 +144,21 @@
 
 <style>
   .bar { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
-  .tabs { display: flex; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; }
-  .tab {
-    padding: 7px 12px; background: var(--bg-1); border: none; border-right: 1px solid var(--line);
-    font-family: var(--font-label); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--text-dim); cursor: pointer;
-  }
-  .tab:last-child { border-right: none; }
-  .tab.active { background: var(--violet); color: #fff; }
-  .n { opacity: 0.7; margin-left: 4px; }
-  .search { width: 180px; padding: 6px 10px; flex: 0 1 180px; }
+  .search { width: 200px; padding: 7px 12px; flex: 0 1 200px; }
   .drop {
-    border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 8px; text-align: center;
-    color: var(--text-faint); font-size: 12px; margin-bottom: 10px; transition: all 0.12s;
+    border: 1.5px dashed var(--line-strong); border-radius: 14px; padding: 9px; text-align: center;
+    color: var(--text-faint); font-size: 12.5px; margin-bottom: 12px; transition: all 0.15s;
   }
-  .drop.dragging { border-color: var(--violet-hi); background: var(--violet-soft); color: var(--text); padding: 22px; }
+  .drop.dragging { border-color: var(--violet-hi); background: var(--violet-soft); color: var(--text); padding: 24px; }
   .empty { padding: 24px; text-align: center; margin: 0; }
   .list { display: flex; flex-direction: column; }
   .list.busy { opacity: 0.7; pointer-events: none; }
-  .row { display: flex; gap: 12px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+  .list { overflow: hidden; }
+  .row { display: flex; gap: 12px; align-items: center; padding: 9px 16px; border-bottom: 1px solid var(--line); transition: background 0.12s; }
+  .row:hover { background: rgba(255, 255, 255, 0.03); }
   .row:last-child { border-bottom: none; }
   .row.off .main, .row.off img, .row.off .ph { opacity: 0.45; }
-  img, .ph { width: 32px; height: 32px; border-radius: 4px; flex-shrink: 0; background: var(--bg-3); object-fit: cover; }
+  img, .ph { width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0; background: var(--bg-3); object-fit: cover; }
   .main { flex: 1; min-width: 0; }
   .title { display: flex; gap: 8px; align-items: baseline; font-size: 13.5px; }
   .title a, .plain { color: var(--text); font-weight: 600; }
@@ -173,15 +166,19 @@
   .dep { font-style: italic; }
   .file { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .switch {
-    width: 32px; height: 18px; border-radius: 9px; border: 1px solid var(--line-strong);
-    background: var(--bg-1); position: relative; cursor: pointer; flex-shrink: 0; padding: 0;
+    width: 38px; height: 22px; border-radius: 11px; border: none;
+    background: rgba(255, 255, 255, 0.16); position: relative; cursor: pointer; flex-shrink: 0; padding: 0;
+    transition: background 0.18s;
   }
-  .switch span { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 2px; background: var(--text-faint); transition: left 0.12s; }
-  .switch.on { background: var(--violet); border-color: var(--violet); }
-  .switch.on span { left: 16px; background: #fff; }
+  .switch span {
+    position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4); transition: left 0.18s;
+  }
+  .switch.on { background: var(--modrinth); }
+  .switch.on span { left: 18px; }
   .upd { border-color: rgba(27, 217, 106, 0.55); color: #8ff0b8; background: rgba(27, 217, 106, 0.08); text-decoration: none; }
   .upd:hover:not(:disabled) { border-color: var(--modrinth) !important; background: rgba(27, 217, 106, 0.16) !important; text-decoration: none; }
   .upd-all { border-color: rgba(27, 217, 106, 0.55); color: #8ff0b8; }
-  .icon-btn { background: none; border: none; color: var(--text-faint); cursor: pointer; padding: 4px; }
-  .icon-btn:hover { color: var(--danger); }
+  .icon-btn { background: none; border: none; color: var(--text-faint); cursor: pointer; padding: 6px; border-radius: 8px; display: grid; }
+  .icon-btn:hover { color: var(--danger); background: rgba(255, 92, 122, 0.12); }
 </style>

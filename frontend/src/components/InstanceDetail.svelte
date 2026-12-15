@@ -214,26 +214,26 @@
   .page { padding: 20px 32px 28px; }
   .back { background: none; border: none; color: var(--text-dim); cursor: pointer; padding: 4px 0; margin-bottom: 10px; font-size: 13px; }
   .back:hover { color: var(--text); }
-  header { display: flex; align-items: center; gap: 20px; padding: 18px 20px; margin-bottom: 22px; flex-wrap: wrap; }
+  header { display: flex; align-items: center; gap: 20px; padding: 18px 20px; margin-bottom: 24px; flex-wrap: wrap; border-radius: 24px; }
   .info { flex: 1; min-width: 200px; }
   .meta { display: flex; gap: 16px; margin-top: 8px; flex-wrap: wrap; }
   .meta .ok { color: var(--modrinth); }
   .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .pic { position: relative; }
-  .pic-btn { position: relative; padding: 0; border: none; background: none; cursor: pointer; display: block; border-radius: var(--radius); }
+  .pic-btn { position: relative; padding: 0; border: none; background: none; cursor: pointer; display: block; border-radius: 20px; }
   .pic-hint {
     position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 6px;
-    background: rgba(5, 1, 18, 0.78); color: var(--text); border-radius: var(--radius);
-    font-family: var(--font-label); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase;
+    background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(6px); color: #fff; border-radius: 20px;
+    font-size: 12px; font-weight: 600;
     opacity: 0; transition: opacity 0.12s;
   }
   .pic-btn:hover .pic-hint { opacity: 1; }
-  .pic-menu { position: absolute; top: 100%; left: 0; margin-top: 6px; z-index: 20; display: flex; flex-direction: column; padding: 4px; min-width: 190px; background: var(--bg-2); }
-  .pic-menu button { background: none; border: none; text-align: left; padding: 8px 10px; border-radius: 4px; cursor: pointer; font-size: 13px; }
-  .pic-menu button:hover { background: var(--violet-soft); }
+  .pic-menu { position: absolute; top: 100%; left: 0; margin-top: 8px; z-index: 20; display: flex; flex-direction: column; padding: 5px; min-width: 200px; background: var(--glass-strong); border-radius: 14px; }
+  .pic-menu button { background: none; border: none; text-align: left; padding: 9px 12px; border-radius: 9px; cursor: pointer; font-size: 13.5px; }
+  .pic-menu button:hover { background: var(--glass-fill-hi); }
   .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   h2.label { font-size: 12px; }
-  .play { padding: 10px 22px; font-size: 12px; }
+  .play { padding: 10px 26px; font-size: 14px; }
   .export-hint { font-size: 13px; line-height: 1.5; margin: 0 0 16px; }
   .export-options { display: flex; flex-direction: column; gap: 8px; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }

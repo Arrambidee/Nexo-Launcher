@@ -48,7 +48,7 @@
   a { display: inline-flex; border-radius: 4px; padding: 2px; margin: -2px; transition: background 0.12s; }
   a:hover { background: rgba(255, 255, 255, 0.08); text-decoration: none; }
   .manual {
-    font-family: var(--font-label); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--text-dim); border: 1px solid var(--line-strong); border-radius: 3px; padding: 1px 6px;
+    font-size: 11px; font-weight: 600;
+    color: var(--text-dim); background: var(--glass-fill); border-radius: 6px; padding: 2px 8px;
   }
 </style>

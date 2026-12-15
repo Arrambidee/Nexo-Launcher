@@ -76,10 +76,10 @@
 <style>
   .art {
     position: relative; overflow: hidden; display: grid; place-items: center;
-    background: radial-gradient(circle at 50% 40%, #1d0b4f, #07021a 75%);
+    background: radial-gradient(circle at 50% 38%, rgba(123, 47, 247, 0.28), rgba(10, 10, 14, 0.9) 70%);
     width: 100%; height: 100%;
   }
-  .art.fixed { border-radius: var(--radius); border: 1px solid var(--line-strong); flex-shrink: 0; }
+  .art.fixed { border-radius: 20px; border: 1px solid var(--line); flex-shrink: 0; }
   img { width: 100%; height: 100%; object-fit: cover; display: block; }
   svg { width: 62%; height: 62%; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)); shape-rendering: crispEdges; }
   .art:not(.fixed) svg { width: auto; height: 70%; }

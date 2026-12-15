@@ -19,8 +19,8 @@
 <style>
   .progress { display: flex; flex-direction: column; gap: 6px; min-width: 220px; }
   .line { display: flex; justify-content: space-between; font-size: 12px; gap: 10px; }
-  .bar { height: 6px; background: var(--bg-1); border-radius: 3px; overflow: hidden; border: 1px solid var(--line); }
-  .fill { height: 100%; background: linear-gradient(90deg, var(--violet), var(--violet-hi)); transition: width 0.15s; }
+  .bar { height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 3px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--violet), var(--violet-hi)); transition: width 0.15s; }
   .indeterminate .fill { animation: slide 1.2s ease-in-out infinite; }
   @keyframes slide { 0% { margin-left: -35%; } 100% { margin-left: 100%; } }
 </style>

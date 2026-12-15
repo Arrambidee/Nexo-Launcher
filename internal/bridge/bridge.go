@@ -199,3 +199,63 @@ func LauncherRunning() bool {
 	s := strings.ToLower(string(out))
 	return strings.Contains(s, `"minecraftlauncher.exe"`) || strings.Contains(s, `"minecraft.exe"`)
 }
+
+// installerProfile reports whether a profile looks like one a loader installer adds
+// (Forge "forge", NeoForge "NeoForge", "fabric-loader-…", "quilt-loader-…").
+func installerProfile(key string, prof map[string]any) bool {
+	if strings.HasPrefix(key, "nexo-") {
+		return false
+	}
+	if dir, _ := prof["gameDir"].(string); dir != "" {
+		return false // someone set a folder for it: not the installer's default profile
+	}
+	for _, s := range []string{strings.ToLower(key), strings.ToLower(fmt.Sprint(prof["name"]))} {
+		if s == "forge" || s == "neoforge" || strings.HasPrefix(s, "fabric-loader") || strings.HasPrefix(s, "quilt-loader") {
+			return true
+		}
+	}
+	return false
+}
+
+// RemoveInstallerProfiles deletes the profiles that the Forge/NeoForge/Fabric/Quilt
+// installers add for versionID. They use the shared .minecraft folder, so if the
+// player picked one by mistake the game would start without the instance's mods,
+// worlds and settings. Returns how many were removed.
+func RemoveInstallerProfiles(path, versionID string) (int, error) {
+	raw, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	doc := map[string]any{}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		return 0, fmt.Errorf("%s is not valid JSON: %w", filepath.Base(path), err)
+	}
+	profiles, _ := doc["profiles"].(map[string]any)
+	n := 0
+	for key, v := range profiles {
+		prof, _ := v.(map[string]any)
+		if prof == nil || prof["lastVersionId"] != versionID || !installerProfile(key, prof) {
+			continue
+		}
+		delete(profiles, key)
+		n++
+	}
+	if n == 0 {
+		return 0, nil
+	}
+	if sel, _ := doc["selectedProfile"].(string); sel != "" && profiles[sel] == nil {
+		delete(doc, "selectedProfile")
+	}
+	out, err := json.MarshalIndent(doc, "", "  ")
+	if err != nil {
+		return 0, err
+	}
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, out, 0o644); err != nil {
+		return 0, err
+	}
+	return n, os.Rename(tmp, path)
+}
