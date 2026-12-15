@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t, type StringKey } from '../lib/i18n'
   import { loaderLabel } from '../lib/format'
-  import { ui, refreshInstances, jobFor, toast } from '../lib/state.svelte'
+  import { ui, refreshInstances, jobFor, toast, ask } from '../lib/state.svelte'
   import Progress from './Progress.svelte'
   import ContentList from './ContentList.svelte'
   import Modal from './Modal.svelte'
@@ -20,7 +20,7 @@
   }
 
   async function remove() {
-    if (!confirm(t('instances.deleteConfirm', { name: inst.name }))) return
+    if (!(await ask(t('instances.deleteConfirm', { name: inst.name })))) return
     try {
       await DeleteInstance(inst.id)
       ui.selected = ''

@@ -158,18 +158,18 @@ type JavaVersion struct {
 
 // Version is a version JSON (vanilla or loader profile).
 type Version struct {
-	ID                 string         `json:"id"`
-	InheritsFrom       string         `json:"inheritsFrom,omitempty"`
-	Type               string         `json:"type,omitempty"`
-	MainClass          string         `json:"mainClass,omitempty"`
-	MinecraftArguments string         `json:"minecraftArguments,omitempty"`
-	Arguments          *Arguments     `json:"arguments,omitempty"`
-	AssetIndex         *AssetIndexRef `json:"assetIndex,omitempty"`
-	Assets             string         `json:"assets,omitempty"`
+	ID                 string              `json:"id"`
+	InheritsFrom       string              `json:"inheritsFrom,omitempty"`
+	Type               string              `json:"type,omitempty"`
+	MainClass          string              `json:"mainClass,omitempty"`
+	MinecraftArguments string              `json:"minecraftArguments,omitempty"`
+	Arguments          *Arguments          `json:"arguments,omitempty"`
+	AssetIndex         *AssetIndexRef      `json:"assetIndex,omitempty"`
+	Assets             string              `json:"assets,omitempty"`
 	Downloads          map[string]Artifact `json:"downloads,omitempty"`
-	Libraries          []Library      `json:"libraries,omitempty"`
-	JavaVersion        *JavaVersion   `json:"javaVersion,omitempty"`
-	Jar                string         `json:"jar,omitempty"`
+	Libraries          []Library           `json:"libraries,omitempty"`
+	JavaVersion        *JavaVersion        `json:"javaVersion,omitempty"`
+	Jar                string              `json:"jar,omitempty"`
 }
 
 // JavaComponent returns the Mojang runtime component, defaulting to Java 8.
@@ -271,11 +271,11 @@ func Merge(child, parent *Version) *Version {
 
 // LibFile is a resolved library file on disk.
 type LibFile struct {
-	Path    string // relative to the libraries folder, with forward slashes
-	URL     string
-	SHA1    string
-	Size    int64
-	Native  bool // a natives jar that must be extracted (pre-1.19 style)
+	Path   string // relative to the libraries folder, with forward slashes
+	URL    string
+	SHA1   string
+	Size   int64
+	Native bool // a natives jar that must be extracted (pre-1.19 style)
 }
 
 // LibraryFiles resolves which library files apply to env.

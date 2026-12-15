@@ -134,7 +134,7 @@ func (g GameDir) InstallClient(ctx context.Context, v *Version, env Env, progres
 
 // AssetIndex lists asset objects.
 type AssetIndex struct {
-	Objects        map[string]struct {
+	Objects map[string]struct {
 		Hash string `json:"hash"`
 		Size int64  `json:"size"`
 	} `json:"objects"`

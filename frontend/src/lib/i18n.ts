@@ -13,6 +13,8 @@ const en = {
   'common.error': 'Something went wrong',
   'common.by': 'by',
   'common.done': 'done',
+  'common.confirm': 'Are you sure?',
+  'common.ok': 'Yes, do it',
 
   'instances.title': 'Instances',
   'instances.empty': 'No instances yet.',
@@ -53,6 +55,17 @@ const en = {
   'settings.launcherExeHint': 'Only if Nexo cannot find it: full path to MinecraftLauncher.exe.',
   'settings.launcherFound': 'Found: {path}',
   'settings.launcherNotFound': 'Not found on this PC.',
+
+  'content.filter': 'Filter…',
+  'content.enable': 'Enable',
+  'content.disable': 'Disable',
+  'content.remove': 'Delete',
+  'content.removeConfirm': 'Delete "{name}" from this instance? The file is removed from disk.',
+  'content.identify': 'Identify {n} manual',
+  'content.identifyHint': 'Look up manual files on Modrinth and CurseForge by fingerprint so they can be updated.',
+  'content.identified': 'Identified {n} file(s)',
+  'content.added': 'Added {n} file(s), identified {id}',
+  'content.dropHint': 'Drop .jar mods or .zip resource/shader packs here to add them manually',
 
   'stage.metadata': 'Reading version info',
   'stage.java': 'Downloading Java',

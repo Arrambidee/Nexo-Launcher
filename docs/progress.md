@@ -35,10 +35,17 @@ Read this first at the start of every session.
   `lastUsed` = now, keeps a `.nexo-backup` of the original file, then opens the launcher (classic exe or
   Store app). Refuses while the official launcher is running. Profile removed when the instance is deleted.
 
+- **M5 Installed mods**: `internal/hashing` (SHA1/SHA512 + CurseForge murmur2 fingerprint, checked against
+  an independent implementation), `content.Sync` (folder ↔ instance.json, reads fabric/quilt/forge/neoforge
+  metadata for manual jars), enable/disable via `.disabled`, delete, drag-and-drop (Wails OnFileDrop),
+  `content.Identify` (Modrinth by SHA1, then CurseForge by fingerprint). Styled confirm dialog replaces
+  window.confirm.
+
 ## Next
-- M5 Installed mods.
+- M6 Modpacks.
 
 ## Known issues
+- CurseForge fingerprint lookup not tried live yet (needs the key).
 - Bridge mode not tried end-to-end on Esteban's PC: the official launcher is not installed there.
   Loader install + profile writing were tested live against a fake .minecraft folder.
 - CurseForge search is unit-tested but not yet tried live (needs Esteban's key in Settings).

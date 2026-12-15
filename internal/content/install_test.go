@@ -44,7 +44,7 @@ func (f fakeMR) GetTeam(context.Context, string) ([]modrinth.TeamMember, error) 
 
 func ver(id, project, file string, deps ...modrinth.Dependency) modrinth.Version {
 	return modrinth.Version{ID: id, ProjectID: project, VersionType: "release",
-		Files: []modrinth.File{{URL: "https://cdn/" + file, Filename: file, Primary: true, Hashes: map[string]string{"sha1": "s"}}},
+		Files:        []modrinth.File{{URL: "https://cdn/" + file, Filename: file, Primary: true, Hashes: map[string]string{"sha1": "s"}}},
 		Dependencies: deps}
 }
 

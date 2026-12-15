@@ -26,7 +26,22 @@ export const ui = $state({
   /** Running/finished background jobs by id. */
   jobs: {} as Record<string, JobEvent>,
   toast: null as null | { text: string; kind: 'ok' | 'err' | 'info' },
+  confirm: null as null | { text: string; danger: boolean; resolve: (ok: boolean) => void },
 })
+
+/** Styled replacement for window.confirm(). */
+export function ask(text: string, danger = true): Promise<boolean> {
+  return new Promise((resolve) => {
+    ui.confirm = {
+      text,
+      danger,
+      resolve: (ok) => {
+        ui.confirm = null
+        resolve(ok)
+      },
+    }
+  })
+}
 
 export async function refreshInstances() {
   ui.instances = (await ListInstances()) ?? []

@@ -73,9 +73,9 @@ func Run(ctx context.Context, q Query, cf *curseforge.Client) Response {
 		q.ProjectType = "mod"
 	}
 	var (
-		wg         sync.WaitGroup
-		mr         *modrinth.SearchResult
-		cr         *curseforge.SearchResult
+		wg           sync.WaitGroup
+		mr           *modrinth.SearchResult
+		cr           *curseforge.SearchResult
 		mrErr, cfErr error
 	)
 	offset := q.Page * PageSize

@@ -228,6 +228,22 @@ export namespace loader {
 
 export namespace main {
 	
+	export class AddFilesResult {
+	    added: number;
+	    identified: number;
+	    errors: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new AddFilesResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.added = source["added"];
+	        this.identified = source["identified"];
+	        this.errors = source["errors"];
+	    }
+	}
 	export class AppInfo {
 	    version: string;
 	    dataDir: string;

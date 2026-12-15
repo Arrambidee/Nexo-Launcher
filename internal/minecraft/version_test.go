@@ -9,7 +9,7 @@ func TestMavenPath(t *testing.T) {
 	cases := map[string]string{
 		"net.fabricmc:fabric-loader:0.15.11":            "net/fabricmc/fabric-loader/0.15.11/fabric-loader-0.15.11.jar",
 		"org.lwjgl:lwjgl:3.3.1:natives-windows":         "org/lwjgl/lwjgl/3.3.1/lwjgl-3.3.1-natives-windows.jar",
-		"de.oceanlabs.mcp:mcp_config:1.20.1@zip":         "de/oceanlabs/mcp/mcp_config/1.20.1/mcp_config-1.20.1.zip",
+		"de.oceanlabs.mcp:mcp_config:1.20.1@zip":        "de/oceanlabs/mcp/mcp_config/1.20.1/mcp_config-1.20.1.zip",
 		"net.minecraftforge:forge:1.20.1-47.2.0:client": "net/minecraftforge/forge/1.20.1-47.2.0/forge-1.20.1-47.2.0-client.jar",
 	}
 	for in, want := range cases {

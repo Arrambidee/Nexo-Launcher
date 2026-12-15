@@ -5,6 +5,7 @@
   import Browse from './views/Browse.svelte'
   import Settings from './views/Settings.svelte'
   import { onMount } from 'svelte'
+  import Modal from './components/Modal.svelte'
   import { ui, startEvents, refreshInstances, type View } from './lib/state.svelte'
 
   onMount(() => {
@@ -52,6 +53,17 @@
     {/if}
   </main>
 </div>
+
+{#if ui.confirm}
+  {@const c = ui.confirm}
+  <Modal title={t('common.confirm')} onclose={() => c.resolve(false)} width={440}>
+    <p class="confirm-text">{c.text}</p>
+    <div class="confirm-actions">
+      <button class="btn" onclick={() => c.resolve(false)}>{t('common.cancel')}</button>
+      <button class="btn primary" class:danger-fill={c.danger} onclick={() => c.resolve(true)}>{t('common.ok')}</button>
+    </div>
+  </Modal>
+{/if}
 
 {#if ui.toast}
   <div class="toast {ui.toast.kind}" role="status">{ui.toast.text}</div>
@@ -146,6 +158,9 @@
     border: 1px solid var(--line-strong); box-shadow: 0 10px 30px rgba(0,0,0,.45); font-size: 13px;
     user-select: text;
   }
+  .confirm-text { margin: 0 0 18px; color: var(--text-dim); line-height: 1.5; }
+  .confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  :global(.btn.primary.danger-fill) { background: #c4234a; border-color: #c4234a; }
   .toast.ok { border-color: rgba(27, 217, 106, 0.5); }
   .toast.err { border-color: rgba(255, 85, 119, 0.6); }
 </style>

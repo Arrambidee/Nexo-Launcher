@@ -7,6 +7,8 @@ import {loader} from '../models';
 import {content} from '../models';
 import {search} from '../models';
 
+export function AddContentFiles(arg1:string,arg2:Array<string>):Promise<main.AddFilesResult>;
+
 export function CreateInstance(arg1:main.NewInstance):Promise<instance.Instance>;
 
 export function DeleteInstance(arg1:string):Promise<void>;
@@ -23,6 +25,8 @@ export function GetLoaderVersions(arg1:string,arg2:string):Promise<Array<loader.
 
 export function GetMinecraftVersions(arg1:boolean):Promise<Array<main.GameVersion>>;
 
+export function IdentifyContent(arg1:string):Promise<number>;
+
 export function InstallContent(arg1:main.InstallRequest):Promise<content.Result>;
 
 export function ListInstances():Promise<Array<instance.Instance>>;
@@ -37,8 +41,14 @@ export function PlayInstance(arg1:string):Promise<string>;
 
 export function PrepareInstance(arg1:string):Promise<string>;
 
+export function RemoveContent(arg1:string,arg2:string,arg3:string):Promise<instance.Instance>;
+
 export function SaveConfig(arg1:config.Config):Promise<config.Config>;
 
 export function Search(arg1:search.Query):Promise<search.Response>;
+
+export function SetContentEnabled(arg1:string,arg2:string,arg3:string,arg4:boolean):Promise<instance.Instance>;
+
+export function SyncInstance(arg1:string):Promise<instance.Instance>;
 
 export function UpdateInstanceSettings(arg1:string,arg2:string,arg3:number):Promise<instance.Instance>;

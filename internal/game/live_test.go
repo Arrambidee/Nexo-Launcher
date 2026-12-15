@@ -11,7 +11,8 @@ import (
 )
 
 // Downloads real files. Run with:
-//   NEXO_LIVE_DIR=F:\some\dir NEXO_LIVE_LOADER=fabric NEXO_LIVE_MC=1.20.1 go test ./internal/game -run Live -v -timeout 30m
+//
+//	NEXO_LIVE_DIR=F:\some\dir NEXO_LIVE_LOADER=fabric NEXO_LIVE_MC=1.20.1 go test ./internal/game -run Live -v -timeout 30m
 func TestLivePrepare(t *testing.T) {
 	dir := os.Getenv("NEXO_LIVE_DIR")
 	if dir == "" {

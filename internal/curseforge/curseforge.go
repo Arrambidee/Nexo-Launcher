@@ -151,22 +151,22 @@ type Author struct {
 
 // FileIndex is a short pointer to a recent file.
 type FileIndex struct {
-	GameVersion       string `json:"gameVersion"`
-	FileID            int    `json:"fileId"`
-	Filename          string `json:"filename"`
-	ReleaseType       int    `json:"releaseType"`
-	ModLoader         *int   `json:"modLoader"`
+	GameVersion string `json:"gameVersion"`
+	FileID      int    `json:"fileId"`
+	Filename    string `json:"filename"`
+	ReleaseType int    `json:"releaseType"`
+	ModLoader   *int   `json:"modLoader"`
 }
 
 // Mod is a CurseForge project.
 type Mod struct {
-	ID                   int    `json:"id"`
-	Name                 string `json:"name"`
-	Slug                 string `json:"slug"`
-	Summary              string `json:"summary"`
+	ID                   int     `json:"id"`
+	Name                 string  `json:"name"`
+	Slug                 string  `json:"slug"`
+	Summary              string  `json:"summary"`
 	DownloadCount        float64 `json:"downloadCount"`
-	ClassID              int    `json:"classId"`
-	AllowModDistribution *bool  `json:"allowModDistribution"`
+	ClassID              int     `json:"classId"`
+	AllowModDistribution *bool   `json:"allowModDistribution"`
 	Links                struct {
 		WebsiteURL string `json:"websiteUrl"`
 	} `json:"links"`
