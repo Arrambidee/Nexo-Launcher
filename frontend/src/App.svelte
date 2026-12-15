@@ -4,6 +4,7 @@
   import Instances from './views/Instances.svelte'
   import Browse from './views/Browse.svelte'
   import Settings from './views/Settings.svelte'
+  import Account from './views/Account.svelte'
   import { onMount } from 'svelte'
   import Modal from './components/Modal.svelte'
   import { OpenURL } from '../wailsjs/go/main/App'
@@ -14,9 +15,10 @@
     refreshInstances()
   })
 
-  const nav: { id: View; key: 'nav.instances' | 'nav.browse' | 'nav.settings'; icon: string }[] = [
+  const nav: { id: View; key: 'nav.instances' | 'nav.browse' | 'nav.account' | 'nav.settings'; icon: string }[] = [
     { id: 'instances', key: 'nav.instances', icon: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z' },
     { id: 'browse', key: 'nav.browse', icon: 'M10 3a7 7 0 1 1 0 14a7 7 0 0 1 0-14zM15.5 15.5L21 21' },
+    { id: 'account', key: 'nav.account', icon: 'M12 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM4 21c0-4 4-6 8-6s8 2 8 6' },
     { id: 'settings', key: 'nav.settings', icon: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4' },
   ]
 </script>
@@ -49,6 +51,8 @@
       <Instances />
     {:else if ui.view === 'browse'}
       <Browse />
+    {:else if ui.view === 'account'}
+      <Account />
     {:else}
       <Settings />
     {/if}

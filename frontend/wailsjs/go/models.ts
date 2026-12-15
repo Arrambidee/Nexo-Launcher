@@ -1,3 +1,64 @@
+export namespace auth {
+	
+	export class Cape {
+	    id: string;
+	    state: string;
+	    url: string;
+	    alias: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Cape(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.state = source["state"];
+	        this.url = source["url"];
+	        this.alias = source["alias"];
+	    }
+	}
+	export class DeviceCode {
+	    userCode: string;
+	    verificationUri: string;
+	    message: string;
+	    expiresIn: number;
+	    interval: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new DeviceCode(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.userCode = source["userCode"];
+	        this.verificationUri = source["verificationUri"];
+	        this.message = source["message"];
+	        this.expiresIn = source["expiresIn"];
+	        this.interval = source["interval"];
+	    }
+	}
+	export class Skin {
+	    id: string;
+	    state: string;
+	    url: string;
+	    variant: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Skin(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.state = source["state"];
+	        this.url = source["url"];
+	        this.variant = source["variant"];
+	    }
+	}
+
+}
+
 export namespace config {
 	
 	export class Config {
@@ -297,6 +358,50 @@ export namespace loader {
 
 export namespace main {
 	
+	export class AccountInfo {
+	    signedIn: boolean;
+	    name: string;
+	    uuid: string;
+	    skins: auth.Skin[];
+	    capes: auth.Cape[];
+	    hasClientId: boolean;
+	    direct: boolean;
+	    error?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new AccountInfo(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.signedIn = source["signedIn"];
+	        this.name = source["name"];
+	        this.uuid = source["uuid"];
+	        this.skins = this.convertValues(source["skins"], auth.Skin);
+	        this.capes = this.convertValues(source["capes"], auth.Cape);
+	        this.hasClientId = source["hasClientId"];
+	        this.direct = source["direct"];
+	        this.error = source["error"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class AddFilesResult {
 	    added: number;
 	    identified: number;

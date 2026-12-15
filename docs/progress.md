@@ -56,10 +56,27 @@ Read this first at the start of every session.
   mods/resourcepacks/shaderpacks + the content list into `<instance>\\backups` (last 5 kept), restorable
   from the Updates dialog. Tested live: 27 updates on Fabulously Optimized, then restored.
 
+- **M8 Microsoft login + direct launch, skins and capes**: `internal/auth` (device-code MSA with the Azure
+  client ID from config → Xbox Live → XSTS with plain-language errors → Minecraft login → entitlements →
+  profile; skin upload/reset, cape show/hide). The session is stored in `%APPDATA%\\Nexo\\account.dat`,
+  encrypted with Windows DPAPI; tokens never go into errors or logs. `internal/launch` builds the Java
+  command (rules, features, classpath, natives, legacy assets) and starts javaw; output in
+  `<instance>\\minecraft\\logs\\nexo-launch.log`. Account page in the UI. Bridge stays the default.
+  - The Microsoft part cannot be tested until Mojang approves the Azure app (minecraftservices refuses the
+    login until then). Tested with fakes only.
+  - Direct launch itself was verified with the hidden `devOfflineLaunch` option: Fabulously Optimized
+    (Minecraft 26.2, 49 mods) reached the title screen. Option restored to off afterwards.
+
 ## Next
-- M8 Microsoft login + direct launch, then skins and capes.
+- Wait for Mojang approval, then try Microsoft sign-in + direct launch for real.
+- Try CurseForge features with Esteban's key (search, install, packs, fingerprints, updates).
+- Try bridge mode with the official launcher installed.
+- Spanish UI strings (all strings already live in `frontend/src/lib/i18n.ts`).
 
 ## Known issues
+- When Nexo is started from inside the Claude desktop app, Windows redirects %APPDATA% to the app's
+  package folder; Fabric then sees two different paths for the same jars and crashes on mixins. Starting
+  Nexo.exe normally (double-click) is not affected.
 - CurseForge pack import/export only tested with fakes (needs the key).
 - CurseForge fingerprint lookup not tried live yet (needs the key).
 - Bridge mode not tried end-to-end on Esteban's PC: the official launcher is not installed there.

@@ -6,7 +6,7 @@
   import ContentList from './ContentList.svelte'
   import Modal from './Modal.svelte'
   import Updates from './Updates.svelte'
-  import { DeleteInstance, ExportInstance, RevealFile, OpenInstanceFolder, OpenURL, PlayInstance, PrepareInstance } from '../../wailsjs/go/main/App'
+  import { GetConfig, DeleteInstance, ExportInstance, RevealFile, OpenInstanceFolder, OpenURL, PlayInstance, PrepareInstance } from '../../wailsjs/go/main/App'
   import type { instance } from '../../wailsjs/go/models'
 
   let { inst, onback }: { inst: instance.Instance; onback: () => void } = $props()
@@ -36,7 +36,8 @@
   async function play() {
     try {
       await PlayInstance(inst.id)
-      toast(t('play.hint'), 'info')
+      const cfg = await GetConfig()
+      toast(t(cfg.launchMode === 'direct' ? 'play.starting' : 'play.hint'), 'info')
     } catch (e) {
       const msg = String(e)
       if (msg.includes('not found')) launcherMissing = true

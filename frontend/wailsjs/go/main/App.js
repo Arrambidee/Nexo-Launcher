@@ -10,6 +10,10 @@ export function ApplyUpdates(arg1, arg2) {
   return window['go']['main']['App']['ApplyUpdates'](arg1, arg2);
 }
 
+export function CancelLogin() {
+  return window['go']['main']['App']['CancelLogin']();
+}
+
 export function CheckUpdates(arg1) {
   return window['go']['main']['App']['CheckUpdates'](arg1);
 }
@@ -24,6 +28,10 @@ export function DeleteInstance(arg1) {
 
 export function ExportInstance(arg1, arg2) {
   return window['go']['main']['App']['ExportInstance'](arg1, arg2);
+}
+
+export function GetAccount() {
+  return window['go']['main']['App']['GetAccount']();
 }
 
 export function GetAppInfo() {
@@ -74,6 +82,10 @@ export function ListInstances() {
   return window['go']['main']['App']['ListInstances']();
 }
 
+export function Logout() {
+  return window['go']['main']['App']['Logout']();
+}
+
 export function OpenDataFolder() {
   return window['go']['main']['App']['OpenDataFolder']();
 }
@@ -94,6 +106,10 @@ export function PickPackFolder() {
   return window['go']['main']['App']['PickPackFolder']();
 }
 
+export function PickSkinFile() {
+  return window['go']['main']['App']['PickSkinFile']();
+}
+
 export function PlayInstance(arg1) {
   return window['go']['main']['App']['PlayInstance'](arg1);
 }
@@ -106,8 +122,16 @@ export function PreviewPack(arg1) {
   return window['go']['main']['App']['PreviewPack'](arg1);
 }
 
+export function RefreshProfile() {
+  return window['go']['main']['App']['RefreshProfile']();
+}
+
 export function RemoveContent(arg1, arg2, arg3) {
   return window['go']['main']['App']['RemoveContent'](arg1, arg2, arg3);
+}
+
+export function ResetSkin() {
+  return window['go']['main']['App']['ResetSkin']();
 }
 
 export function RestoreBackup(arg1, arg2) {
@@ -126,8 +150,16 @@ export function Search(arg1) {
   return window['go']['main']['App']['Search'](arg1);
 }
 
+export function SetCape(arg1) {
+  return window['go']['main']['App']['SetCape'](arg1);
+}
+
 export function SetContentEnabled(arg1, arg2, arg3, arg4) {
   return window['go']['main']['App']['SetContentEnabled'](arg1, arg2, arg3, arg4);
+}
+
+export function StartLogin() {
+  return window['go']['main']['App']['StartLogin']();
 }
 
 export function SyncInstance(arg1) {
@@ -136,4 +168,8 @@ export function SyncInstance(arg1) {
 
 export function UpdateInstanceSettings(arg1, arg2, arg3) {
   return window['go']['main']['App']['UpdateInstanceSettings'](arg1, arg2, arg3);
+}
+
+export function UploadSkin(arg1, arg2) {
+  return window['go']['main']['App']['UploadSkin'](arg1, arg2);
 }

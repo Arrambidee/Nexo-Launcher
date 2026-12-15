@@ -15,7 +15,7 @@ export interface JobEvent {
   error?: string
 }
 
-export type View = 'instances' | 'browse' | 'settings'
+export type View = 'instances' | 'browse' | 'account' | 'settings'
 
 /** Shared app state (Svelte 5 runes). */
 export const ui = $state({
@@ -64,6 +64,10 @@ export function jobFor(instanceId: string): JobEvent | undefined {
 export function startEvents() {
   EventsOn('manual', (ev: { title: string; items: { title: string; url: string; reason: string }[] }) => {
     ui.manual = ev
+  })
+  EventsOn('game', (ev: { name: string; error?: string }) => {
+    if (ev.error) toast(`${ev.name}: ${ev.error}`, 'err')
+    else toast(t('play.closed', { name: ev.name }), 'info')
   })
   EventsOn('job', (ev: JobEvent) => {
     ui.jobs[ev.id] = ev

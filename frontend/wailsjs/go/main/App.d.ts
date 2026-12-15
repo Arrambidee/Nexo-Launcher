@@ -7,10 +7,13 @@ import {modpack} from '../models';
 import {config} from '../models';
 import {loader} from '../models';
 import {search} from '../models';
+import {auth} from '../models';
 
 export function AddContentFiles(arg1:string,arg2:Array<string>):Promise<main.AddFilesResult>;
 
 export function ApplyUpdates(arg1:string,arg2:Array<content.Update>):Promise<string>;
+
+export function CancelLogin():Promise<void>;
 
 export function CheckUpdates(arg1:string):Promise<Array<content.Update>>;
 
@@ -19,6 +22,8 @@ export function CreateInstance(arg1:main.NewInstance):Promise<instance.Instance>
 export function DeleteInstance(arg1:string):Promise<void>;
 
 export function ExportInstance(arg1:string,arg2:string):Promise<modpack.ExportResult>;
+
+export function GetAccount():Promise<main.AccountInfo>;
 
 export function GetAppInfo():Promise<main.AppInfo>;
 
@@ -44,6 +49,8 @@ export function ListBackups(arg1:string):Promise<Array<content.BackupInfo>>;
 
 export function ListInstances():Promise<Array<instance.Instance>>;
 
+export function Logout():Promise<void>;
+
 export function OpenDataFolder():Promise<void>;
 
 export function OpenInstanceFolder(arg1:string):Promise<void>;
@@ -54,13 +61,19 @@ export function PickPackFile():Promise<string>;
 
 export function PickPackFolder():Promise<string>;
 
+export function PickSkinFile():Promise<string>;
+
 export function PlayInstance(arg1:string):Promise<string>;
 
 export function PrepareInstance(arg1:string):Promise<string>;
 
 export function PreviewPack(arg1:string):Promise<modpack.Pack>;
 
+export function RefreshProfile():Promise<main.AccountInfo>;
+
 export function RemoveContent(arg1:string,arg2:string,arg3:string):Promise<instance.Instance>;
+
+export function ResetSkin():Promise<main.AccountInfo>;
 
 export function RestoreBackup(arg1:string,arg2:string):Promise<instance.Instance>;
 
@@ -70,8 +83,14 @@ export function SaveConfig(arg1:config.Config):Promise<config.Config>;
 
 export function Search(arg1:search.Query):Promise<search.Response>;
 
+export function SetCape(arg1:string):Promise<main.AccountInfo>;
+
 export function SetContentEnabled(arg1:string,arg2:string,arg3:string,arg4:boolean):Promise<instance.Instance>;
+
+export function StartLogin():Promise<auth.DeviceCode>;
 
 export function SyncInstance(arg1:string):Promise<instance.Instance>;
 
 export function UpdateInstanceSettings(arg1:string,arg2:string,arg3:number):Promise<instance.Instance>;
+
+export function UploadSkin(arg1:string,arg2:string):Promise<main.AccountInfo>;
