@@ -240,8 +240,8 @@
   {#if cfError}<div class="notice err">{t('browse.cfError', { msg: cfError })}</div>{/if}
 
   <div class="list">
-    {#each results as r (r.key)}
-      <article class="item card">
+    {#each results as r, idx (r.key)}
+      <article class="item card rise" style="--i:{idx % 20}">
         {#if r.iconUrl}
           <img class="icon" src={r.iconUrl} alt="" loading="lazy" />
         {:else}
@@ -326,7 +326,9 @@
 
   .list { display: flex; flex-direction: column; gap: 10px; }
   .item { display: flex; gap: 14px; padding: 12px 16px; align-items: center; transition: background 0.15s; }
-  .item:hover { background: rgba(40, 40, 48, 0.6); }
+  .item:hover { background: rgba(40, 40, 48, 0.6); transform: translateY(-1px); }
+  .icon { transition: transform 0.35s var(--ease-spring); }
+  .item:hover .icon { transform: scale(1.06) rotate(-2deg); }
   .icon { width: 56px; height: 56px; border-radius: 13px; object-fit: cover; flex-shrink: 0; background: var(--bg-3); }
   .icon.blank { background: repeating-linear-gradient(45deg, var(--bg-3) 0 6px, var(--bg-2) 6px 12px); }
   .body { min-width: 0; flex: 1; }

@@ -20,7 +20,14 @@
   .progress { display: flex; flex-direction: column; gap: 6px; min-width: 220px; }
   .line { display: flex; justify-content: space-between; font-size: 12px; gap: 10px; }
   .bar { height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 3px; overflow: hidden; }
-  .fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--violet), var(--violet-hi)); transition: width 0.15s; }
+  .fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--violet), var(--violet-hi)); transition: width 0.35s var(--ease-out); }
+  .fill { position: relative; overflow: hidden; }
+  .fill::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    animation: shimmer 1.4s linear infinite;
+  }
+  @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
   .indeterminate .fill { animation: slide 1.2s ease-in-out infinite; }
   @keyframes slide { 0% { margin-left: -35%; } 100% { margin-left: 100%; } }
 </style>

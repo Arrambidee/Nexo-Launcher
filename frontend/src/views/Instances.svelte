@@ -21,7 +21,7 @@
     <InstanceDetail inst={current} onback={() => (ui.selected = '')} />
   {/key}
 {:else}
-  <section class="page">
+  <section class="page enter">
     <header>
       <h1 class="heading">{t('instances.title')}</h1>
       <div class="head-actions">
@@ -38,9 +38,9 @@
       </div>
     {:else}
       <div class="grid">
-        {#each ui.instances as inst (inst.id)}
+        {#each ui.instances as inst, idx (inst.id)}
           {@const job = jobFor(inst.id)}
-          <button class="tile card" onclick={() => (ui.selected = inst.id)}>
+          <button class="tile card rise" style="--i:{idx}" onclick={() => (ui.selected = inst.id)}>
             <div class="pic"><InstanceArt {inst} /></div>
             <div class="info">
             <div class="name">{inst.name}</div>
@@ -86,7 +86,11 @@
     transition: border-color 0.12s, transform 0.12s, box-shadow 0.12s;
   }
   .tile:hover { border-color: var(--line-strong); transform: translateY(-3px); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55); }
-  .pic { height: 132px; border-bottom: 1px solid var(--line); }
+  .pic { height: 132px; border-bottom: 1px solid var(--line); overflow: hidden; }
+  .pic :global(svg), .pic :global(img) { transition: transform 0.45s var(--ease-spring); }
+  .tile:hover .pic :global(svg) { transform: translateY(-7px) rotate(-3deg) scale(1.06); }
+  .tile:hover .pic :global(img) { transform: scale(1.06); }
+  .tile:active { transform: scale(0.98); }
   .info { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; }
   .name { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .meta { color: var(--text-dim); font-size: 12.5px; display: flex; gap: 6px; }

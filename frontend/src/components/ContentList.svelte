@@ -111,8 +111,8 @@
   <p class="muted empty card">{t('instances.noContent')}</p>
 {:else}
   <div class="list card" class:busy>
-    {#each items as c (c.type + c.fileName)}
-      <div class="row" class:off={!c.enabled}>
+    {#each items as c, idx (c.type + c.fileName)}
+      <div class="row rise" style="--i:{idx}" class:off={!c.enabled}>
         <button class="switch" class:on={c.enabled} onclick={() => toggle(c)} aria-label={c.enabled ? t('content.disable') : t('content.enable')} title={c.enabled ? t('content.disable') : t('content.enable')}>
           <span></span>
         </button>
@@ -157,6 +157,7 @@
   .row { display: flex; gap: 12px; align-items: center; padding: 9px 16px; border-bottom: 1px solid var(--line); transition: background 0.12s; }
   .row:hover { background: rgba(255, 255, 255, 0.03); }
   .row:last-child { border-bottom: none; }
+  .row .main, .row img, .row .ph { transition: opacity 0.25s; }
   .row.off .main, .row.off img, .row.off .ph { opacity: 0.45; }
   img, .ph { width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0; background: var(--bg-3); object-fit: cover; }
   .main { flex: 1; min-width: 0; }
@@ -168,15 +169,17 @@
   .switch {
     width: 38px; height: 22px; border-radius: 11px; border: none;
     background: rgba(255, 255, 255, 0.16); position: relative; cursor: pointer; flex-shrink: 0; padding: 0;
-    transition: background 0.18s;
+    transition: background 0.22s;
   }
+  .switch:active span { width: 22px; }
+  .switch.on:active span { left: 14px; }
   .switch span {
     position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4); transition: left 0.18s;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4); transition: left 0.32s var(--ease-spring), width 0.2s var(--ease-out);
   }
   .switch.on { background: var(--modrinth); }
   .switch.on span { left: 18px; }
-  .upd { border-color: rgba(27, 217, 106, 0.55); color: #8ff0b8; background: rgba(27, 217, 106, 0.08); text-decoration: none; }
+  .upd { animation: glow 2.4s ease-in-out infinite; border-color: rgba(27, 217, 106, 0.55); color: #8ff0b8; background: rgba(27, 217, 106, 0.08); text-decoration: none; }
   .upd:hover:not(:disabled) { border-color: var(--modrinth) !important; background: rgba(27, 217, 106, 0.16) !important; text-decoration: none; }
   .upd-all { border-color: rgba(27, 217, 106, 0.55); color: #8ff0b8; }
   .icon-btn { background: none; border: none; color: var(--text-faint); cursor: pointer; padding: 6px; border-radius: 8px; display: grid; }

@@ -6,6 +6,8 @@
   import Settings from './views/Settings.svelte'
   import Account from './views/Account.svelte'
   import { onMount } from 'svelte'
+  import { fade, fly } from 'svelte/transition'
+  import { backOut } from 'svelte/easing'
   import Modal from './components/Modal.svelte'
   import { OpenURL } from '../wailsjs/go/main/App'
   import { ui, startEvents, refreshInstances, openInstance, type View } from './lib/state.svelte'
@@ -47,6 +49,8 @@
   </aside>
 
   <main class="content">
+    {#key ui.view}
+    <div class="enter">
     {#if ui.view === 'instances'}
       <Instances />
     {:else if ui.view === 'browse'}
@@ -56,6 +60,8 @@
     {:else}
       <Settings />
     {/if}
+    </div>
+    {/key}
   </main>
 </div>
 
@@ -86,7 +92,9 @@
 {/if}
 
 {#if ui.toast}
-  <div class="toast {ui.toast.kind}" role="status">{ui.toast.text}</div>
+  {#key ui.toast}
+    <div class="toast {ui.toast.kind}" role="status" in:fly|global={{ y: 24, duration: 320, easing: backOut }} out:fade|global={{ duration: 160 }}>{ui.toast.text}</div>
+  {/key}
 {/if}
 
 <style>
@@ -159,7 +167,10 @@
     background: rgba(255, 255, 255, 0.12);
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
   }
-  .nav-item.active svg { color: var(--violet-hi); }
+  .nav-item svg { transition: transform 0.3s var(--ease-spring), color 0.2s; }
+  .nav-item:hover svg { transform: scale(1.08); }
+  .nav-item.active svg { color: var(--violet-hi); transform: scale(1.1); }
+  .nav-item:active { transform: scale(0.97); }
 
   .blocks {
     margin-top: auto;
@@ -180,7 +191,7 @@
   .toast {
     position: fixed; right: 20px; bottom: 20px; z-index: 60; max-width: 440px;
     padding: 12px 16px; border-radius: 14px;
-    background: var(--glass-strong); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    background: var(--popup); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
     border: 1px solid var(--line-strong); box-shadow: 0 14px 40px rgba(0,0,0,.55); font-size: 13.5px;
     user-select: text;
   }

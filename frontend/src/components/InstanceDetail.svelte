@@ -136,7 +136,7 @@
   }
 </script>
 
-<section class="page">
+<section class="page enter">
   <button class="back" onclick={onback}>← {t('instances.back')}</button>
 
   <header class="card">
@@ -146,7 +146,7 @@
         <span class="pic-hint">{t('instances.changeImage')}</span>
       </button>
       {#if picMenu}
-        <div class="pic-menu card">
+        <div class="pic-menu card pop">
           <button onclick={changeImage}>{t('instances.changeImage')}</button>
           <button onclick={defaultImage}>{t('instances.defaultImage')}</button>
         </div>
@@ -228,7 +228,9 @@
     opacity: 0; transition: opacity 0.12s;
   }
   .pic-btn:hover .pic-hint { opacity: 1; }
-  .pic-menu { position: absolute; top: 100%; left: 0; margin-top: 8px; z-index: 20; display: flex; flex-direction: column; padding: 5px; min-width: 200px; background: var(--glass-strong); border-radius: 14px; }
+  .pic-btn :global(svg), .pic-btn :global(img) { transition: transform 0.45s var(--ease-spring); }
+  .pic-btn:hover :global(svg) { transform: translateY(-4px) rotate(-3deg) scale(1.05); }
+  .pic-menu { position: absolute; top: 100%; left: 0; margin-top: 8px; z-index: 20; display: flex; flex-direction: column; padding: 5px; min-width: 200px; background: var(--popup); border-radius: 14px; }
   .pic-menu button { background: none; border: none; text-align: left; padding: 9px 12px; border-radius: 9px; cursor: pointer; font-size: 13.5px; }
   .pic-menu button:hover { background: var(--glass-fill-hi); }
   .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
