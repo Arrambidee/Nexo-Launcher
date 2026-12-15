@@ -85,7 +85,7 @@ Read this first at the start of every session.
 - Try CurseForge features with Esteban's key (search, install, packs, fingerprints, updates).
 - Try bridge mode with the official launcher installed.
 - Spanish UI strings (all strings already live in `frontend/src/lib/i18n.ts`).
-- Idea from Esteban: make it easy to add the **Essential** mod to an instance so friends can join private worlds/servers (one-click "Add Essential" or an option when creating an instance). Install it like any other mod from Modrinth/CurseForge (no bundling) and match the instance's version and loader.
+- **Essential (decided with Esteban):** optional, **off by default**. A "Play with friends (Essential)" switch when creating an instance and the same switch in each instance's settings (on = install Essential from Modrinth/CurseForge for the instance's version and loader, no bundling; off = remove it). If Essential isn't available for that version/loader, show the switch disabled with a short note. Reason: its in-game menu is invasive, it adds load time/RAM, and it's only needed to open single-player worlds to friends (not for real servers).
 
 ## Known issues
 - When Nexo is started from inside the Claude desktop app, Windows redirects %APPDATA% to the app's
