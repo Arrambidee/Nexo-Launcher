@@ -39,8 +39,8 @@ func main() {
 			EnableFileDrop:     true,
 			DisableWebViewDrop: true,
 		},
-		OnStartup:        app.startup,
-		Bind:             []interface{}{app},
+		OnStartup: app.startup,
+		Bind:      []interface{}{app},
 		Windows: &windows.Options{
 			Theme: windows.Dark,
 			CustomTheme: &windows.ThemeSettings{

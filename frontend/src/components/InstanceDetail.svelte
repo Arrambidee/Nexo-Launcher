@@ -5,6 +5,7 @@
   import Progress from './Progress.svelte'
   import ContentList from './ContentList.svelte'
   import Modal from './Modal.svelte'
+  import Updates from './Updates.svelte'
   import { DeleteInstance, ExportInstance, RevealFile, OpenInstanceFolder, OpenURL, PlayInstance, PrepareInstance } from '../../wailsjs/go/main/App'
   import type { instance } from '../../wailsjs/go/models'
 
@@ -44,6 +45,7 @@
   }
 
   let exporting = $state(false)
+  let updating = $state(false)
   let exportBusy = $state(false)
 
   async function doExport(format: string) {
@@ -88,6 +90,7 @@
         {#if !inst.ready}
           <button class="btn" onclick={prepare}>{t('instances.prepare')}</button>
         {/if}
+        <button class="btn" onclick={() => (updating = true)}>{t('updates.button')}</button>
         <button class="btn" onclick={() => (exporting = true)}>{t('pack.export')}</button>
         <button class="btn" onclick={() => OpenInstanceFolder(inst.id)}>{t('instances.openFolder')}</button>
         <button class="btn danger" onclick={remove}>{t('instances.delete')}</button>
@@ -101,6 +104,10 @@
   </div>
   <ContentList {inst} />
 </section>
+
+{#if updating}
+  <Updates {inst} onclose={() => (updating = false)} />
+{/if}
 
 {#if exporting}
   <Modal title={t('pack.export') + ' · ' + inst.name} onclose={() => (exporting = false)}>

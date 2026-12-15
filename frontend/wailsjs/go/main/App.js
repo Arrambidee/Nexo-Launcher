@@ -6,6 +6,14 @@ export function AddContentFiles(arg1, arg2) {
   return window['go']['main']['App']['AddContentFiles'](arg1, arg2);
 }
 
+export function ApplyUpdates(arg1, arg2) {
+  return window['go']['main']['App']['ApplyUpdates'](arg1, arg2);
+}
+
+export function CheckUpdates(arg1) {
+  return window['go']['main']['App']['CheckUpdates'](arg1);
+}
+
 export function CreateInstance(arg1) {
   return window['go']['main']['App']['CreateInstance'](arg1);
 }
@@ -58,6 +66,10 @@ export function InstallModpack(arg1) {
   return window['go']['main']['App']['InstallModpack'](arg1);
 }
 
+export function ListBackups(arg1) {
+  return window['go']['main']['App']['ListBackups'](arg1);
+}
+
 export function ListInstances() {
   return window['go']['main']['App']['ListInstances']();
 }
@@ -96,6 +108,10 @@ export function PreviewPack(arg1) {
 
 export function RemoveContent(arg1, arg2, arg3) {
   return window['go']['main']['App']['RemoveContent'](arg1, arg2, arg3);
+}
+
+export function RestoreBackup(arg1, arg2) {
+  return window['go']['main']['App']['RestoreBackup'](arg1, arg2);
 }
 
 export function RevealFile(arg1) {

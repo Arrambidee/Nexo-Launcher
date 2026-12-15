@@ -49,8 +49,15 @@ Read this first at the start of every session.
   CurseForge app's `minecraftinstance.json`. Browse can install packs directly. Tested live with
   Fabulously Optimized (51 files) and re-exported to .mrpack.
 
+- **M7 Updates**: `content.CheckUpdates` (Modrinth `version_files/update` by SHA1, never moves a stable
+  install to a beta; CurseForge newest file per project) plus cross-platform notices (same mod newer on the
+  other site by 48h+, matched by name). `ApplyUpdates` keeps disabled mods disabled and sends
+  distribution-blocked files to the "get by hand" list. Before every update `content.Backup` zips
+  mods/resourcepacks/shaderpacks + the content list into `<instance>\\backups` (last 5 kept), restorable
+  from the Updates dialog. Tested live: 27 updates on Fabulously Optimized, then restored.
+
 ## Next
-- M7 Updates.
+- M8 Microsoft login + direct launch, then skins and capes.
 
 ## Known issues
 - CurseForge pack import/export only tested with fakes (needs the key).

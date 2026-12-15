@@ -86,7 +86,7 @@ CurseForge requires an API key. Keys are personal and can't be shared, so in Nex
 - [x] Bridge mode with the official launcher
 - [x] Installed mods + manual mods
 - [x] Modpack import/export
-- [ ] Updates and cross-platform notices
+- [x] Updates and cross-platform notices
 - [ ] Microsoft login and direct launch
 - [ ] Skins and capes
 
@@ -179,7 +179,7 @@ CurseForge pide una API key. Las keys son personales y no se pueden compartir, a
 - [x] Modo puente con el launcher oficial
 - [x] Mods instalados + mods manuales
 - [x] Importar/exportar modpacks
-- [ ] Actualizaciones y avisos entre plataformas
+- [x] Actualizaciones y avisos entre plataformas
 - [ ] Login de Microsoft y lanzamiento directo
 - [ ] Skins y capas
 
