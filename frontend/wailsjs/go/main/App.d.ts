@@ -6,10 +6,13 @@ import {instance} from '../models';
 import {modpack} from '../models';
 import {config} from '../models';
 import {loader} from '../models';
+import {gamelogs} from '../models';
 import {search} from '../models';
 import {auth} from '../models';
 
 export function AddContentFiles(arg1:string,arg2:Array<string>):Promise<main.AddFilesResult>;
+
+export function AddSkinFile(arg1:string):Promise<string>;
 
 export function ApplyUpdates(arg1:string,arg2:Array<content.Update>):Promise<string>;
 
@@ -20,6 +23,8 @@ export function CheckUpdates(arg1:string):Promise<Array<content.Update>>;
 export function CreateInstance(arg1:main.NewInstance):Promise<instance.Instance>;
 
 export function DeleteInstance(arg1:string):Promise<void>;
+
+export function DeleteSkin(arg1:string):Promise<void>;
 
 export function ExportInstance(arg1:string,arg2:string):Promise<modpack.ExportResult>;
 
@@ -53,11 +58,17 @@ export function ListBackups(arg1:string):Promise<Array<content.BackupInfo>>;
 
 export function ListInstances():Promise<Array<instance.Instance>>;
 
+export function ListLogs(arg1:string):Promise<Array<gamelogs.File>>;
+
+export function ListSkins():Promise<Array<main.SkinEntry>>;
+
 export function Logout():Promise<void>;
 
 export function OpenDataFolder():Promise<void>;
 
 export function OpenInstanceFolder(arg1:string):Promise<void>;
+
+export function OpenLogsFolder(arg1:string,arg2:boolean):Promise<void>;
 
 export function OpenURL(arg1:string):Promise<void>;
 
@@ -75,6 +86,8 @@ export function PrepareInstance(arg1:string):Promise<string>;
 
 export function PreviewPack(arg1:string):Promise<modpack.Pack>;
 
+export function ReadLog(arg1:string,arg2:string):Promise<string>;
+
 export function RefreshProfile():Promise<main.AccountInfo>;
 
 export function RemoveContent(arg1:string,arg2:string,arg3:string):Promise<instance.Instance>;
@@ -90,6 +103,8 @@ export function RevealFile(arg1:string):Promise<void>;
 export function RunningInstances():Promise<Array<string>>;
 
 export function SaveConfig(arg1:config.Config):Promise<config.Config>;
+
+export function SaveCurrentSkin(arg1:string):Promise<void>;
 
 export function Search(arg1:search.Query):Promise<search.Response>;
 
@@ -107,4 +122,8 @@ export function SyncInstance(arg1:string):Promise<instance.Instance>;
 
 export function UpdateInstanceSettings(arg1:string,arg2:string,arg3:number):Promise<instance.Instance>;
 
+export function UpdateSkin(arg1:string,arg2:string,arg3:string):Promise<void>;
+
 export function UploadSkin(arg1:string,arg2:string):Promise<main.AccountInfo>;
+
+export function UseSkin(arg1:string):Promise<main.AccountInfo>;

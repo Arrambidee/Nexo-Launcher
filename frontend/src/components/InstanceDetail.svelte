@@ -64,6 +64,12 @@
 
   // Picture
   let picMenu = $state(false)
+  let moreMenu = $state(false)
+  const savedTab = () => ui.tabs[inst.id] ?? 'mod'
+  let contentTab = $state(savedTab())
+  $effect(() => {
+    ui.tabs[inst.id] = contentTab
+  })
   async function changeImage() {
     picMenu = false
     try {
@@ -141,7 +147,8 @@
     }
   }
 
-  function browse() {
+  function browse(type = 'mod') {
+    ui.browseType = type === 'logs' ? 'mod' : type
     ui.returnTo = inst.id
     ui.selected = inst.id
     ui.view = 'browse'
@@ -149,6 +156,15 @@
 </script>
 
 <section class="page enter">
+  <nav class="crumbs">
+    <button class="btn ghost small back" onclick={onback}>
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
+      {t('instances.back')}
+    </button>
+    <span class="sep">/</span>
+    <span class="here">{inst.name}</span>
+  </nav>
+
   <header class="card hero">
     <div class="pic">
       <button class="pic-btn" onclick={() => (inst.icon ? (picMenu = !picMenu) : changeImage())} title={t('instances.changeImage')}>
@@ -163,7 +179,6 @@
       {/if}
     </div>
     <div class="info">
-      <button class="back" onclick={onback}>← {t('instances.back')}</button>
       <h1 class="name">{inst.name}</h1>
       <div class="meta">
         <span class="tag version">{inst.gameVersion}</span>
@@ -183,12 +198,28 @@
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9" /></svg>
           {t('pack.export')}
         </button>
-        <button class="btn icon" onclick={() => OpenInstanceFolder(inst.id)} title={t('instances.openFolder')} aria-label={t('instances.openFolder')}>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" /></svg>
-        </button>
-        <button class="btn icon danger" onclick={remove} title={t('instances.delete')} aria-label={t('instances.delete')}>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>
-        </button>
+        <div class="more">
+          <button class="btn icon" class:open={moreMenu} onclick={() => (moreMenu = !moreMenu)} title={t('instances.more')} aria-label={t('instances.more')} aria-expanded={moreMenu}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="19" cy="12" r="1.9" /></svg>
+          </button>
+          {#if moreMenu}
+            <div class="menu pop">
+              <button onclick={() => { contentTab = 'logs'; moreMenu = false }}>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3" /></svg>
+                {t('logs.view')}
+              </button>
+              <button onclick={() => { OpenInstanceFolder(inst.id); moreMenu = false }}>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" /></svg>
+                {t('instances.openFolder')}
+              </button>
+              <div class="menu-sep"></div>
+              <button class="danger" onclick={() => { moreMenu = false; remove() }}>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>
+                {t('instances.delete')}
+              </button>
+            </div>
+          {/if}
+        </div>
         {#if !inst.ready}
           <button class="btn primary" onclick={prepare}>{t('instances.prepare')}</button>
         {/if}
@@ -207,10 +238,14 @@
     </div>
   </header>
 
-  <ContentList {inst} {updates} busy={!!job} onupdate={applyUpdates} onadd={browse} />
+  <ContentList {inst} {updates} busy={!!job} onupdate={applyUpdates} onadd={browse} bind:tab={contentTab} />
 </section>
 
-<svelte:window onclick={(e) => { if (picMenu && !(e.target as HTMLElement).closest('.pic')) picMenu = false }} />
+<svelte:window onclick={(e) => {
+  const el = e.target as HTMLElement
+  if (picMenu && !el.closest('.pic')) picMenu = false
+  if (moreMenu && !el.closest('.more')) moreMenu = false
+}} />
 
 {#if showBackups}
   <Backups {inst} onclose={() => (showBackups = false)} />
@@ -241,8 +276,27 @@
   .page { padding: 28px 32px; display: flex; flex-direction: column; gap: 24px; }
   .hero { display: flex; align-items: center; gap: 20px; padding: 20px; border-radius: var(--radius-lg); flex-wrap: wrap; }
   .info { flex: 1; min-width: 200px; display: flex; flex-direction: column; align-items: flex-start; }
-  .back { background: none; border: none; color: var(--text-dim); cursor: pointer; padding: 0; font-size: 12px; margin-bottom: 4px; }
-  .back:hover { color: var(--brand-hover); }
+  .crumbs { display: flex; align-items: center; gap: 8px; margin: -8px 0 -10px; font-size: 13px; }
+  .crumbs .back { padding-left: 8px; color: var(--text-dim); }
+  .crumbs .back:hover { color: var(--text); }
+  .sep { color: var(--text-faint); }
+  .here { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .more { position: relative; }
+  .more .btn.open { background: var(--bg-elevated); }
+  .menu {
+    position: absolute; top: 100%; right: 0; margin-top: 8px; z-index: 20; display: flex; flex-direction: column;
+    padding: 5px; min-width: 210px; background: var(--bg-elevated); border: 1px solid var(--border-default);
+    border-radius: var(--radius); box-shadow: var(--shadow-toast);
+  }
+  .menu button {
+    display: flex; align-items: center; gap: 10px; background: none; border: none; text-align: left;
+    padding: 9px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; color: var(--text);
+  }
+  .menu button svg { color: var(--text-dim); }
+  .menu button:hover { background: var(--bg-surface-hover); }
+  .menu button.danger, .menu button.danger svg { color: var(--danger-text); }
+  .menu button.danger:hover { background: rgba(239, 68, 68, 0.12); }
+  .menu-sep { height: 1px; background: var(--border-subtle); margin: 4px 6px; }
   .name { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
   .meta { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
   .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }

@@ -7,6 +7,7 @@
   import { OnFileDrop, OnFileDropOff } from '../../wailsjs/runtime/runtime'
   import type { content, instance } from '../../wailsjs/go/models'
   import SourceBadge from './SourceBadge.svelte'
+  import LogsView from './LogsView.svelte'
 
   let {
     inst,
@@ -14,19 +15,21 @@
     busy: jobBusy = false,
     onupdate,
     onadd,
+    tab = $bindable('mod'),
   }: {
     inst: instance.Instance
     updates?: Record<string, content.Update>
     busy?: boolean
     onupdate?: (list: content.Update[]) => void
-    onadd?: () => void
+    onadd?: (type: string) => void
+    tab?: string
   } = $props()
 
   const updateFor = (c: instance.Content) => updates[c.type + '|' + c.fileName.toLowerCase()]
   const pending = $derived(Object.values(updates).filter((u) => u.allowed))
 
   const tabs = ['mod', 'resourcepack', 'shader'] as const
-  let tab: (typeof tabs)[number] = $state('mod')
+  const isLogs = $derived(tab === 'logs')
   let filter = $state('')
   let busy = $state(false)
   let dragging = $state(false)
@@ -105,7 +108,12 @@
         {t(`browse.type.${ty}` as StringKey)} <span class="n">{count(ty)}</span>
       </button>
     {/each}
+    <button class="tab" class:active={isLogs} onclick={() => (tab = 'logs')}>
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3" /></svg>
+      {t('logs.tab')}
+    </button>
   </div>
+  {#if !isLogs}
   <div class="bar-actions">
     <div class="search">
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3a7 7 0 1 1 0 14a7 7 0 0 1 0-14zM15.5 15.5L21 21" /></svg>
@@ -121,9 +129,10 @@
       </button>
     {/if}
     {#if onadd}
-      <button class="btn primary" onclick={onadd}>+ {t('instances.browseFor')}</button>
+      <button class="btn primary" onclick={() => onadd?.(tab)}>+ {t('instances.browseFor')}</button>
     {/if}
   </div>
+  {/if}
 </div>
 
 {#if dragging}
@@ -136,7 +145,9 @@
   </div>
 {/if}
 
-{#if items.length === 0}
+{#if isLogs}
+  <LogsView {inst} />
+{:else if items.length === 0}
   <div class="card empty-state">
     <p>{t('instances.noContent')}</p>
   </div>
@@ -182,7 +193,7 @@
   </div>
 {/if}
 
-<p class="tip">{t('content.dropTip')}</p>
+{#if !isLogs}<p class="tip">{t('content.dropTip')}</p>{/if}
 
 <style>
   .bar {

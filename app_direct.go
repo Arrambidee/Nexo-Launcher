@@ -12,6 +12,7 @@ import (
 	"github.com/Arrambidee/nexo-launcher/internal/auth"
 	"github.com/Arrambidee/nexo-launcher/internal/config"
 	"github.com/Arrambidee/nexo-launcher/internal/game"
+	"github.com/Arrambidee/nexo-launcher/internal/gamelogs"
 	"github.com/Arrambidee/nexo-launcher/internal/instance"
 	"github.com/Arrambidee/nexo-launcher/internal/launch"
 	"github.com/Arrambidee/nexo-launcher/internal/minecraft"
@@ -304,7 +305,10 @@ func (a *App) launchDirect(in *instance.Instance) (string, error) {
 		cmd, err := launch.Start(o, args, func(err error) {
 			ev := GameEvent{InstanceID: in.ID, Name: in.Name, State: "closed"}
 			if stopped := untrackGame(in.ID); err != nil && !stopped {
-				ev.Error = "the game closed with an error, see logs/nexo-launch.log in the instance folder"
+				// Keep the console output: nexo-launch.log is rewritten on the next start.
+				gamelogs.KeepLaunchLog(o.GameDir, time.Now())
+				ev.Error = "the game closed with an error: open the instance's Logs tab to see why"
+				ev.Crashed = true
 			}
 			runtime.EventsEmit(a.ctx, "game", ev)
 		})
@@ -327,4 +331,5 @@ type GameEvent struct {
 	Name       string `json:"name"`
 	State      string `json:"state"` // started, closed
 	Error      string `json:"error,omitempty"`
+	Crashed    bool   `json:"crashed,omitempty"` // closed with an error; its output was kept in crash-reports/
 }

@@ -6,6 +6,10 @@ export function AddContentFiles(arg1, arg2) {
   return window['go']['main']['App']['AddContentFiles'](arg1, arg2);
 }
 
+export function AddSkinFile(arg1) {
+  return window['go']['main']['App']['AddSkinFile'](arg1);
+}
+
 export function ApplyUpdates(arg1, arg2) {
   return window['go']['main']['App']['ApplyUpdates'](arg1, arg2);
 }
@@ -24,6 +28,10 @@ export function CreateInstance(arg1) {
 
 export function DeleteInstance(arg1) {
   return window['go']['main']['App']['DeleteInstance'](arg1);
+}
+
+export function DeleteSkin(arg1) {
+  return window['go']['main']['App']['DeleteSkin'](arg1);
 }
 
 export function ExportInstance(arg1, arg2) {
@@ -90,6 +98,14 @@ export function ListInstances() {
   return window['go']['main']['App']['ListInstances']();
 }
 
+export function ListLogs(arg1) {
+  return window['go']['main']['App']['ListLogs'](arg1);
+}
+
+export function ListSkins() {
+  return window['go']['main']['App']['ListSkins']();
+}
+
 export function Logout() {
   return window['go']['main']['App']['Logout']();
 }
@@ -100,6 +116,10 @@ export function OpenDataFolder() {
 
 export function OpenInstanceFolder(arg1) {
   return window['go']['main']['App']['OpenInstanceFolder'](arg1);
+}
+
+export function OpenLogsFolder(arg1, arg2) {
+  return window['go']['main']['App']['OpenLogsFolder'](arg1, arg2);
 }
 
 export function OpenURL(arg1) {
@@ -134,6 +154,10 @@ export function PreviewPack(arg1) {
   return window['go']['main']['App']['PreviewPack'](arg1);
 }
 
+export function ReadLog(arg1, arg2) {
+  return window['go']['main']['App']['ReadLog'](arg1, arg2);
+}
+
 export function RefreshProfile() {
   return window['go']['main']['App']['RefreshProfile']();
 }
@@ -164,6 +188,10 @@ export function RunningInstances() {
 
 export function SaveConfig(arg1) {
   return window['go']['main']['App']['SaveConfig'](arg1);
+}
+
+export function SaveCurrentSkin(arg1) {
+  return window['go']['main']['App']['SaveCurrentSkin'](arg1);
 }
 
 export function Search(arg1) {
@@ -198,6 +226,14 @@ export function UpdateInstanceSettings(arg1, arg2, arg3) {
   return window['go']['main']['App']['UpdateInstanceSettings'](arg1, arg2, arg3);
 }
 
+export function UpdateSkin(arg1, arg2, arg3) {
+  return window['go']['main']['App']['UpdateSkin'](arg1, arg2, arg3);
+}
+
 export function UploadSkin(arg1, arg2) {
   return window['go']['main']['App']['UploadSkin'](arg1, arg2);
+}
+
+export function UseSkin(arg1) {
+  return window['go']['main']['App']['UseSkin'](arg1);
 }

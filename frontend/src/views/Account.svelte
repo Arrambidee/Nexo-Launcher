@@ -3,8 +3,11 @@
   import { t } from '../lib/i18n'
   import { ask, toast, ui } from '../lib/state.svelte'
   import SkinViewer from '../components/SkinViewer.svelte'
+  import SkinThumb from '../components/SkinThumb.svelte'
+  import Modal from '../components/Modal.svelte'
   import {
-    CancelLogin, GetAccount, Logout, OpenURL, PickSkinFile, RefreshProfile, ResetSkin, SetCape, StartLogin, UploadSkin,
+    AddSkinFile, CancelLogin, DeleteSkin, GetAccount, ListSkins, Logout, OpenURL, RefreshProfile, ResetSkin, SaveCurrentSkin,
+    SetCape, StartLogin, UpdateSkin, UseSkin,
   } from '../../wailsjs/go/main/App'
   import { EventsOff, EventsOn } from '../../wailsjs/runtime/runtime'
   import type { auth, main } from '../../wailsjs/go/models'
@@ -12,15 +15,98 @@
   let acc = $state<main.AccountInfo | null>(null)
   let code = $state<auth.DeviceCode | null>(null)
   let busy = $state(false)
-  let variant = $state('classic')
   let viewer: SkinViewer | undefined = $state()
 
   const activeSkin = $derived(acc?.skins.find((s) => s.state === 'ACTIVE'))
   const activeCape = $derived(acc?.capes.find((c) => c.state === 'ACTIVE'))
 
+  // Skin library: saved skins with a name and model; click one to wear it.
+  let library: main.SkinEntry[] = $state([])
+  let hovered = $state<main.SkinEntry | null>(null)
+  let wearing = $state('') // id being uploaded
+  let editing = $state<{ id: string; name: string; variant: string; isNew: boolean } | null>(null)
+  let savedCurrent = false
+
+  /** The big viewer shows the skin under the mouse, else the one worn now. */
+  const preview = $derived(
+    hovered
+      ? { url: hovered.image, slim: hovered.variant === 'slim' }
+      : activeSkin
+        ? { url: activeSkin.url, slim: activeSkin.variant.toLowerCase() === 'slim' }
+        : null,
+  )
+
   async function load() {
     acc = await GetAccount()
-    if (activeSkin) variant = activeSkin.variant.toLowerCase()
+    await loadLibrary()
+  }
+
+  async function loadLibrary() {
+    if (!acc?.signedIn) return
+    library = (await ListSkins()) ?? []
+    // First visit: keep the skin worn now in the library so there is a way back to it.
+    if (library.length === 0 && activeSkin && !savedCurrent) {
+      savedCurrent = true
+      try {
+        await SaveCurrentSkin(t('account.currentSkin'))
+        library = (await ListSkins()) ?? []
+      } catch {
+        /* offline: the library just starts empty */
+      }
+    }
+  }
+
+  async function wear(s: main.SkinEntry) {
+    if (s.active || wearing) return
+    wearing = s.id
+    busy = true
+    try {
+      acc = await UseSkin(s.id)
+      library = (await ListSkins()) ?? []
+      toast(t('account.wearing', { name: s.name }), 'ok')
+    } catch (e) {
+      toast(String(e), 'err')
+    } finally {
+      wearing = ''
+      busy = false
+    }
+  }
+
+  async function addSkin() {
+    try {
+      const id = await AddSkinFile('classic')
+      if (!id) return
+      library = (await ListSkins()) ?? []
+      const s = library.find((x) => x.id === id)
+      if (s) editing = { id: s.id, name: s.name, variant: s.variant, isNew: true }
+    } catch (e) {
+      toast(String(e), 'err')
+    }
+  }
+
+  async function saveEdit() {
+    if (!editing) return
+    const e = editing
+    try {
+      await UpdateSkin(e.id, e.name, e.variant)
+      editing = null
+      library = (await ListSkins()) ?? []
+    } catch (err) {
+      toast(String(err), 'err')
+    }
+  }
+
+  async function deleteSkin() {
+    if (!editing) return
+    const e = editing
+    if (!(await ask(t('account.deleteSkinConfirm', { name: e.name }), true))) return
+    try {
+      await DeleteSkin(e.id)
+      editing = null
+      library = (await ListSkins()) ?? []
+    } catch (err) {
+      toast(String(err), 'err')
+    }
   }
 
   async function run(fn: () => Promise<main.AccountInfo | void>, ok?: string) {
@@ -53,12 +139,6 @@
     if (!(await ask(t('account.logoutConfirm')))) return
     await Logout()
     await load()
-  }
-
-  async function uploadSkin() {
-    const path = await PickSkinFile()
-    if (!path) return
-    run(() => UploadSkin(path, variant), t('account.skinDone'))
   }
 
   onMount(() => {
@@ -116,8 +196,8 @@
           <div class="mono uuid">{acc.uuid.slice(0, 8)}…{acc.uuid.slice(-4)}</div>
         </div>
 
-        {#if activeSkin}
-          <SkinViewer bind:this={viewer} url={activeSkin.url} slim={variant === 'slim'} scale={7} />
+        {#if preview}
+          <SkinViewer bind:this={viewer} url={preview.url} slim={preview.slim} scale={7} />
           <div class="view-btns">
             <button class="btn small ghost" onclick={() => viewer?.face(0)}>{t('account.front')}</button>
             <button class="btn small ghost" onclick={() => viewer?.face(180)}>{t('account.back')}</button>
@@ -128,14 +208,7 @@
           <p class="faint">{t('account.defaultSkin')}</p>
         {/if}
 
-        <div class="seg">
-          <button class="seg-item" class:active={variant === 'classic'} onclick={() => (variant = 'classic')}>{t('account.classic')}</button>
-          <button class="seg-item" class:active={variant === 'slim'} onclick={() => (variant = 'slim')}>{t('account.slim')}</button>
-        </div>
-        <div class="skin-actions">
-          <button class="btn primary wide" disabled={busy} onclick={uploadSkin}>{t('account.uploadSkin')}</button>
-          <button class="btn" disabled={busy} onclick={() => run(ResetSkin, t('account.skinDone'))}>{t('account.resetSkin')}</button>
-        </div>
+        <button class="btn small ghost reset" disabled={busy} onclick={() => run(ResetSkin, t('account.skinDone')).then(loadLibrary)}>{t('account.resetSkin')}</button>
       </div>
 
       <div class="card side">
@@ -146,6 +219,35 @@
           </div>
           <span class="tag ok">✓ {t('account.verified')}</span>
         </div>
+
+        <div class="section-head">
+          <h3>{t('account.skins')}</h3>
+          <p class="muted small">{t('account.skinsHint')}</p>
+        </div>
+        <div class="skins">
+          {#each library as s (s.id)}
+            <div class="skin" class:on={s.active} class:loading={wearing === s.id} role="group" onmouseenter={() => (hovered = s)} onmouseleave={() => (hovered = null)}>
+              <button class="skin-main" disabled={busy && wearing !== s.id} onclick={() => wear(s)} title={s.active ? t('account.inUse') : t('account.wearHint', { name: s.name })}>
+                <SkinThumb url={s.image} slim={s.variant === 'slim'} scale={3} />
+                <span class="sname">{s.name}</span>
+                <span class="smeta">
+                  <span class="mono">{s.variant === 'slim' ? t('account.slim') : t('account.classic')}</span>
+                  {#if s.active}<span class="tag ok">{t('account.inUse')}</span>{/if}
+                </span>
+              </button>
+              <button class="edit" onclick={() => (editing = { id: s.id, name: s.name, variant: s.variant, isNew: false })} title={t('account.editSkin')} aria-label={t('account.editSkin')}>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" /></svg>
+              </button>
+            </div>
+          {/each}
+          <button class="skin add" disabled={busy} onclick={addSkin}>
+            <span class="plus">+</span>
+            <span class="sname">{t('account.addSkin')}</span>
+            <span class="smeta">PNG 64×64</span>
+          </button>
+        </div>
+
+        <div class="divider"></div>
 
         <div class="capes-head">
           <h3>{t('account.capes')}</h3>
@@ -169,6 +271,35 @@
     </div>
   {/if}
 </section>
+
+{#if editing}
+  <Modal title={editing.isNew ? t('account.newSkin') : t('account.editSkin')} onclose={() => (editing = null)}>
+    <form class="edit-form" onsubmit={(e) => { e.preventDefault(); saveEdit() }}>
+      {#if library.find((x) => x.id === editing?.id)}
+        {@const s = library.find((x) => x.id === editing?.id)!}
+        <div class="edit-preview"><SkinThumb url={s.image} slim={editing.variant === 'slim'} scale={4} /></div>
+      {/if}
+      <label class="field">
+        <span>{t('account.skinName')}</span>
+        <!-- svelte-ignore a11y_autofocus -->
+        <input class="input" bind:value={editing.name} maxlength="40" autofocus />
+      </label>
+      <div class="field">
+        <span>{t('account.model')}</span>
+        <div class="seg">
+          <button type="button" class="seg-item" class:active={editing.variant === 'classic'} onclick={() => editing && (editing.variant = 'classic')}>{t('account.classic')}</button>
+          <button type="button" class="seg-item" class:active={editing.variant === 'slim'} onclick={() => editing && (editing.variant = 'slim')}>{t('account.slim')}</button>
+        </div>
+      </div>
+      <div class="edit-actions">
+        <button type="button" class="btn danger" onclick={deleteSkin}>{t('account.deleteSkin')}</button>
+        <span class="grow"></span>
+        <button type="button" class="btn" onclick={() => (editing = null)}>{t('common.cancel')}</button>
+        <button type="submit" class="btn primary">{t('common.save')}</button>
+      </div>
+    </form>
+  </Modal>
+{/if}
 
 <style>
   .page { padding: 28px 32px; display: flex; flex-direction: column; gap: 24px; }
@@ -199,8 +330,39 @@
   .view-btns { display: flex; gap: 4px; margin-top: -6px; }
   .drag-hint { font-size: 11px; margin: -10px 0 0; }
 
-  .skin-actions { display: flex; gap: 8px; width: 100%; }
-  .wide { flex: 1; }
+  .reset { margin-top: -4px; color: var(--text-faint); }
+
+  .section-head { margin-bottom: 4px; }
+  .skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; margin-top: 12px; }
+  .skin { position: relative; }
+  .skin-main, .skin.add {
+    width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 10px 12px;
+    background: var(--bg-app); border: 1px solid var(--border-default); border-radius: var(--radius);
+    color: var(--text); cursor: pointer; transition: border-color 150ms, background 150ms, transform 200ms var(--ease-spring);
+  }
+  .skin-main:hover:not(:disabled), .skin.add:hover:not(:disabled) { border-color: var(--border-strong); transform: translateY(-2px); }
+  .skin.on .skin-main { border-color: var(--brand); background: var(--brand-subtle); cursor: default; }
+  .skin.loading .skin-main { animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.55; } }
+  .sname { font-size: 12.5px; font-weight: 600; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .smeta { display: flex; gap: 6px; align-items: center; font-size: 10.5px; color: var(--text-faint); }
+  .smeta .tag { font-size: 10px; padding: 1px 6px; }
+  .edit {
+    position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; display: grid; place-items: center;
+    border: 1px solid var(--border-default); border-radius: 7px; background: var(--bg-elevated); color: var(--text-dim);
+    cursor: pointer; opacity: 0; transition: opacity 150ms;
+  }
+  .skin:hover .edit, .edit:focus-visible { opacity: 1; }
+  .edit:hover { color: var(--text); border-color: var(--border-strong); }
+  .skin.add { border-style: dashed; justify-content: center; color: var(--text-dim); min-height: 150px; }
+  .plus { font-size: 30px; font-weight: 300; line-height: 1; color: var(--brand-light); }
+  .divider { height: 1px; background: var(--border-default); margin: 22px 0 14px; }
+
+  .edit-form { display: flex; flex-direction: column; gap: 16px; min-width: 340px; }
+  .edit-preview { display: grid; place-items: center; padding: 14px; background: var(--bg-app); border-radius: var(--radius); }
+  .field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-dim); }
+  .edit-actions { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+  .grow { flex: 1; }
 
   .side { padding: 24px; border-radius: var(--radius-lg); display: flex; flex-direction: column; gap: 6px; }
   .side h3 { font-size: 15px; font-weight: 700; }

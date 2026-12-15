@@ -34,6 +34,7 @@ Search once, see everything from both sites, and install it into the same instan
 - Java is downloaded automatically in the version each game version needs.
 - Shared cache for libraries and assets, so instances don't duplicate hundreds of MB.
 - Import existing CurseForge instances.
+- Logs tab per instance: game logs (live while playing) and crash reports, with errors highlighted. When the game crashes, Nexo keeps its console output in `crash-reports/`.
 
 ### Installed mods
 - List with source (Modrinth, CurseForge or Manual), enable/disable, delete.
@@ -62,7 +63,7 @@ Search once, see everything from both sites, and install it into the same instan
 - Only official, owned accounts are supported.
 
 ### Skins and capes
-- Skin library with 3D preview, classic/slim model, one-click switch.
+- Skin library: save skins with a name and arm model, preview them in 3D (front and back) and click one to wear it.
 - Choose which of your official capes is shown.
 - Requires the Microsoft login (Minecraft profile API).
 
@@ -127,6 +128,7 @@ Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instanci
 - Java se baja solo, en la versión que pide cada versión del juego.
 - Caché compartida de librerías y assets para no duplicar cientos de MB.
 - Importar instancias existentes de CurseForge.
+- Pestaña de logs en cada instancia: logs del juego (en vivo mientras juegas) y reportes de crasheo, con los errores resaltados. Si el juego crashea, Nexo guarda lo que imprimió en `crash-reports/`.
 
 ### Mods instalados
 - Lista con origen (Modrinth, CurseForge o Manual), activar/desactivar y borrar.
@@ -155,7 +157,7 @@ Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instanci
 - Solo se admiten cuentas oficiales con el juego comprado.
 
 ### Skins y capas
-- Biblioteca de skins con vista 3D, modelo clásico o delgado y cambio en un clic.
+- Biblioteca de skins: guarda skins con nombre y modelo de brazos, velas en 3D (por delante y por detrás) y haz clic en una para ponértela.
 - Elegir cuál de tus capas oficiales se muestra.
 - Requiere el login de Microsoft (API de perfiles de Minecraft).
 

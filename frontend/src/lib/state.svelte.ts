@@ -25,6 +25,10 @@ export const ui = $state({
   selected: '' as string,
   /** Instance to go back to from Browse (set by "Add content"). */
   returnTo: '' as string,
+  /** Content type Browse opens on (set when coming from an instance's tab). */
+  browseType: '' as string,
+  /** Last content tab opened in each instance, so coming back from Browse lands on it. */
+  tabs: {} as Record<string, string>,
   /** Custom instance pictures as data URLs, keyed by "<id>:<icon file>". */
   icons: {} as Record<string, string>,
   instances: [] as instance.Instance[],

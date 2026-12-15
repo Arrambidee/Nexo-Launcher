@@ -172,6 +172,10 @@
   }
 
   onMount(async () => {
+    if (ui.browseType) {
+      projectType = ui.browseType
+      ui.browseType = ''
+    }
     await loadVersions()
     applyTarget()
     run()

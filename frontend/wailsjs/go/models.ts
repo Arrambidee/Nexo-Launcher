@@ -214,6 +214,29 @@ export namespace content {
 
 }
 
+export namespace gamelogs {
+	
+	export class File {
+	    name: string;
+	    kind: string;
+	    size: number;
+	    modified: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new File(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.kind = source["kind"];
+	        this.size = source["size"];
+	        this.modified = source["modified"];
+	    }
+	}
+
+}
+
 export namespace instance {
 	
 	export class Content {
@@ -520,6 +543,30 @@ export namespace main {
 	        this.projectId = source["projectId"];
 	        this.versionId = source["versionId"];
 	        this.title = source["title"];
+	    }
+	}
+	export class SkinEntry {
+	    id: string;
+	    name: string;
+	    variant: string;
+	    url: string;
+	    added: number;
+	    image: string;
+	    active: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new SkinEntry(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.variant = source["variant"];
+	        this.url = source["url"];
+	        this.added = source["added"];
+	        this.image = source["image"];
+	        this.active = source["active"];
 	    }
 	}
 
