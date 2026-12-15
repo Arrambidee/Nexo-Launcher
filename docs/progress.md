@@ -85,6 +85,7 @@ Read this first at the start of every session.
 - Try CurseForge features with Esteban's key (search, install, packs, fingerprints, updates).
 - Try bridge mode with the official launcher installed.
 - Spanish UI strings (all strings already live in `frontend/src/lib/i18n.ts`).
+- Idea from Esteban: make it easy to add the **Essential** mod to an instance so friends can join private worlds/servers (one-click "Add Essential" or an option when creating an instance). Install it like any other mod from Modrinth/CurseForge (no bundling) and match the instance's version and loader.
 
 ## Known issues
 - When Nexo is started from inside the Claude desktop app, Windows redirects %APPDATA% to the app's
