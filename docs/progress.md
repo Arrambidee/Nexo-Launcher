@@ -89,13 +89,16 @@ Read this first at the start of every session.
 - Direct launch is now the default (falls back to bridge mode when nobody is signed in).
 
 ## Next
-- Mojang approved the Azure app on 2026-12-15: try Microsoft sign-in + direct launch + skins/capes for real. Direct launch is already the default (bridge mode when nobody is signed in).
+- 2026-12-15: Microsoft sign-in + direct launch tested for real with Esteban's account (Forge 1.21.1 started as "Arrambide", mods loaded). Still to try for real: skin upload and cape change.
 - Try CurseForge features with Esteban's key (search, install, packs, fingerprints, updates).
 - Try bridge mode with the official launcher installed.
 - Spanish UI strings (all strings already live in `frontend/src/lib/i18n.ts`).
 - **Essential (decided with Esteban):** optional, **off by default**. A "Play with friends (Essential)" switch when creating an instance and the same switch in each instance's settings (on = install Essential from Modrinth/CurseForge for the instance's version and loader, no bundling; off = remove it). If Essential isn't available for that version/loader, show the switch disabled with a short note. Reason: its in-game menu is invasive, it adds load time/RAM, and it's only needed to open single-player worlds to friends (not for real servers).
 
 ## Known issues
+- A Nexo started from inside the Claude app saves settings, sign-in and new instances in the app's redirected folder
+  (`%LOCALAPPDATA%\Packages\Claude_*\LocalCache\Roaming\Nexo`), not the real %APPDATA%. Start Nexo from a normal
+  terminal or by double-click when testing with real data.
 - When Nexo is started from inside the Claude desktop app, Windows redirects %APPDATA% to the app's
   package folder; Fabric then sees two different paths for the same jars and crashes on mixins. Starting
   Nexo.exe normally (double-click) is not affected.

@@ -87,8 +87,8 @@ CurseForge requires an API key. Keys are personal and can't be shared, so in Nex
 - [x] Installed mods + manual mods
 - [x] Modpack import/export
 - [x] Updates and cross-platform notices
-- [x] Microsoft login and direct launch (approved, first real test pending)
-- [x] Skins and capes (approved, first real test pending)
+- [x] Microsoft login and direct launch (tested with a real account)
+- [x] Skins and capes (tested with a real account)
 
 ## Disclaimer
 
@@ -180,8 +180,8 @@ CurseForge pide una API key. Las keys son personales y no se pueden compartir, a
 - [x] Mods instalados + mods manuales
 - [x] Importar/exportar modpacks
 - [x] Actualizaciones y avisos entre plataformas
-- [x] Login de Microsoft y lanzamiento directo (aprobado, falta la primera prueba real)
-- [x] Skins y capas (aprobado, falta la primera prueba real)
+- [x] Login de Microsoft y lanzamiento directo (probado con una cuenta real)
+- [x] Skins y capas (probado con una cuenta real)
 
 ## Aviso
 
