@@ -2,7 +2,7 @@ import { EventsOn } from '../../wailsjs/runtime/runtime'
 import { GetBlockTextures, GetInstanceIcon, ListInstances, RunningInstances } from '../../wailsjs/go/main/App'
 import { ALL_TEXTURES } from './blocks'
 import type { instance } from '../../wailsjs/go/models'
-import { t } from './i18n'
+import { t, tx } from './i18n'
 
 /** Mirrors JobEvent in app_instances.go (sent as the "job" event). */
 export interface JobEvent {
@@ -104,13 +104,13 @@ export function startEvents() {
     ui.manual = ev
   })
   RunningInstances().then((ids) => (ui.running = ids ?? [])).catch(() => {})
-  EventsOn('game', (ev: { instanceId: string; name: string; state: 'started' | 'closed'; error?: string; reason?: string }) => {
+  EventsOn('game', (ev: { instanceId: string; name: string; state: 'started' | 'closed'; error?: string; reason?: string; reasonKey?: string }) => {
     if (ev.state === 'started') {
       if (!ui.running.includes(ev.instanceId)) ui.running = [...ui.running, ev.instanceId]
       return
     }
     ui.running = ui.running.filter((id) => id !== ev.instanceId)
-    if (ev.reason) toast(t('crash.toast', { name: ev.name, reason: ev.reason }), 'err')
+    if (ev.reason) toast(t('crash.toast', { name: ev.name, reason: tx(`crash.${ev.reasonKey}.title`, ev.reason) }), 'err')
     else if (ev.error) toast(`${ev.name}: ${ev.error}`, 'err')
     else toast(t('play.closed', { name: ev.name }), 'info')
   })

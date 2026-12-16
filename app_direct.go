@@ -321,6 +321,10 @@ func (a *App) launchDirect(in *instance.Instance) (string, error) {
 				fs := crashReason(o.GameDir, started)
 				if len(fs) > 0 {
 					ev.Reason = fs[0].Title
+					ev.ReasonKey = fs[0].Key
+					if ev.ReasonKey == "" {
+						ev.ReasonKey = fs[0].ID
+					}
 				}
 				gamelogs.KeepLaunchLog(o.GameDir, time.Now(), gamelogs.FormatNotes(fs))
 				ev.Crashed = true
@@ -346,6 +350,7 @@ type GameEvent struct {
 	Name       string `json:"name"`
 	State      string `json:"state"` // started, closed
 	Error      string `json:"error,omitempty"`
-	Crashed    bool   `json:"crashed,omitempty"` // closed with an error; its output was kept in crash-reports/
-	Reason     string `json:"reason,omitempty"`  // the likely cause of a crash, in plain words
+	Crashed    bool   `json:"crashed,omitempty"`   // closed with an error; its output was kept in crash-reports/
+	Reason     string `json:"reason,omitempty"`    // the likely cause of a crash, in plain words
+	ReasonKey  string `json:"reasonKey,omitempty"` // its finding key, to show it in other languages
 }

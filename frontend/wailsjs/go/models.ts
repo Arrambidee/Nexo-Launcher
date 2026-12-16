@@ -256,6 +256,8 @@ export namespace gamelogs {
 	    detail: string;
 	    fix: string;
 	    mods?: string[];
+	    key?: string;
+	    vars?: Record<string, string>;
 	
 	    static createFrom(source: any = {}) {
 	        return new Finding(source);
@@ -268,6 +270,8 @@ export namespace gamelogs {
 	        this.detail = source["detail"];
 	        this.fix = source["fix"];
 	        this.mods = source["mods"];
+	        this.key = source["key"];
+	        this.vars = source["vars"];
 	    }
 	}
 
@@ -511,6 +515,40 @@ export namespace main {
 	        this.dataDir = source["dataDir"];
 	    }
 	}
+	export class CodePreview {
+	    kind: string;
+	    path: string;
+	    pack?: modpack.Pack;
+	
+	    static createFrom(source: any = {}) {
+	        return new CodePreview(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.kind = source["kind"];
+	        this.path = source["path"];
+	        this.pack = this.convertValues(source["pack"], modpack.Pack);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class GameVersion {
 	    id: string;
 	    type: string;
@@ -623,6 +661,22 @@ export namespace main {
 	        this.projectId = source["projectId"];
 	        this.versionId = source["versionId"];
 	        this.title = source["title"];
+	    }
+	}
+	export class ShareResult {
+	    code: string;
+	    count: number;
+	    skipped: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new ShareResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.code = source["code"];
+	        this.count = source["count"];
+	        this.skipped = source["skipped"];
 	    }
 	}
 	export class SkinEntry {

@@ -1,10 +1,15 @@
 <script lang="ts">
-  import { t } from '../lib/i18n'
+  import { t, tx } from '../lib/i18n'
   import { ui } from '../lib/state.svelte'
   import type { gamelogs } from '../../wailsjs/go/models'
 
   /** Plain-language reasons for a crash, with what to do and quick searches for the mods named. */
   let { findings, instanceId }: { findings: gamelogs.Finding[]; instanceId: string } = $props()
+
+  // Go sends English; show the current language's text for this finding when there is one.
+  function text(f: gamelogs.Finding, part: 'title' | 'detail' | 'fix'): string {
+    return tx(`crash.${f.key || f.id}.${part}`, f[part], f.vars ?? undefined)
+  }
 
   function search(name: string) {
     ui.browseType = 'mod'
@@ -23,8 +28,8 @@
     </div>
     {#each findings as f, i (f.id)}
       <div class="finding" class:first={i === 0}>
-        <div class="ftitle">{f.title}</div>
-        <p>{f.detail}</p>
+        <div class="ftitle">{text(f, 'title')}</div>
+        <p>{text(f, 'detail')}</p>
         {#if f.mods?.length}
           <div class="mods">
             {#each f.mods as m}
@@ -36,7 +41,7 @@
             {/each}
           </div>
         {/if}
-        <p class="fix"><b>{t('crash.fix')}</b> {f.fix}</p>
+        <p class="fix"><b>{t('crash.fix')}</b> {text(f, 'fix')}</p>
       </div>
     {/each}
     <p class="note">{t('crash.note')}</p>

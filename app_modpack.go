@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
@@ -307,4 +308,72 @@ func (a *App) ExportInstance(id, format string) (*modpack.ExportResult, error) {
 // RevealFile opens Explorer with a file selected.
 func (a *App) RevealFile(path string) error {
 	return openInExplorer("/select," + path)
+}
+
+// ShareResult is a Nexo share code for an instance.
+type ShareResult struct {
+	Code    string   `json:"code"`
+	Count   int      `json:"count"`
+	Skipped []string `json:"skipped"` // added by hand: can't go in a code
+}
+
+// ShareCode makes a Nexo share code for an instance: its mods as Modrinth/CurseForge
+// references in one line of text, nothing uploaded.
+func (a *App) ShareCode(id string) (*ShareResult, error) {
+	in, err := a.instances.Get(id)
+	if err != nil {
+		return nil, err
+	}
+	s, skipped := modpack.ShareFromInstance(in)
+	code, err := modpack.EncodeShare(s)
+	if err != nil {
+		return nil, err
+	}
+	return &ShareResult{Code: code, Count: len(s.Items), Skipped: skipped}, nil
+}
+
+// CodePreview is a pasted code turned into a pack file ready for ImportPack.
+type CodePreview struct {
+	Kind string        `json:"kind"` // nexo or curseforge
+	Path string        `json:"path"`
+	Pack *modpack.Pack `json:"pack"`
+}
+
+// PreviewCode reads a Nexo share code or a CurseForge app profile code. For a CurseForge
+// code it downloads the shared profile (a normal CurseForge pack) from CurseForge.
+func (a *App) PreviewCode(code string) (*CodePreview, error) {
+	dir := filepath.Join(os.TempDir(), "nexo-share")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return nil, err
+	}
+	var kind, path string
+	switch {
+	case modpack.IsNexoCode(code):
+		s, err := modpack.DecodeShare(code)
+		if err != nil {
+			return nil, err
+		}
+		kind, path = "nexo", filepath.Join(dir, fmt.Sprintf("code-%d.mrpack", time.Now().UnixNano()))
+		if err := modpack.WriteSharePack(s, path); err != nil {
+			return nil, err
+		}
+	case modpack.LooksLikeCFCode(code):
+		ctx, cancel := context.WithTimeout(a.ctx, 3*time.Minute)
+		defer cancel()
+		link, err := modpack.ResolveCFCode(ctx, code)
+		if err != nil {
+			return nil, err
+		}
+		kind, path = "curseforge", filepath.Join(dir, fmt.Sprintf("code-%d.zip", time.Now().UnixNano()))
+		if err := modpack.DownloadCFShare(ctx, link, path); err != nil {
+			return nil, err
+		}
+	default:
+		return nil, modpack.ErrBadShareCode
+	}
+	p, err := modpack.Read(path)
+	if err != nil {
+		return nil, err
+	}
+	return &CodePreview{Kind: kind, Path: path, Pack: p}, nil
 }

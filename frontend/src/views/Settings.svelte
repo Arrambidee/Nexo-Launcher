@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { t } from '../lib/i18n'
+  import { getLanguage, languageNames, t } from '../lib/i18n'
   import { GetAppInfo, GetConfig, GetLauncherStatus, OpenDataFolder, OpenURL, SaveConfig } from '../../wailsjs/go/main/App'
   import type { config, main } from '../../wailsjs/go/models'
 
@@ -17,6 +17,19 @@
     info = await GetAppInfo()
     launcher = await GetLauncherStatus()
   })
+
+  // The language is saved at once and the window reloads to redraw every text.
+  async function pickLanguage(lang: string) {
+    if (lang === getLanguage()) return
+    try {
+      const fresh = await GetConfig()
+      await SaveConfig({ ...fresh, language: lang } as config.Config)
+      sessionStorage.setItem('nexo.view', 'settings')
+      window.location.reload()
+    } catch (e) {
+      error = String(e)
+    }
+  }
 
   async function save() {
     if (!cfg) return
@@ -84,6 +97,20 @@
           <div class="seg">
             <button class="seg-item" class:active={cfg.launchMode === 'direct'} onclick={() => cfg && (cfg.launchMode = 'direct')}>{t('settings.launchDirect')}</button>
             <button class="seg-item" class:active={cfg.launchMode === 'bridge'} onclick={() => cfg && (cfg.launchMode = 'bridge')}>{t('settings.launchBridge')}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting">
+        <div class="info">
+          <h4>{t('settings.language')}</h4>
+          <p>{t('settings.languageHint')}</p>
+        </div>
+        <div class="control">
+          <div class="seg">
+            {#each Object.entries(languageNames) as [code, label] (code)}
+              <button class="seg-item" class:active={getLanguage() === code} onclick={() => pickLanguage(code)}>{label}</button>
+            {/each}
           </div>
         </div>
       </div>

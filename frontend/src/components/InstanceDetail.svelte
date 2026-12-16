@@ -9,6 +9,7 @@
   import Backups from './Backups.svelte'
   import InstanceArt from './InstanceArt.svelte'
   import CreateInstance from './CreateInstance.svelte'
+  import ShareCode from './ShareCode.svelte'
   import {
     ApplyUpdates, CheckUpdates, GetAccount, DeleteInstance, ExportInstance, RevealFile, OpenInstanceFolder,
     OpenURL, PickInstanceIcon, PlayInstance, PrepareInstance, ResetInstanceIcon, StopInstance,
@@ -67,6 +68,7 @@
   let picMenu = $state(false)
   let moreMenu = $state(false)
   let configuring = $state(false)
+  let sharing = $state(false)
   const savedTab = () => ui.tabs[inst.id] ?? 'mod'
   let contentTab = $state(savedTab())
   $effect(() => {
@@ -210,6 +212,10 @@
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
                 {t('instances.configure')}
               </button>
+              <button onclick={() => { sharing = true; moreMenu = false }}>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" /></svg>
+                {t('share.menu')}
+              </button>
               <button onclick={() => { contentTab = 'logs'; moreMenu = false }}>
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3" /></svg>
                 {t('logs.view')}
@@ -261,10 +267,15 @@
   <Backups {inst} onclose={() => (showBackups = false)} />
 {/if}
 
+{#if sharing}
+  <ShareCode id={inst.id} name={inst.name} onclose={() => (sharing = false)} />
+{/if}
+
 {#if exporting}
   <Modal title={t('pack.export') + ' · ' + inst.name} onclose={() => (exporting = false)}>
     <p class="muted export-hint">{t('pack.exportHint')}</p>
     <div class="export-options">
+      <button class="btn primary" disabled={exportBusy} onclick={() => { exporting = false; sharing = true }}>{t('share.menu')}</button>
       <button class="btn" disabled={exportBusy} onclick={() => doExport('mrpack')}>{t('pack.exportMr')}</button>
       <button class="btn" disabled={exportBusy} onclick={() => doExport('curseforge')}>{t('pack.exportCf')}</button>
       <button class="btn" disabled={exportBusy} onclick={() => doExport('folder')}>{t('pack.exportFolder')}</button>

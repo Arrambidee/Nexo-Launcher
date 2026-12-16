@@ -166,6 +166,10 @@ export function PrepareInstance(arg1) {
   return window['go']['main']['App']['PrepareInstance'](arg1);
 }
 
+export function PreviewCode(arg1) {
+  return window['go']['main']['App']['PreviewCode'](arg1);
+}
+
 export function PreviewPack(arg1) {
   return window['go']['main']['App']['PreviewPack'](arg1);
 }
@@ -232,6 +236,10 @@ export function SetContentEnabled(arg1, arg2, arg3, arg4) {
 
 export function SetInstanceIcon(arg1, arg2) {
   return window['go']['main']['App']['SetInstanceIcon'](arg1, arg2);
+}
+
+export function ShareCode(arg1) {
+  return window['go']['main']['App']['ShareCode'](arg1);
 }
 
 export function StartLogin() {

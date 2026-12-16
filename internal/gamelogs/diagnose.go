@@ -13,6 +13,10 @@ type Finding struct {
 	Detail string   `json:"detail"` // why, in plain words
 	Fix    string   `json:"fix"`    // what to do
 	Mods   []string `json:"mods,omitempty"`
+	// Key and Vars let the UI show the text in other languages: the UI looks up
+	// crash.<Key>.title/detail/fix and fills {placeholders} from Vars. Key defaults to ID.
+	Key  string            `json:"key,omitempty"`
+	Vars map[string]string `json:"vars,omitempty"`
 }
 
 var (
@@ -80,6 +84,7 @@ func Diagnose(text string) []Finding {
 				Detail: "\"" + m[2] + "\" needs \"" + m[1] + "\" in version " + m[3] + ", but this instance has " + m[4] + ".",
 				Fix:    "Update or change the version of \"" + m[1] + "\" (Mods tab → update, or install the matching version from Add content).",
 				Mods:   []string{m[1]},
+				Vars:   map[string]string{"mod": m[2], "needs": m[1], "want": m[3], "have": m[4]},
 			})
 			continue
 		}
@@ -135,6 +140,7 @@ func Diagnose(text string) []Finding {
 		add(Finding{
 			ID:     "wrong-loader",
 			Title:  "A mod is made for another loader",
+			Key:    "wrong-loader.fabric",
 			Detail: "This instance uses Fabric, but there is a Forge/NeoForge mod in it.",
 			Fix:    "Delete that mod and install its Fabric version (Add content only shows mods for this instance's loader).",
 		})
@@ -142,6 +148,7 @@ func Diagnose(text string) []Finding {
 		add(Finding{
 			ID:     "wrong-loader",
 			Title:  "A mod is made for another loader",
+			Key:    "wrong-loader.forge",
 			Detail: "This instance uses Forge/NeoForge, but there is a Fabric mod in it.",
 			Fix:    "Delete that mod and install its Forge/NeoForge version.",
 		})
@@ -232,6 +239,7 @@ func Diagnose(text string) []Finding {
 			Detail: "A mod tried to use something that isn't there (" + short(m[2]) + "). It's usually a mod for another Minecraft version, or a missing library mod.",
 			Fix:    "Make sure every mod is for this exact version and loader, and update the mods (Mods tab → Update all).",
 			Mods:   modFromClass(m[2]),
+			Vars:   map[string]string{"what": short(m[2])},
 		})
 	}
 
@@ -281,6 +289,7 @@ func Diagnose(text string) []Finding {
 				ID:     "unknown",
 				Title:  "Nexo couldn't tell the exact cause",
 				Detail: "The main error was: " + line,
+				Vars:   map[string]string{"error": line},
 				Fix:    "Turn off the mods you added last and play again; check that every mod is for this Minecraft version and loader; update the mods (Mods tab → Update all). You can also copy this error and search it online.",
 			})
 		}

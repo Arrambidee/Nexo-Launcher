@@ -35,6 +35,7 @@ Search once, see everything from both sites, and install it into the same instan
 - Shared cache for libraries and assets, so instances don't duplicate hundreds of MB.
 - Import existing CurseForge instances.
 - Right-click an instance to configure it: change its Minecraft version, loader or loader version, and give it its own RAM.
+- English and Spanish interface (Settings → Language).
 - Optional **Essential** switch (off by default) when creating or configuring an instance: Nexo installs the Essential mod from Modrinth to play with friends. It runs inside the game, no other launcher.
 - Logs tab per instance: game logs (live while playing) and crash reports, with errors highlighted. When the game crashes, Nexo keeps its console output in `crash-reports/`.
 - Console tab: the game's output live while it runs. When the game crashes, Nexo explains the likely reason in plain words (missing or wrong mod versions, duplicates, wrong loader, memory, Java, graphics driver, the mod named in the crash report) and how to fix it, with links to search the missing mods.
@@ -49,11 +50,14 @@ Search once, see everything from both sites, and install it into the same instan
 | CurseForge (`.zip`) | Yes | Yes |
 | Modrinth (`.mrpack`) | Yes | Yes |
 | Plain folder | Yes | Yes (local backup) |
+| Nexo share code (text) | Yes | Yes |
+| CurseForge app profile code | Yes | No (made in the CurseForge app) |
 
 - **Mods are never redistributed.** Exported packs contain references, not the mod files. Every mod is downloaded from its official platform when the pack is imported, so it counts toward the author's downloads.
 - **Mixed packs:** mods that don't come from the target platform (for example, a CurseForge mod in a `.mrpack`) are listed with a link to their page. Nexo downloads them from the original platform on import.
 - **Plain folder** export is a local backup of your own instance, so it includes the files. It's not meant for sharing.
 - **Manual mods** are only included if you choose to.
+- **Share codes:** a Nexo code is one line of text with the instance's version, loader and mod references. Paste it in Instances → Import. Nothing is uploaded and it never expires; config files are not included. Profile codes from the CurseForge app (valid 7 days) can be pasted there too.
 
 ### Updates
 - Update all at once or mod by mod.
@@ -133,6 +137,7 @@ Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instanci
 - Caché compartida de librerías y assets para no duplicar cientos de MB.
 - Importar instancias existentes de CurseForge.
 - Clic derecho en una instancia para configurarla: cambiar la versión de Minecraft, el loader o su versión, y darle su propia RAM.
+- Interfaz en inglés y español (Ajustes → Idioma).
 - Interruptor opcional de **Essential** (apagado por defecto) al crear o configurar una instancia: Nexo instala el mod Essential desde Modrinth para jugar con amigos. Funciona dentro del juego, sin otro launcher.
 - Pestaña de logs en cada instancia: logs del juego (en vivo mientras juegas) y reportes de crasheo, con los errores resaltados. Si el juego crashea, Nexo guarda lo que imprimió en `crash-reports/`.
 - Pestaña de consola: lo que imprime el juego, en vivo mientras juegas. Si el juego crashea, Nexo explica con palabras simples la causa probable (mods faltantes o con versión equivocada, duplicados, loader equivocado, memoria, Java, driver de video, el mod que señala el crash report) y cómo arreglarlo, con enlaces para buscar los mods que faltan.
@@ -147,11 +152,14 @@ Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instanci
 | CurseForge (`.zip`) | Sí | Sí |
 | Modrinth (`.mrpack`) | Sí | Sí |
 | Carpeta normal | Sí | Sí (respaldo local) |
+| Código de Nexo (texto) | Sí | Sí |
+| Código de perfil de la app de CurseForge | Sí | No (se crea en la app de CurseForge) |
 
 - **Nunca se redistribuyen mods.** Los packs exportados llevan referencias, no los archivos de los mods. Cada mod se baja de su plataforma oficial al importar el pack, para que cuente como descarga del autor.
 - **Packs mixtos:** los mods que no son de la plataforma destino (por ejemplo, un mod de CurseForge en un `.mrpack`) van en una lista con el link a su página. Nexo los baja de su plataforma original al importar.
 - **Carpeta normal:** es un respaldo local de tu propia instancia, por eso incluye los archivos. No es para compartir.
 - **Mods manuales:** se incluyen solo si tú lo eliges.
+- **Códigos para compartir:** un código de Nexo es una línea de texto con la versión, el loader y las referencias de los mods de la instancia. Se pega en Instancias → Importar. No se sube nada y nunca caduca; no incluye archivos de configuración. Ahí también se pueden pegar los códigos de perfil de la app de CurseForge (duran 7 días).
 
 ### Actualizaciones
 - Actualizar todo de golpe o mod por mod.

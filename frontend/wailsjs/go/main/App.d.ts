@@ -92,6 +92,8 @@ export function PlayInstance(arg1:string):Promise<string>;
 
 export function PrepareInstance(arg1:string):Promise<string>;
 
+export function PreviewCode(arg1:string):Promise<main.CodePreview>;
+
 export function PreviewPack(arg1:string):Promise<modpack.Pack>;
 
 export function ReadConsole(arg1:string,arg2:number):Promise<gamelogs.Chunk>;
@@ -125,6 +127,8 @@ export function SetCape(arg1:string):Promise<main.AccountInfo>;
 export function SetContentEnabled(arg1:string,arg2:string,arg3:string,arg4:boolean):Promise<instance.Instance>;
 
 export function SetInstanceIcon(arg1:string,arg2:string):Promise<instance.Instance>;
+
+export function ShareCode(arg1:string):Promise<main.ShareResult>;
 
 export function StartLogin():Promise<auth.DeviceCode>;
 
