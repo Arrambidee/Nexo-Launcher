@@ -463,6 +463,24 @@ export namespace main {
 		    return a;
 		}
 	}
+	export class AccountSummary {
+	    uuid: string;
+	    name: string;
+	    skinUrl: string;
+	    active: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new AccountSummary(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.uuid = source["uuid"];
+	        this.name = source["name"];
+	        this.skinUrl = source["skinUrl"];
+	        this.active = source["active"];
+	    }
+	}
 	export class AddFilesResult {
 	    added: number;
 	    identified: number;
@@ -525,6 +543,30 @@ export namespace main {
 	        this.versionId = source["versionId"];
 	    }
 	}
+	export class InstanceConfig {
+	    id: string;
+	    name: string;
+	    gameVersion: string;
+	    loader: string;
+	    loaderVersion: string;
+	    memoryMb: number;
+	    essential: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new InstanceConfig(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.gameVersion = source["gameVersion"];
+	        this.loader = source["loader"];
+	        this.loaderVersion = source["loaderVersion"];
+	        this.memoryMb = source["memoryMb"];
+	        this.essential = source["essential"];
+	    }
+	}
 	export class LauncherStatus {
 	    found: boolean;
 	    kind: string;
@@ -550,6 +592,7 @@ export namespace main {
 	    gameVersion: string;
 	    loader: string;
 	    loaderVersion: string;
+	    essential: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new NewInstance(source);
@@ -561,6 +604,7 @@ export namespace main {
 	        this.gameVersion = source["gameVersion"];
 	        this.loader = source["loader"];
 	        this.loaderVersion = source["loaderVersion"];
+	        this.essential = source["essential"];
 	    }
 	}
 	export class PackRequest {

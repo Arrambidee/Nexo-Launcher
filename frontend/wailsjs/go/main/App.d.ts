@@ -20,6 +20,8 @@ export function CancelLogin():Promise<void>;
 
 export function CheckUpdates(arg1:string):Promise<Array<content.Update>>;
 
+export function ConfigureInstance(arg1:main.InstanceConfig):Promise<instance.Instance>;
+
 export function CreateInstance(arg1:main.NewInstance):Promise<instance.Instance>;
 
 export function DeleteInstance(arg1:string):Promise<void>;
@@ -48,6 +50,8 @@ export function GetLoaderVersions(arg1:string,arg2:string):Promise<Array<loader.
 
 export function GetMinecraftVersions(arg1:boolean):Promise<Array<main.GameVersion>>;
 
+export function HasEssential(arg1:string):Promise<boolean>;
+
 export function IdentifyContent(arg1:string):Promise<number>;
 
 export function ImportPack(arg1:string,arg2:string):Promise<instance.Instance>;
@@ -55,6 +59,8 @@ export function ImportPack(arg1:string,arg2:string):Promise<instance.Instance>;
 export function InstallContent(arg1:main.InstallRequest):Promise<content.Result>;
 
 export function InstallModpack(arg1:main.PackRequest):Promise<instance.Instance>;
+
+export function ListAccounts():Promise<Array<main.AccountSummary>>;
 
 export function ListBackups(arg1:string):Promise<Array<content.BackupInfo>>;
 
@@ -94,6 +100,8 @@ export function ReadLog(arg1:string,arg2:string):Promise<string>;
 
 export function RefreshProfile():Promise<main.AccountInfo>;
 
+export function RemoveAccount(arg1:string):Promise<void>;
+
 export function RemoveContent(arg1:string,arg2:string,arg3:string):Promise<instance.Instance>;
 
 export function ResetInstanceIcon(arg1:string):Promise<instance.Instance>;
@@ -121,6 +129,8 @@ export function SetInstanceIcon(arg1:string,arg2:string):Promise<instance.Instan
 export function StartLogin():Promise<auth.DeviceCode>;
 
 export function StopInstance(arg1:string):Promise<void>;
+
+export function SwitchAccount(arg1:string):Promise<main.AccountInfo>;
 
 export function SyncInstance(arg1:string):Promise<instance.Instance>;
 

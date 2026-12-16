@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"os"
 	"path/filepath"
 	"sync"
 	"time"
@@ -98,6 +99,11 @@ func (a *App) StartLogin() (*auth.DeviceCode, error) {
 			s, err = auth.Minecraft(ctx, ms)
 		}
 		if err == nil {
+			// Signing in adds an account: the one in use is kept for the switcher.
+			if cur, _ := a.accountStore().Load(); cur != nil && cur.Profile.ID != s.Profile.ID {
+				_ = a.stashActive()
+			}
+			_ = os.Remove(a.savedStore(s.Profile.ID).Path)
 			err = a.accountStore().Save(s)
 		}
 		if err != nil {
@@ -124,9 +130,13 @@ func (a *App) CancelLogin() {
 	}
 }
 
-// Logout forgets the account on this PC.
+// Logout forgets the account in use on this PC (another saved account takes its place).
 func (a *App) Logout() error {
-	return a.accountStore().Clear()
+	cur, _ := a.accountStore().Load()
+	if cur == nil {
+		return a.accountStore().Clear()
+	}
+	return a.RemoveAccount(cur.Profile.ID)
 }
 
 // session returns a usable session, refreshing the tokens when they are old.

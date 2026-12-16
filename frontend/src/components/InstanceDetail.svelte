@@ -8,6 +8,7 @@
   import Modal from './Modal.svelte'
   import Backups from './Backups.svelte'
   import InstanceArt from './InstanceArt.svelte'
+  import CreateInstance from './CreateInstance.svelte'
   import {
     ApplyUpdates, CheckUpdates, GetAccount, DeleteInstance, ExportInstance, RevealFile, OpenInstanceFolder,
     OpenURL, PickInstanceIcon, PlayInstance, PrepareInstance, ResetInstanceIcon, StopInstance,
@@ -65,6 +66,7 @@
   // Picture
   let picMenu = $state(false)
   let moreMenu = $state(false)
+  let configuring = $state(false)
   const savedTab = () => ui.tabs[inst.id] ?? 'mod'
   let contentTab = $state(savedTab())
   $effect(() => {
@@ -183,7 +185,7 @@
       <div class="meta">
         <span class="tag version">{inst.gameVersion}</span>
         <span class="tag loader">{loaderLabel(inst.loader)}{inst.loaderVersion ? ` ${inst.loaderVersion}` : ''}</span>
-        {#if !inst.ready}<span class="tag version">{t('instances.notReady')}</span>{/if}
+        {#if !inst.ready}<span class="status-dot small" class:work={!!job} data-tip={job ? job.title : t('instances.notReady')}></span>{/if}
       </div>
     </div>
     <div class="actions">
@@ -204,6 +206,10 @@
           </button>
           {#if moreMenu}
             <div class="menu pop">
+              <button onclick={() => { configuring = true; moreMenu = false }}>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
+                {t('instances.configure')}
+              </button>
               <button onclick={() => { contentTab = 'logs'; moreMenu = false }}>
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3" /></svg>
                 {t('logs.view')}
@@ -246,6 +252,10 @@
   if (picMenu && !el.closest('.pic')) picMenu = false
   if (moreMenu && !el.closest('.more')) moreMenu = false
 }} />
+
+{#if configuring}
+  <CreateInstance edit={inst} onclose={() => (configuring = false)} oncreated={async () => { configuring = false; await refreshInstances() }} />
+{/if}
 
 {#if showBackups}
   <Backups {inst} onclose={() => (showBackups = false)} />

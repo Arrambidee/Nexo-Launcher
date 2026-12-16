@@ -9,6 +9,7 @@
   import { fade, fly } from 'svelte/transition'
   import { backOut } from 'svelte/easing'
   import Modal from './components/Modal.svelte'
+  import AccountSwitcher from './components/AccountSwitcher.svelte'
   import { GetAccount, OpenURL } from '../wailsjs/go/main/App'
   import type { main } from '../wailsjs/go/models'
   import { ui, startEvents, refreshInstances, openInstance, type View } from './lib/state.svelte'
@@ -27,6 +28,7 @@
   // Refresh the profile card whenever the page changes (sign-in happens on the Account page).
   $effect(() => {
     void ui.view
+    void ui.accountRev
     GetAccount().then((a) => (acc = a)).catch(() => {})
   })
 
@@ -75,26 +77,7 @@
         </button>
       {/if}
 
-      <button class="profile" onclick={() => (ui.view = 'account')}>
-        {#if acc?.signedIn}
-          {@const skin = acc.skins.find((s) => s.state === 'ACTIVE')}
-          {#if skin}
-            <!-- The face is the 8x8 square at (8,8) of the 64x64 skin, scaled 4x. -->
-            <div class="head face" style:background-image="url({skin.url})"></div>
-          {:else}
-            <div class="head blank" aria-hidden="true"><i></i></div>
-          {/if}
-          <div class="who">
-            <span class="pname">{acc.name}</span>
-          </div>
-        {:else}
-          <div class="head blank" aria-hidden="true"><i></i></div>
-          <div class="who">
-            <span class="pname">{t('account.guest')}</span>
-            <span class="pstate">{t('account.signInShort')}</span>
-          </div>
-        {/if}
-      </button>
+      <AccountSwitcher {acc} />
     </div>
   </aside>
 
@@ -227,23 +210,6 @@
   @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
   @keyframes slide { 0% { margin-left: -35%; } 100% { margin-left: 100%; } }
 
-  .profile {
-    display: flex; align-items: center; gap: 10px; padding: 10px; text-align: left; cursor: pointer;
-    background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius);
-    transition: border-color 150ms, background 150ms;
-  }
-  .profile:hover { border-color: var(--border-default); background: var(--bg-surface-hover); }
-  .head { width: 32px; height: 32px; border-radius: 6px; image-rendering: pixelated; flex-shrink: 0; }
-  .head.face { background-size: 256px 256px; background-position: -32px -32px; background-repeat: no-repeat; }
-  /* Original blocky face for signed-out users. */
-  .head.blank { position: relative; overflow: hidden; background: #e0a986; }
-  .head.blank::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 9px; background: #2c221e; }
-  .head.blank i { position: absolute; top: 14px; left: 6px; width: 5px; height: 5px; background: #1e1b4b; box-shadow: 15px 0 0 #1e1b4b; }
-  .who { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
-  .pname { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pstate { font-size: 11px; color: var(--text-faint); }
-  .pstate.ok { color: var(--success); }
-  .pstate.ok::before { content: '● '; font-size: 8px; vertical-align: 1px; }
 
   .content { overflow: auto; min-width: 0; }
 

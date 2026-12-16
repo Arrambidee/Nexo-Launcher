@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte'
+  import { onDestroy, onMount, untrack } from 'svelte'
   import { t } from '../lib/i18n'
   import { ask, toast, ui } from '../lib/state.svelte'
   import SkinViewer from '../components/SkinViewer.svelte'
@@ -15,6 +15,7 @@
   let acc = $state<main.AccountInfo | null>(null)
   let code = $state<auth.DeviceCode | null>(null)
   let busy = $state(false)
+  let adding = $state(false)
   let viewer: SkinViewer | undefined = $state()
 
   const activeSkin = $derived(acc?.skins.find((s) => s.state === 'ACTIVE'))
@@ -133,21 +134,40 @@
   function cancel() {
     CancelLogin()
     code = null
+    adding = false
+  }
+
+  /** Signs in one more account; the one in use stays saved for the switcher. */
+  function addAccount() {
+    adding = true
+    login()
   }
 
   async function logout() {
     if (!(await ask(t('account.logoutConfirm')))) return
     await Logout()
-    await load()
+    ui.accountRev++
   }
 
+  // Reload when the account changes (switcher in the sidebar), and start adding one if asked.
+  $effect(() => {
+    void ui.accountRev
+    untrack(() => {
+      load()
+      if (ui.addAccount) {
+        ui.addAccount = false
+        addAccount()
+      }
+    })
+  })
+
   onMount(() => {
-    load()
     EventsOn('login', (ev: { state: string; error?: string; name?: string }) => {
       code = null
+      adding = false
+      if (ev.state === 'done') ui.accountRev++
       if (ev.state === 'done') toast(t('account.welcome', { name: ev.name ?? '' }), 'ok')
       else toast(ev.error ?? 'error', 'err')
-      load()
     })
   })
   onDestroy(() => EventsOff('login'))
@@ -161,6 +181,7 @@
     </div>
     {#if acc?.signedIn}
       <div class="head-actions">
+        <button class="btn" disabled={busy || adding} onclick={addAccount}>+ {t('account.addAccount')}</button>
         <button class="btn" disabled={busy} onclick={() => run(RefreshProfile)}>{t('account.refresh')}</button>
         <button class="btn" onclick={logout}>{t('account.signOut')}</button>
       </div>
@@ -172,8 +193,9 @@
       <p class="muted">{t('account.noClientId')}</p>
       <button class="btn primary" onclick={() => (ui.view = 'settings')}>{t('nav.settings')}</button>
     </div>
-  {:else if acc && !acc.signedIn}
+  {:else if acc && (!acc.signedIn || adding)}
     <div class="card box signin">
+      {#if adding}<h3 class="adding">{t('account.addAccount')}</h3><p class="muted small">{t('account.addHint')}</p>{/if}
       <div class="ms" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       {#if code}
         <p class="muted">{t('account.codeHint')}</p>
@@ -217,7 +239,7 @@
             <h3>{t('account.linked')}</h3>
             <p class="muted small">{acc.direct ? t('account.directNote') : t('account.bridgeNote')}</p>
           </div>
-          <span class="tag ok">✓ {t('account.verified')}</span>
+          <span class="check-badge tip-left" data-tip={t('account.verifiedHint')}><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
         </div>
 
         <div class="section-head">
@@ -227,12 +249,13 @@
         <div class="skins">
           {#each library as s (s.id)}
             <div class="skin" class:on={s.active} class:loading={wearing === s.id} role="group" onmouseenter={() => (hovered = s)} onmouseleave={() => (hovered = null)}>
+              {#if s.active}<span class="check-badge in-use" data-tip={t('account.inUse')}><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>{/if}
               <button class="skin-main" disabled={busy && wearing !== s.id} onclick={() => wear(s)} title={s.active ? t('account.inUse') : t('account.wearHint', { name: s.name })}>
                 <SkinThumb url={s.image} slim={s.variant === 'slim'} scale={3} />
                 <span class="sname">{s.name}</span>
                 <span class="smeta">
                   <span class="mono">{s.variant === 'slim' ? t('account.slim') : t('account.classic')}</span>
-                  {#if s.active}<span class="tag ok">{t('account.inUse')}</span>{/if}
+
                 </span>
               </button>
               <button class="edit" onclick={() => (editing = { id: s.id, name: s.name, variant: s.variant, isNew: false })} title={t('account.editSkin')} aria-label={t('account.editSkin')}>
@@ -308,6 +331,7 @@
   .box { padding: 24px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; max-width: 620px; border-radius: var(--radius-lg); }
   .box p { margin: 0; line-height: 1.55; }
   .signin { align-items: center; text-align: center; margin: 20px auto 0; }
+  .adding { margin: 0; font-size: 15px; font-weight: 700; }
   .ms { display: grid; grid-template-columns: 14px 14px; gap: 3px; margin-bottom: 4px; }
   .ms i { width: 14px; height: 14px; }
   .ms i:nth-child(1) { background: #f25022; }
@@ -346,7 +370,7 @@
   @keyframes pulse { 50% { opacity: 0.55; } }
   .sname { font-size: 12.5px; font-weight: 600; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .smeta { display: flex; gap: 6px; align-items: center; font-size: 10.5px; color: var(--text-faint); }
-  .smeta .tag { font-size: 10px; padding: 1px 6px; }
+  .in-use { position: absolute; top: 6px; left: 6px; z-index: 2; width: 22px; height: 22px; }
   .edit {
     position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; display: grid; place-items: center;
     border: 1px solid var(--border-default); border-radius: 7px; background: var(--bg-elevated); color: var(--text-dim);

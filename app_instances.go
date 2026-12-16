@@ -115,6 +115,7 @@ type NewInstance struct {
 	GameVersion   string `json:"gameVersion"`
 	Loader        string `json:"loader"`
 	LoaderVersion string `json:"loaderVersion"`
+	Essential     bool   `json:"essential"` // also install the Essential mod (play with friends)
 }
 
 // CreateInstance makes the instance and starts preparing it in the background.
@@ -128,6 +129,13 @@ func (a *App) CreateInstance(req NewInstance) (*instance.Instance, error) {
 	in, err := a.instances.Create(req.Name, req.GameVersion, req.Loader, req.LoaderVersion)
 	if err != nil {
 		return nil, err
+	}
+	if req.Essential && req.Loader != loader.Vanilla {
+		go func() {
+			a.setEssential(in.ID, true)
+			_, _ = a.PrepareInstance(in.ID)
+		}()
+		return in, nil
 	}
 	_, _ = a.PrepareInstance(in.ID)
 	return in, nil
@@ -210,6 +218,11 @@ func (a *App) InstallContent(req InstallRequest) (*content.Result, error) {
 		return nil, ErrBusy
 	}
 	defer a.busy.done(req.InstanceID)
+	return a.installContent(req)
+}
+
+// installContent is InstallContent without the busy guard (the caller holds it).
+func (a *App) installContent(req InstallRequest) (*content.Result, error) {
 	in, err := a.instances.Get(req.InstanceID)
 	if err != nil {
 		return nil, err

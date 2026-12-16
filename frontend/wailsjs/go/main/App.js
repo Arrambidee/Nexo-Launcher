@@ -22,6 +22,10 @@ export function CheckUpdates(arg1) {
   return window['go']['main']['App']['CheckUpdates'](arg1);
 }
 
+export function ConfigureInstance(arg1) {
+  return window['go']['main']['App']['ConfigureInstance'](arg1);
+}
+
 export function CreateInstance(arg1) {
   return window['go']['main']['App']['CreateInstance'](arg1);
 }
@@ -78,6 +82,10 @@ export function GetMinecraftVersions(arg1) {
   return window['go']['main']['App']['GetMinecraftVersions'](arg1);
 }
 
+export function HasEssential(arg1) {
+  return window['go']['main']['App']['HasEssential'](arg1);
+}
+
 export function IdentifyContent(arg1) {
   return window['go']['main']['App']['IdentifyContent'](arg1);
 }
@@ -92,6 +100,10 @@ export function InstallContent(arg1) {
 
 export function InstallModpack(arg1) {
   return window['go']['main']['App']['InstallModpack'](arg1);
+}
+
+export function ListAccounts() {
+  return window['go']['main']['App']['ListAccounts']();
 }
 
 export function ListBackups(arg1) {
@@ -170,6 +182,10 @@ export function RefreshProfile() {
   return window['go']['main']['App']['RefreshProfile']();
 }
 
+export function RemoveAccount(arg1) {
+  return window['go']['main']['App']['RemoveAccount'](arg1);
+}
+
 export function RemoveContent(arg1, arg2, arg3) {
   return window['go']['main']['App']['RemoveContent'](arg1, arg2, arg3);
 }
@@ -224,6 +240,10 @@ export function StartLogin() {
 
 export function StopInstance(arg1) {
   return window['go']['main']['App']['StopInstance'](arg1);
+}
+
+export function SwitchAccount(arg1) {
+  return window['go']['main']['App']['SwitchAccount'](arg1);
 }
 
 export function SyncInstance(arg1) {

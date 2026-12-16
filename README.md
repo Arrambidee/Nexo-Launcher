@@ -34,6 +34,8 @@ Search once, see everything from both sites, and install it into the same instan
 - Java is downloaded automatically in the version each game version needs.
 - Shared cache for libraries and assets, so instances don't duplicate hundreds of MB.
 - Import existing CurseForge instances.
+- Right-click an instance to configure it: change its Minecraft version, loader or loader version, and give it its own RAM.
+- Optional **Essential** switch (off by default) when creating or configuring an instance: Nexo installs the Essential mod from Modrinth to play with friends. It runs inside the game, no other launcher.
 - Logs tab per instance: game logs (live while playing) and crash reports, with errors highlighted. When the game crashes, Nexo keeps its console output in `crash-reports/`.
 - Console tab: the game's output live while it runs. When the game crashes, Nexo explains the likely reason in plain words (missing or wrong mod versions, duplicates, wrong loader, memory, Java, graphics driver, the mod named in the crash report) and how to fix it, with links to search the missing mods.
 
@@ -60,6 +62,7 @@ Search once, see everything from both sites, and install it into the same instan
 
 ### Accounts and launching
 - **Microsoft login**: sign in with your own Microsoft account and launch the game directly. The Azure app was approved by Mojang for the Minecraft API on December 15, 2026.
+- Several Microsoft accounts: add more and switch between them from the bottom-left corner.
 - **Bridge mode** (fallback when you are not signed in): Nexo prepares the instance, creates a profile in the official Minecraft Launcher pointing to it and selects it. You press Play there. Sign-in happens once in the official launcher.
 - Only official, owned accounts are supported.
 
@@ -129,6 +132,8 @@ Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instanci
 - Java se baja solo, en la versión que pide cada versión del juego.
 - Caché compartida de librerías y assets para no duplicar cientos de MB.
 - Importar instancias existentes de CurseForge.
+- Clic derecho en una instancia para configurarla: cambiar la versión de Minecraft, el loader o su versión, y darle su propia RAM.
+- Interruptor opcional de **Essential** (apagado por defecto) al crear o configurar una instancia: Nexo instala el mod Essential desde Modrinth para jugar con amigos. Funciona dentro del juego, sin otro launcher.
 - Pestaña de logs en cada instancia: logs del juego (en vivo mientras juegas) y reportes de crasheo, con los errores resaltados. Si el juego crashea, Nexo guarda lo que imprimió en `crash-reports/`.
 - Pestaña de consola: lo que imprime el juego, en vivo mientras juegas. Si el juego crashea, Nexo explica con palabras simples la causa probable (mods faltantes o con versión equivocada, duplicados, loader equivocado, memoria, Java, driver de video, el mod que señala el crash report) y cómo arreglarlo, con enlaces para buscar los mods que faltan.
 
@@ -155,6 +160,7 @@ Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instanci
 
 ### Cuentas y lanzamiento
 - **Login de Microsoft**: inicias sesión con tu propia cuenta de Microsoft y el juego abre directo. Mojang aprobó la app de Azure para la API de Minecraft el 15 de diciembre de 2026.
+- Varias cuentas de Microsoft: agrega más y cambia entre ellas desde la esquina de abajo a la izquierda.
 - **Modo puente** (si no has iniciado sesión): Nexo prepara la instancia, crea un perfil en el launcher oficial de Minecraft que apunta a ella y lo deja seleccionado. Tú le das Play ahí. El inicio de sesión se hace una sola vez en el launcher oficial.
 - Solo se admiten cuentas oficiales con el juego comprado.
 

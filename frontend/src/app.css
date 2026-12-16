@@ -316,3 +316,33 @@ select.input option { background: var(--bg-surface); }
 /* Play turns into Close while the game is open. */
 .btn.play.stop { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3); }
 .btn.play.stop:hover:not(:disabled) { background: linear-gradient(135deg, #f25757, #e23434); box-shadow: 0 8px 26px rgba(239, 68, 68, 0.42); }
+
+/* Status dot: a small light instead of a text label; hovering shows the state (data-tip). */
+.status-dot {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(12, 14, 20, 0.82); border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.status-dot::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #6b7280; }
+.status-dot.ok::before { background: var(--success); box-shadow: 0 0 8px rgba(34, 197, 94, 0.7); }
+.status-dot.work::before { background: #facc15; box-shadow: 0 0 8px rgba(250, 204, 21, 0.75); animation: pulse 1.4s ease-in-out infinite; }
+.status-dot.play::before { background: var(--brand-light); box-shadow: 0 0 9px rgba(167, 139, 250, 0.85); animation: pulse 1.6s ease-in-out infinite; }
+.status-dot.small { width: 16px; height: 16px; background: none; border: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* Hover text for icons and dots: <span data-tip="Ready">. */
+[data-tip] { position: relative; }
+[data-tip]:hover::after {
+  content: attr(data-tip); position: absolute; z-index: 70; top: calc(100% + 6px); left: 0;
+  padding: 5px 9px; border-radius: 7px; white-space: nowrap; pointer-events: none;
+  background: var(--bg-elevated); border: 1px solid var(--border-default); box-shadow: var(--shadow-toast);
+  font-family: var(--font-ui, inherit); font-size: 11.5px; font-weight: 600; color: var(--text); letter-spacing: 0; text-transform: none;
+  animation: tip-in 0.12s var(--ease-out) backwards;
+}
+[data-tip].tip-left:hover::after { left: auto; right: 0; }
+@keyframes tip-in { from { opacity: 0; transform: translateY(-3px); } }
+
+/* Round check icon for "verified" / "in use". */
+.check-badge {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(34, 197, 94, 0.16); color: var(--success); border: 1px solid rgba(34, 197, 94, 0.35);
+}

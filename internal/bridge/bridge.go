@@ -192,7 +192,9 @@ func (l Launcher) Open() error {
 // LauncherRunning reports whether the official launcher is open (it would
 // overwrite profile changes when it saves, so the user should close it first).
 func LauncherRunning() bool {
-	out, err := exec.Command("tasklist", "/FO", "CSV", "/NH").Output()
+	cmd := exec.Command("tasklist", "/FO", "CSV", "/NH")
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000} // CREATE_NO_WINDOW: no console flash
+	out, err := cmd.Output()
 	if err != nil {
 		return false
 	}

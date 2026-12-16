@@ -29,6 +29,10 @@ export const ui = $state({
   browseType: '' as string,
   /** Text Browse searches for when it opens (from a crash help link). */
   browseQuery: '' as string,
+  /** Bumped when the account changes, so pages showing it reload. */
+  accountRev: 0,
+  /** Ask the Account page to start adding another account. */
+  addAccount: false,
   /** Last content tab opened in each instance, so coming back from Browse lands on it. */
   tabs: {} as Record<string, string>,
   /** Custom instance pictures as data URLs, keyed by "<id>:<icon file>". */
