@@ -37,7 +37,7 @@ Unmet dependency listing:
 		{"opengl", "GLFW error 65542: WGL: The driver does not appear to support OpenGL", "graphics[]"},
 		{"mixin", "org.spongepowered.asm.mixin.transformer.throwables.MixinTransformerError: Mixin [create.mixins.json:SomeMixin] from mod create failed injection check", "mixin[create]"},
 		{"suspected", "Description: Ticking entity\n\nSuspected Mods: \n\tWaystones (waystones)\n\t\tIssue tracker URL: x\nStacktrace:\n", "suspected-mod[Waystones]"},
-		{"nosuchmethod", "java.lang.NoSuchMethodError: 'void dev.architectury.event.Event.register(java.lang.Object)'", ""},
+		{"nosuchmethod", "java.lang.NoSuchMethodError: 'void dev.architectury.event.Event.register(java.lang.Object)'", "unknown[]"},
 		{"nosuchmethod2", "Caused by: java.lang.NoClassDefFoundError: dev/architectury/event/Event", "mismatch[architectury]"},
 		{"duplicate", "net.minecraftforge.fml.ModLoadingException: Found duplicate mods:\n\tMod ID 'jei' from mod files: jei-1.jar, jei-2.jar", "duplicate-mods[jei]"},
 	}
@@ -77,5 +77,44 @@ func TestConsoleSince(t *testing.T) {
 	c, _ = ConsoleSince(dir, 14)
 	if !c.Reset || c.Text != "new\n" || c.Offset != 4 {
 		t.Fatalf("reset: %+v", c)
+	}
+}
+
+// The real crash from old Forge loading the game jar twice (before the ignoreList fix).
+const forgeTwice = "[18:38:50] [main/INFO] [ne.mi.fm.lo.mo.JarInJarDependencyLocator/]: No dependencies to load found. Skipping!\r\n" +
+	"Exception in thread \"main\" java.lang.module.ResolutionException: Modules _1._19._3 and minecraft export package net.minecraft.client.main to module collective\r\n" +
+	"\tat java.base/java.lang.module.Resolver.resolveFail(Resolver.java:901)\r\n"
+
+func TestDiagnoseModules(t *testing.T) {
+	if got := ids(Diagnose(forgeTwice)); got != "game-jar-twice[]" {
+		t.Errorf("forge twice: %q", got)
+	}
+	clash := "java.lang.module.ResolutionException: Modules jei and justenoughitems export package mezz.jei.api to module waystones"
+	if got := ids(Diagnose(clash)); got != "same-code-twice[jei,justenoughitems]" {
+		t.Errorf("clash: %q", got)
+	}
+}
+
+func TestDiagnoseUnknownAndNotes(t *testing.T) {
+	text := "[main/INFO]: hi\r\njava.lang.IllegalStateException: Something odd happened in a mod\r\n\tat a.b.C.d(C.java:1)\r\n" +
+		"Caused by: java.lang.RuntimeException: the real cause\r\n"
+	fs := Diagnose(text)
+	if ids(fs) != "unknown[]" || !strings.HasSuffix(fs[0].Detail, "java.lang.RuntimeException: the real cause") {
+		t.Fatalf("unknown: %+v", fs)
+	}
+	if Diagnose("[main/INFO]: all good\n") != nil {
+		t.Error("a log without errors should give nothing")
+	}
+
+	notes := FormatNotes(Diagnose(forgeTwice))
+	if !strings.HasPrefix(notes, NotesStart) || !strings.Contains(notes, "How to fix it: Update Nexo") || !strings.Contains(notes, NotesEnd) {
+		t.Fatalf("notes = %q", notes)
+	}
+	// Diagnosing the crash copy (notes + output) gives the same answer, not one about the notes.
+	if got := ids(Diagnose(notes + forgeTwice)); got != "game-jar-twice[]" {
+		t.Errorf("with notes: %q", got)
+	}
+	if FormatNotes(nil) != "" {
+		t.Error("no findings, no notes")
 	}
 }

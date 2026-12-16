@@ -149,7 +149,7 @@ func Command(o Options) ([]string, error) {
 		"-XX:G1ReservePercent=20", "-XX:MaxGCPauseMillis=50", "-XX:G1HeapRegionSize=32M",
 	}
 	if v.Arguments != nil && len(v.Arguments.JVM) > 0 {
-		args = append(args, expand(v.Arguments.JVM, o.Env, vars)...)
+		args = append(args, fixIgnoreList(expand(v.Arguments.JVM, o.Env, vars), cp[len(cp)-1])...)
 	} else {
 		args = append(args,
 			"-XX:HeapDumpPath=MojangTricksIntelDriversForPerformance_javaw.exe_minecraft.exe.heapdump",
@@ -303,4 +303,24 @@ func Start(o Options, args []string, onExit func(error)) (*exec.Cmd, error) {
 		}
 	}()
 	return cmd, nil
+}
+
+// fixIgnoreList adds the client jar's file name to Forge's -DignoreList. Forge 1.17+ lists
+// "${version_name}.jar" there, expecting the official launcher's copy of the game jar named
+// after the Forge version (e.g. 1.19.3-forge-44.1.0.jar). Nexo uses the shared vanilla jar
+// (1.19.3.jar), which Forge would otherwise load a second time as a module and crash with
+// "Modules _1._19._3 and minecraft export package ...".
+func fixIgnoreList(args []string, clientJar string) []string {
+	name := filepath.Base(clientJar)
+	for i, a := range args {
+		if strings.HasPrefix(a, "-DignoreList=") {
+			for _, item := range strings.Split(strings.TrimPrefix(a, "-DignoreList="), ",") {
+				if item == name {
+					return args
+				}
+			}
+			args[i] = a + "," + name
+		}
+	}
+	return args
 }

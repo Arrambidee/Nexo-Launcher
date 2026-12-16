@@ -185,7 +185,7 @@
       <div class="meta">
         <span class="tag version">{inst.gameVersion}</span>
         <span class="tag loader">{loaderLabel(inst.loader)}{inst.loaderVersion ? ` ${inst.loaderVersion}` : ''}</span>
-        {#if !inst.ready}<span class="status-dot small" class:work={!!job} data-tip={job ? job.title : t('instances.notReady')}></span>{/if}
+        {#if !inst.ready}<span class="status-dot" class:work={!!job} data-tip={job ? job.title : t('instances.notReady')}></span>{/if}
       </div>
     </div>
     <div class="actions">

@@ -80,11 +80,11 @@ func TestReadKeepsTheEnd(t *testing.T) {
 
 func TestKeepLaunchLog(t *testing.T) {
 	dir := t.TempDir()
-	if _, err := KeepLaunchLog(dir, time.Now()); err == nil {
+	if _, err := KeepLaunchLog(dir, time.Now(), ""); err == nil {
 		t.Fatal("no launch log should be an error")
 	}
 	write(t, dir, "logs/nexo-launch.log", []byte("Exception in thread main\n"), time.Now())
-	name, err := KeepLaunchLog(dir, time.Date(2026, 12, 15, 18, 5, 9, 0, time.Local))
+	name, err := KeepLaunchLog(dir, time.Date(2026, 12, 15, 18, 5, 9, 0, time.Local), "")
 	if err != nil {
 		t.Fatal(err)
 	}

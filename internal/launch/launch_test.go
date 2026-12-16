@@ -117,3 +117,27 @@ func TestOfflinePlayerUUID(t *testing.T) {
 		t.Errorf("offline uuid %s", p.UUID)
 	}
 }
+
+func TestForgeIgnoreListGetsClientJar(t *testing.T) {
+	o := opts(t, `{"id":"1.19.3-forge-44.1.0","mainClass":"cpw.mods.bootstraplauncher.BootstrapLauncher","jar":"1.19.3",
+	  "arguments":{"game":["--version","${version_name}"],
+	    "jvm":["-DignoreList=bootstraplauncher,securejarhandler,asm-commons,client-extra,fmlcore,${version_name}.jar","-cp","${classpath}"]}}`)
+	args, err := Command(o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var list string
+	for _, a := range args {
+		if strings.HasPrefix(a, "-DignoreList=") {
+			list = a
+		}
+	}
+	if !strings.HasSuffix(list, ",1.19.3-forge-44.1.0.jar,1.19.3.jar") {
+		t.Fatalf("ignoreList = %q", list)
+	}
+	// Already listed: left alone.
+	same := fixIgnoreList([]string{"-DignoreList=a,1.19.3.jar"}, `C:\cache\versions\1.19.3\1.19.3.jar`)
+	if same[0] != "-DignoreList=a,1.19.3.jar" {
+		t.Fatalf("duplicate added: %v", same)
+	}
+}

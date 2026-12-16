@@ -137,8 +137,8 @@ func tail(r io.Reader, max int) ([]byte, error) {
 
 // KeepLaunchLog copies logs/nexo-launch.log (the game's console output, rewritten on every
 // start) to crash-reports/ so an early crash is not lost on the next launch. It returns the
-// new file's name relative to the game folder.
-func KeepLaunchLog(gameDir string, now time.Time) (string, error) {
+// new file's name relative to the game folder. notes (from FormatNotes) go at the top.
+func KeepLaunchLog(gameDir string, now time.Time, notes string) (string, error) {
 	src := filepath.Join(gameDir, "logs", "nexo-launch.log")
 	data, err := os.ReadFile(src)
 	if err != nil {
@@ -152,6 +152,9 @@ func KeepLaunchLog(gameDir string, now time.Time) (string, error) {
 		return "", err
 	}
 	base := fmt.Sprintf("nexo-crash-%s.log", now.Format("2006-01-02_15.04.05"))
+	if notes != "" {
+		data = append([]byte(notes), data...)
+	}
 	if err := os.WriteFile(filepath.Join(dir, base), data, 0o644); err != nil {
 		return "", err
 	}

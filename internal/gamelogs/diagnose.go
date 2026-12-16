@@ -33,6 +33,9 @@ var (
 	reOpenGL           = regexp.MustCompile(`(?i)Pixel format not accelerated|GLFW error 65542|WGL: The driver does not appear to support OpenGL|Couldn't set pixel format|OpenGL 3\.2 or later|No OpenGL context`)
 	reOOM              = regexp.MustCompile(`java\.lang\.OutOfMemoryError|Could not reserve enough space for [^\n]*?object heap|There is insufficient memory for the Java Runtime`)
 	reAccessViolation  = regexp.MustCompile(`EXCEPTION_ACCESS_VIOLATION`)
+	reModuleClash      = regexp.MustCompile(`Modules (\S+) and (\S+) export package (\S+) to module (\S+)|Package (\S+) in both module (\S+) and module (\S+)`)
+	reVersionModule    = regexp.MustCompile(`^_\d+(\._\d+)*$`)
+	reKeyLine          = regexp.MustCompile(`(?m)^\s*(?:Exception in thread "[^"]*" |Caused by: )?((?:[a-z][\w$]*\.)+[A-Z][\w$]*(?:Exception|Error)(?::[^\r\n]*)?)\r?$`)
 	reModErrorForge    = regexp.MustCompile(`(?m)(?:Caught exception from|Failed to create mod instance\. ModID: |Exception caught during firing event[^\n]*\n[^\n]*?Mod: ?)([A-Za-z0-9 _\-.:]+?)(?:\s*\(([a-z0-9_\-]+)\)|,|\n)`)
 )
 
@@ -40,6 +43,10 @@ var (
 // specific first. It knows the usual Fabric/Forge/NeoForge/Java problems; it returns
 // nothing when it does not recognise the crash.
 func Diagnose(text string) []Finding {
+	// A crash copy starts with Nexo's own notes: only read the game's output after them.
+	if i := strings.Index(text, NotesEnd); i >= 0 {
+		text = text[i+len(NotesEnd):]
+	}
 	if strings.TrimSpace(text) == "" {
 		return nil
 	}
@@ -236,7 +243,97 @@ func Diagnose(text string) []Finding {
 			Fix:    "Update your graphics driver; if it keeps happening, turn off performance mods (like Sodium or Embeddium) to test.",
 		})
 	}
+
+	// Two files carrying the same Java package (Forge 1.17+ refuses to load them).
+	if m := reModuleClash.FindStringSubmatch(text); m != nil {
+		a, b := m[1], m[2]
+		if a == "" {
+			a, b = m[6], m[7]
+		}
+		if reVersionModule.MatchString(a) || reVersionModule.MatchString(b) {
+			add(Finding{
+				ID:     "game-jar-twice",
+				Title:  "Forge loaded the game twice",
+				Detail: "Old Forge versions (1.17 to 1.20) got the Minecraft jar twice from the launcher. This was a bug in older Nexo builds, not in your mods.",
+				Fix:    "Update Nexo to the latest version and press Play again.",
+			})
+		} else {
+			var mods []string
+			for _, n := range []string{a, b} {
+				if n != "minecraft" && n != "forge" && n != "neoforge" {
+					mods = append(mods, n)
+				}
+			}
+			add(Finding{
+				ID:     "same-code-twice",
+				Title:  "Two files contain the same code",
+				Detail: "Usually the same mod is installed twice (two versions), or a mod already includes a library that is also installed on its own.",
+				Fix:    "In the Mods tab, remove one of the mods listed here (keep the newest) and play again.",
+				Mods:   mods,
+			})
+		}
+	}
+
+	// Nothing known: at least point at the main error and give the usual steps.
+	if len(out) == 0 {
+		if line := KeyError(text); line != "" {
+			add(Finding{
+				ID:     "unknown",
+				Title:  "Nexo couldn't tell the exact cause",
+				Detail: "The main error was: " + line,
+				Fix:    "Turn off the mods you added last and play again; check that every mod is for this Minecraft version and loader; update the mods (Mods tab → Update all). You can also copy this error and search it online.",
+			})
+		}
+	}
 	return out
+}
+
+// KeyError returns the error line that best explains a crash: the deepest "Caused by",
+// else the first exception. "" when the text has none.
+func KeyError(text string) string {
+	all := reKeyLine.FindAllStringSubmatch(text, -1)
+	if len(all) == 0 {
+		return ""
+	}
+	pick := all[0][1]
+	for _, m := range all {
+		if strings.Contains(m[0], "Caused by:") {
+			pick = m[1]
+		}
+	}
+	pick = strings.TrimSpace(pick)
+	if len(pick) > 300 {
+		pick = pick[:300] + "…"
+	}
+	return pick
+}
+
+// Marks around the notes Nexo writes at the top of a crash copy.
+const (
+	NotesStart = "==== Nexo: why the game crashed ===="
+	NotesEnd   = "==== End of Nexo's notes. The game's output follows. ===="
+)
+
+// FormatNotes writes findings as plain text for the top of a crash log.
+func FormatNotes(fs []Finding) string {
+	if len(fs) == 0 {
+		return ""
+	}
+	var b strings.Builder
+	b.WriteString(NotesStart + "\n\n")
+	for i, f := range fs {
+		if i > 0 {
+			b.WriteString("\n")
+		}
+		b.WriteString("* " + f.Title + "\n")
+		b.WriteString("  " + f.Detail + "\n")
+		if len(f.Mods) > 0 {
+			b.WriteString("  Mods: " + strings.Join(f.Mods, ", ") + "\n")
+		}
+		b.WriteString("  How to fix it: " + f.Fix + "\n")
+	}
+	b.WriteString("\n" + NotesEnd + "\n\n")
+	return b.String()
 }
 
 func merge(a, b []string) []string {

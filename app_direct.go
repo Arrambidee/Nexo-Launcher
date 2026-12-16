@@ -317,11 +317,12 @@ func (a *App) launchDirect(in *instance.Instance) (string, error) {
 			ev := GameEvent{InstanceID: in.ID, Name: in.Name, State: "closed"}
 			if stopped := untrackGame(in.ID); err != nil && !stopped {
 				// Keep the console output: nexo-launch.log is rewritten on the next start.
-				gamelogs.KeepLaunchLog(o.GameDir, time.Now())
-				ev.Error = "the game closed with an error: open the instance's Logs tab to see why"
-				if fs := crashReason(o.GameDir, started); len(fs) > 0 {
+				ev.Error = "the game closed with an error: open the instance's Console tab to see why"
+				fs := crashReason(o.GameDir, started)
+				if len(fs) > 0 {
 					ev.Reason = fs[0].Title
 				}
+				gamelogs.KeepLaunchLog(o.GameDir, time.Now(), gamelogs.FormatNotes(fs))
 				ev.Crashed = true
 			}
 			runtime.EventsEmit(a.ctx, "game", ev)
