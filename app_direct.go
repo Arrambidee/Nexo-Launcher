@@ -45,7 +45,7 @@ type AccountInfo struct {
 }
 
 func infoFrom(s *auth.Session, cfg config.Config) *AccountInfo {
-	info := &AccountInfo{HasClientID: cfg.AzureClientID != "", Direct: cfg.LaunchMode == config.LaunchDirect,
+	info := &AccountInfo{HasClientID: azureClientID(cfg) != "", Direct: cfg.LaunchMode == config.LaunchDirect,
 		Skins: []auth.Skin{}, Capes: []auth.Cape{}}
 	if s != nil {
 		info.SignedIn, info.Name, info.UUID = true, s.Profile.Name, s.Profile.ID
@@ -78,7 +78,7 @@ type LoginEvent struct {
 
 // StartLogin begins the Microsoft device-code sign-in and opens the Microsoft page.
 func (a *App) StartLogin() (*auth.DeviceCode, error) {
-	clientID := a.cfg.Get().AzureClientID
+	clientID := azureClientID(a.cfg.Get())
 	dc, err := auth.StartDeviceCode(a.ctx, clientID)
 	if err != nil {
 		return nil, err
@@ -152,7 +152,7 @@ func (a *App) session(ctx context.Context) (*auth.Session, error) {
 	if s.Valid() {
 		return s, nil
 	}
-	ms, err := auth.Refresh(ctx, a.cfg.Get().AzureClientID, s.RefreshToken)
+	ms, err := auth.Refresh(ctx, azureClientID(a.cfg.Get()), s.RefreshToken)
 	if err != nil {
 		return nil, errors.New("your sign-in expired: sign in again on the Account page")
 	}

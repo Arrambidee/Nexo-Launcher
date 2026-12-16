@@ -102,6 +102,8 @@ Read this first at the start of every session.
 - Spanish UI: done 2026-12-15 (Settings → Language; crash help translated by finding key). Go error messages and job titles are still English.
 - **Essential (done 2026-12-15, from Modrinth project k2ZPuTBm):** optional, **off by default**. A "Play with friends (Essential)" switch when creating an instance and the same switch in each instance's settings (on = install Essential from Modrinth/CurseForge for the instance's version and loader, no bundling; off = remove it). If Essential isn't available for that version/loader, show the switch disabled with a short note. Reason: its in-game menu is invasive, it adds load time/RAM, and it's only needed to open single-player worlds to friends (not for real servers).
 
+- Test builds for friends: `wails build -ldflags "-X main.builtInCurseForgeKey=<key> -X main.builtInAzureClientID=<id>"` (keys only on the command line, never in git or config.json; the user's own Settings values win). Move `zz_local_cf_override.go` out before building one so testers keep the CurseForge distribution rule. Output copied to build/test/Nexo-prueba.exe (ignored by git).
+
 ## Known issues
 - A Nexo started from inside the Claude app saves settings, sign-in and new instances in the app's redirected folder
   (`%LOCALAPPDATA%\Packages\Claude_*\LocalCache\Roaming\Nexo`), not the real %APPDATA%. Start Nexo from a normal

@@ -3,6 +3,7 @@ package main
 import (
 	"testing"
 
+	"github.com/Arrambidee/nexo-launcher/internal/config"
 	"github.com/Arrambidee/nexo-launcher/internal/instance"
 )
 
@@ -33,5 +34,17 @@ func TestIsEssential(t *testing.T) {
 		if got := isEssential(c.c); got != c.want {
 			t.Errorf("isEssential(%s) = %v", c.c.FileName, got)
 		}
+	}
+}
+
+func TestBuiltInIDsFallback(t *testing.T) {
+	old := builtInAzureClientID
+	defer func() { builtInAzureClientID = old }()
+	builtInAzureClientID = "built-in"
+	if got := azureClientID(config.Config{}); got != "built-in" {
+		t.Errorf("empty settings should use the build's ID, got %q", got)
+	}
+	if got := azureClientID(config.Config{AzureClientID: " mine "}); got != "mine" {
+		t.Errorf("the user's own ID wins, got %q", got)
 	}
 }

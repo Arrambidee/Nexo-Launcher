@@ -4,6 +4,7 @@ import (
 	"context"
 	"os/exec"
 	"path/filepath"
+	"strings"
 
 	"github.com/Arrambidee/nexo-launcher/internal/config"
 	"github.com/Arrambidee/nexo-launcher/internal/curseforge"
@@ -31,7 +32,7 @@ func NewApp(cfg *config.Store) *App {
 		instances: &instance.Manager{Root: cfg.InstancesDir()},
 	}
 	// CurseForge's CDN wants the key on downloads too.
-	download.CurseForgeKey = func() string { return a.cfg.Get().CurseForgeAPIKey }
+	download.CurseForgeKey = a.curseForgeKey
 	return a
 }
 
@@ -45,8 +46,33 @@ func (a *App) cacheDir() minecraft.GameDir { return minecraft.GameDir{Root: a.cf
 func (a *App) javaMgr() java.Manager { return java.Manager{Dir: a.cfg.JavaDir()} }
 
 // curseforge returns a client for the configured key, or nil without a key.
+// builtInCurseForgeKey is empty in normal builds. A private test build can set it with
+// -ldflags "-X main.builtInCurseForgeKey=..." so testers get CurseForge without their own
+// key. It is never written in the code or in config.json, and never shown in Settings.
+var builtInCurseForgeKey string
+
+// builtInAzureClientID works like builtInCurseForgeKey for the Microsoft sign-in app ID
+// (not a secret): a test build can set it so testers can sign in without typing it.
+var builtInAzureClientID string
+
+// azureClientID is the ID from Settings, else the build's (if any).
+func azureClientID(c config.Config) string {
+	if id := strings.TrimSpace(c.AzureClientID); id != "" {
+		return id
+	}
+	return builtInAzureClientID
+}
+
+// curseForgeKey is the user's own key from Settings, else the build's key (if any).
+func (a *App) curseForgeKey() string {
+	if k := strings.TrimSpace(a.cfg.Get().CurseForgeAPIKey); k != "" {
+		return k
+	}
+	return builtInCurseForgeKey
+}
+
 func (a *App) curseforge() *curseforge.Client {
-	return curseforge.New(a.cfg.Get().CurseForgeAPIKey)
+	return curseforge.New(a.curseForgeKey())
 }
 
 // AppInfo is static information shown in Settings.
