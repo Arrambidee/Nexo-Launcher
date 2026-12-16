@@ -12,6 +12,7 @@
   import { GetAccount, OpenURL } from '../wailsjs/go/main/App'
   import type { main } from '../wailsjs/go/models'
   import { ui, startEvents, refreshInstances, openInstance, type View } from './lib/state.svelte'
+  import { onKeyNav, onMouseNav, trackNav } from './lib/history.svelte'
 
   let acc = $state<main.AccountInfo | null>(null)
 
@@ -19,6 +20,9 @@
     startEvents()
     refreshInstances()
   })
+
+  // Remember each screen for the mouse back/forward buttons.
+  $effect(trackNav)
 
   // Refresh the profile card whenever the page changes (sign-in happens on the Account page).
   $effect(() => {
@@ -110,6 +114,8 @@
     {/key}
   </main>
 </div>
+
+<svelte:window onmousedown={onMouseNav} onmouseup={onMouseNav} onkeydown={onKeyNav} />
 
 {#if ui.manual}
   {@const m = ui.manual}

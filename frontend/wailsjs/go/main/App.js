@@ -34,6 +34,10 @@ export function DeleteSkin(arg1) {
   return window['go']['main']['App']['DeleteSkin'](arg1);
 }
 
+export function DiagnoseLog(arg1, arg2) {
+  return window['go']['main']['App']['DiagnoseLog'](arg1, arg2);
+}
+
 export function ExportInstance(arg1, arg2) {
   return window['go']['main']['App']['ExportInstance'](arg1, arg2);
 }
@@ -152,6 +156,10 @@ export function PrepareInstance(arg1) {
 
 export function PreviewPack(arg1) {
   return window['go']['main']['App']['PreviewPack'](arg1);
+}
+
+export function ReadConsole(arg1, arg2) {
+  return window['go']['main']['App']['ReadConsole'](arg1, arg2);
 }
 
 export function ReadLog(arg1, arg2) {

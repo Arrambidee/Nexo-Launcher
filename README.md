@@ -35,6 +35,7 @@ Search once, see everything from both sites, and install it into the same instan
 - Shared cache for libraries and assets, so instances don't duplicate hundreds of MB.
 - Import existing CurseForge instances.
 - Logs tab per instance: game logs (live while playing) and crash reports, with errors highlighted. When the game crashes, Nexo keeps its console output in `crash-reports/`.
+- Console tab: the game's output live while it runs. When the game crashes, Nexo explains the likely reason in plain words (missing or wrong mod versions, duplicates, wrong loader, memory, Java, graphics driver, the mod named in the crash report) and how to fix it, with links to search the missing mods.
 
 ### Installed mods
 - List with source (Modrinth, CurseForge or Manual), enable/disable, delete.
@@ -129,6 +130,7 @@ Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instanci
 - Caché compartida de librerías y assets para no duplicar cientos de MB.
 - Importar instancias existentes de CurseForge.
 - Pestaña de logs en cada instancia: logs del juego (en vivo mientras juegas) y reportes de crasheo, con los errores resaltados. Si el juego crashea, Nexo guarda lo que imprimió en `crash-reports/`.
+- Pestaña de consola: lo que imprime el juego, en vivo mientras juegas. Si el juego crashea, Nexo explica con palabras simples la causa probable (mods faltantes o con versión equivocada, duplicados, loader equivocado, memoria, Java, driver de video, el mod que señala el crash report) y cómo arreglarlo, con enlaces para buscar los mods que faltan.
 
 ### Mods instalados
 - Lista con origen (Modrinth, CurseForge o Manual), activar/desactivar y borrar.

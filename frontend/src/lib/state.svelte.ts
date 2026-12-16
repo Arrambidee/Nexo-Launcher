@@ -27,6 +27,8 @@ export const ui = $state({
   returnTo: '' as string,
   /** Content type Browse opens on (set when coming from an instance's tab). */
   browseType: '' as string,
+  /** Text Browse searches for when it opens (from a crash help link). */
+  browseQuery: '' as string,
   /** Last content tab opened in each instance, so coming back from Browse lands on it. */
   tabs: {} as Record<string, string>,
   /** Custom instance pictures as data URLs, keyed by "<id>:<icon file>". */
@@ -98,13 +100,14 @@ export function startEvents() {
     ui.manual = ev
   })
   RunningInstances().then((ids) => (ui.running = ids ?? [])).catch(() => {})
-  EventsOn('game', (ev: { instanceId: string; name: string; state: 'started' | 'closed'; error?: string }) => {
+  EventsOn('game', (ev: { instanceId: string; name: string; state: 'started' | 'closed'; error?: string; reason?: string }) => {
     if (ev.state === 'started') {
       if (!ui.running.includes(ev.instanceId)) ui.running = [...ui.running, ev.instanceId]
       return
     }
     ui.running = ui.running.filter((id) => id !== ev.instanceId)
-    if (ev.error) toast(`${ev.name}: ${ev.error}`, 'err')
+    if (ev.reason) toast(t('crash.toast', { name: ev.name, reason: ev.reason }), 'err')
+    else if (ev.error) toast(`${ev.name}: ${ev.error}`, 'err')
     else toast(t('play.closed', { name: ev.name }), 'info')
   })
   EventsOn('job', (ev: JobEvent) => {

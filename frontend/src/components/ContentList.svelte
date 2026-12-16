@@ -2,12 +2,13 @@
   import { onDestroy, onMount } from 'svelte'
   import { t, type StringKey } from '../lib/i18n'
   import { bytes } from '../lib/format'
-  import { refreshInstances, toast, ask } from '../lib/state.svelte'
+  import { refreshInstances, toast, ask, ui } from '../lib/state.svelte'
   import { AddContentFiles, IdentifyContent, OpenURL, RemoveContent, SetContentEnabled, SyncInstance } from '../../wailsjs/go/main/App'
   import { OnFileDrop, OnFileDropOff } from '../../wailsjs/runtime/runtime'
   import type { content, instance } from '../../wailsjs/go/models'
   import SourceBadge from './SourceBadge.svelte'
   import LogsView from './LogsView.svelte'
+  import ConsoleView from './ConsoleView.svelte'
 
   let {
     inst,
@@ -29,7 +30,8 @@
   const pending = $derived(Object.values(updates).filter((u) => u.allowed))
 
   const tabs = ['mod', 'resourcepack', 'shader'] as const
-  const isLogs = $derived(tab === 'logs')
+  const running = $derived(ui.running.includes(inst.id))
+  const isLogs = $derived(tab === 'logs' || tab === 'console')
   let filter = $state('')
   let busy = $state(false)
   let dragging = $state(false)
@@ -108,7 +110,12 @@
         {t(`browse.type.${ty}` as StringKey)} <span class="n">{count(ty)}</span>
       </button>
     {/each}
-    <button class="tab" class:active={isLogs} onclick={() => (tab = 'logs')}>
+    <button class="tab" class:active={tab === 'console'} onclick={() => (tab = 'console')}>
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM8 10l3 2-3 2M13 15h3" /></svg>
+      {t('console.tab')}
+      {#if running}<span class="live-dot"></span>{/if}
+    </button>
+    <button class="tab" class:active={tab === 'logs'} onclick={() => (tab = 'logs')}>
       <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3" /></svg>
       {t('logs.tab')}
     </button>
@@ -145,7 +152,9 @@
   </div>
 {/if}
 
-{#if isLogs}
+{#if tab === 'console'}
+  <ConsoleView {inst} />
+{:else if tab === 'logs'}
   <LogsView {inst} />
 {:else if items.length === 0}
   <div class="card empty-state">
@@ -208,6 +217,7 @@
   }
   .tab:hover:not(.active) { color: var(--text); }
   .tab.active { background: var(--bg-elevated); color: var(--text); }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2); }
   .n { font-family: var(--font-mono); font-size: 11px; background: rgba(255, 255, 255, 0.08); padding: 1px 7px; border-radius: 999px; }
   .bar-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .search { position: relative; width: 190px; }

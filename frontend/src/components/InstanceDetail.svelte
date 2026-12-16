@@ -148,7 +148,7 @@
   }
 
   function browse(type = 'mod') {
-    ui.browseType = type === 'logs' ? 'mod' : type
+    ui.browseType = type === 'logs' || type === 'console' ? 'mod' : type
     ui.returnTo = inst.id
     ui.selected = inst.id
     ui.view = 'browse'

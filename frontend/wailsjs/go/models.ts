@@ -216,6 +216,22 @@ export namespace content {
 
 export namespace gamelogs {
 	
+	export class Chunk {
+	    text: string;
+	    offset: number;
+	    reset: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Chunk(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.text = source["text"];
+	        this.offset = source["offset"];
+	        this.reset = source["reset"];
+	    }
+	}
 	export class File {
 	    name: string;
 	    kind: string;
@@ -232,6 +248,26 @@ export namespace gamelogs {
 	        this.kind = source["kind"];
 	        this.size = source["size"];
 	        this.modified = source["modified"];
+	    }
+	}
+	export class Finding {
+	    id: string;
+	    title: string;
+	    detail: string;
+	    fix: string;
+	    mods?: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new Finding(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.title = source["title"];
+	        this.detail = source["detail"];
+	        this.fix = source["fix"];
+	        this.mods = source["mods"];
 	    }
 	}
 

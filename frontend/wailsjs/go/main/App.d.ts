@@ -3,10 +3,10 @@
 import {main} from '../models';
 import {content} from '../models';
 import {instance} from '../models';
+import {gamelogs} from '../models';
 import {modpack} from '../models';
 import {config} from '../models';
 import {loader} from '../models';
-import {gamelogs} from '../models';
 import {search} from '../models';
 import {auth} from '../models';
 
@@ -25,6 +25,8 @@ export function CreateInstance(arg1:main.NewInstance):Promise<instance.Instance>
 export function DeleteInstance(arg1:string):Promise<void>;
 
 export function DeleteSkin(arg1:string):Promise<void>;
+
+export function DiagnoseLog(arg1:string,arg2:string):Promise<Array<gamelogs.Finding>>;
 
 export function ExportInstance(arg1:string,arg2:string):Promise<modpack.ExportResult>;
 
@@ -85,6 +87,8 @@ export function PlayInstance(arg1:string):Promise<string>;
 export function PrepareInstance(arg1:string):Promise<string>;
 
 export function PreviewPack(arg1:string):Promise<modpack.Pack>;
+
+export function ReadConsole(arg1:string,arg2:number):Promise<gamelogs.Chunk>;
 
 export function ReadLog(arg1:string,arg2:string):Promise<string>;
 

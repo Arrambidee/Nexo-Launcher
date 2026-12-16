@@ -3,9 +3,10 @@
   import { t } from '../lib/i18n'
   import { bytes } from '../lib/format'
   import { toast, ui } from '../lib/state.svelte'
-  import { ListLogs, OpenLogsFolder, ReadLog } from '../../wailsjs/go/main/App'
+  import { DiagnoseLog, ListLogs, OpenLogsFolder, ReadLog } from '../../wailsjs/go/main/App'
   import { EventsOn } from '../../wailsjs/runtime/runtime'
   import type { gamelogs, instance } from '../../wailsjs/go/models'
+  import CrashHelp from './CrashHelp.svelte'
 
   /** The instance's game logs and crash reports, with a simple viewer. */
   let { inst }: { inst: instance.Instance } = $props()
@@ -17,6 +18,7 @@
   let find = $state('')
   let onlyProblems = $state(false)
   let viewer: HTMLPreElement | undefined = $state()
+  let findings: gamelogs.Finding[] = $state([])
 
   const running = $derived(ui.running.includes(inst.id))
   const crashes = $derived(files.filter((f) => f.kind === 'crash'))
@@ -39,6 +41,10 @@
       return
     }
     loading = !keepScroll
+    if (!keepScroll) {
+      const isCrash = files.find((f) => f.name === name)?.kind === 'crash'
+      findings = isCrash ? ((await DiagnoseLog(inst.id, name).catch(() => [])) ?? []) : []
+    }
     try {
       text = await ReadLog(inst.id, name)
     } catch (e) {
@@ -111,6 +117,7 @@
     <p>{t('logs.none')}</p>
   </div>
 {:else}
+  <CrashHelp {findings} instanceId={inst.id} />
   <div class="logs">
     <aside class="card side">
       {#if crashes.length > 0}

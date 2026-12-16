@@ -176,6 +176,10 @@
       projectType = ui.browseType
       ui.browseType = ''
     }
+    if (ui.browseQuery) {
+      text = ui.browseQuery
+      ui.browseQuery = ''
+    }
     await loadVersions()
     applyTarget()
     run()
