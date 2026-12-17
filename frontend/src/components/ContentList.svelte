@@ -41,26 +41,67 @@
   const count = (ty: string) => all.filter((c) => c.type === ty).length
   const manualCount = $derived(all.filter((c) => c.source === 'manual').length)
   /** Quick filter chips above the list. */
-  type Show = 'all' | 'update' | 'client' | 'server' | 'both'
+  type Show = 'all' | 'update' | 'enabled' | 'disabled' | 'client' | 'server' | 'both'
   let show: Show = $state('all')
   const inTab = $derived(all.filter((c) => c.type === tab))
   const matches = (c: instance.Content, s: Show) =>
-    s === 'all' ? true : s === 'update' ? !!updateFor(c) : c.side === s
+    s === 'all'
+      ? true
+      : s === 'update'
+        ? !!updateFor(c)
+        : s === 'enabled'
+          ? c.enabled
+          : s === 'disabled'
+            ? !c.enabled
+            : c.side === s
   const showCount = (s: Show) => inTab.filter((c) => matches(c, s)).length
-  const chips = $derived(tab === 'mod' ? (['all', 'update', 'client', 'server', 'both'] as Show[]) : (['all', 'update'] as Show[]))
+  const chips = $derived(
+    tab === 'mod'
+      ? (['all', 'update', 'enabled', 'disabled', 'client', 'server', 'both'] as Show[])
+      : (['all', 'update', 'enabled', 'disabled'] as Show[]),
+  )
   let filterOpen = $state(false)
-  let sortDesc = $state(false)
   const isMods = $derived(tab === 'mod')
   $effect(() => {
     tab
     show = 'all'
   })
 
+  /** Click a column title to sort by it; click again to flip the order. */
+  type SortKey = 'name' | 'action' | 'env' | 'active'
+  let sortKey: SortKey = $state('name')
+  let sortDesc = $state(false)
+  function sortBy(k: SortKey) {
+    if (sortKey === k) sortDesc = !sortDesc
+    else {
+      sortKey = k
+      sortDesc = false
+    }
+  }
+  const envRank: Record<string, number> = { client: 0, both: 1, server: 2 }
+  function rank(c: instance.Content): number {
+    switch (sortKey) {
+      case 'action':
+        return updateFor(c) ? 0 : 1 // with an update first
+      case 'env':
+        return envRank[c.side ?? ''] ?? 3 // unknown last
+      case 'active':
+        return c.enabled ? 0 : 1
+      default:
+        return 0
+    }
+  }
+
   const items = $derived(
     inTab
       .filter((c) => matches(c, show))
       .filter((c) => !filter || c.title.toLowerCase().includes(filter.toLowerCase()) || c.fileName.toLowerCase().includes(filter.toLowerCase()))
-      .sort((a, b) => (sortDesc ? -1 : 1) * a.title.localeCompare(b.title)),
+      .sort((a, b) => {
+        const d = rank(a) - rank(b)
+        if (d !== 0) return sortDesc ? -d : d
+        const n = a.title.localeCompare(b.title)
+        return sortKey === 'name' && sortDesc ? -n : n
+      }),
   )
 
   async function run(fn: () => Promise<unknown>) {
@@ -165,6 +206,8 @@
                   <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
                 {:else if s === 'update'}
                   <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+                {:else if s === 'enabled' || s === 'disabled'}
+                  <span class="mini-switch" class:on={s === 'enabled'}></span>
                 {:else}
                   {@render sideIcon(s)}
                 {/if}
@@ -231,12 +274,20 @@
 {:else}
   <div class="list" class:busy class:mods={isMods}>
     <div class="head-row">
-      <button class="sort" onclick={() => (sortDesc = !sortDesc)}>
-        {t('content.col.name')} <span class="arrow">{sortDesc ? '▼' : '▲'}</span>
+      <button class="sort" class:on={sortKey === 'name'} onclick={() => sortBy('name')}>
+        {t('content.col.name')} <span class="arrow">{sortKey === 'name' ? (sortDesc ? '▼' : '▲') : ''}</span>
       </button>
-      <span class="col-action">{t('content.col.action')}</span>
-      {#if isMods}<span class="col-env">{t('content.col.env')}</span>{/if}
-      <span class="col-active">{t('content.col.active')}</span>
+      <button class="sort col-action" class:on={sortKey === 'action'} onclick={() => sortBy('action')}>
+        {t('content.col.action')} <span class="arrow">{sortKey === 'action' ? (sortDesc ? '▼' : '▲') : ''}</span>
+      </button>
+      {#if isMods}
+        <button class="sort col-env" class:on={sortKey === 'env'} onclick={() => sortBy('env')}>
+          {t('content.col.env')} <span class="arrow">{sortKey === 'env' ? (sortDesc ? '▼' : '▲') : ''}</span>
+        </button>
+      {/if}
+      <button class="sort col-active" class:on={sortKey === 'active'} onclick={() => sortBy('active')}>
+        {t('content.col.active')} <span class="arrow">{sortKey === 'active' ? (sortDesc ? '▼' : '▲') : ''}</span>
+      </button>
       <span></span>
     </div>
     {#each items as c, idx (c.type + c.fileName)}
@@ -356,8 +407,10 @@
   .cell-action { display: flex; justify-content: flex-end; }
   .cell-env, .cell-active { display: flex; justify-content: center; }
   .head-row { padding: 0 16px 2px; font-size: 11px; font-weight: 700; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.05em; }
-  .head-row .col-action { text-align: right; }
-  .head-row .col-env, .head-row .col-active { text-align: center; }
+  .head-row .col-action { justify-self: end; }
+  .head-row .col-env, .head-row .col-active { justify-self: center; }
+  .sort.on { color: var(--text); }
+  .sort .arrow:empty { display: none; }
   .sort { justify-self: start; display: inline-flex; gap: 6px; align-items: center; background: none; border: none; padding: 0; cursor: pointer; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; }
   .sort:hover { color: var(--text); }
   .sort .arrow { font-size: 8px; }
@@ -374,6 +427,10 @@
   .fm-ico { display: grid; place-items: center; color: var(--text-dim); }
   .fm-ico.client { color: #60a5fa; } .fm-ico.server { color: #f59e0b; } .fm-ico.both { color: #a78bfa; } .fm-ico.update { color: var(--success); }
   .fm-n { font-size: 11px; color: var(--text-faint); }
+  .mini-switch { position: relative; width: 18px; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); }
+  .mini-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+  .mini-switch.on { background: var(--brand); }
+  .mini-switch.on::after { left: 10px; }
   .fm-check { color: var(--brand-light, #a78bfa); font-size: 12px; }
   .upd-all { position: relative; }
   .badge { position: absolute; top: -8px; right: -8px; min-width: 20px; height: 20px; padding: 0 6px; display: grid; place-items: center; border-radius: 999px; background: var(--brand); color: #fff; font-size: 11px; font-weight: 700; box-shadow: 0 0 0 2px var(--bg-app, #0c0e14); }

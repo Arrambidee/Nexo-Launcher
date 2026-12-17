@@ -43,7 +43,7 @@ Search once, see everything from both sites, and install it into the same instan
 ### Installed mods
 - List with source (Modrinth, CurseForge or Manual), enable/disable, delete.
 - Drag and drop `.jar` files to add manual mods. Nexo tries to identify them on Modrinth/CurseForge by file fingerprint so they can be updated later.
-- Filter button (funnel): all, updates, client only, server only, client + server. The list has columns (name, sortable; action; env; active) and an "Env" icon for where each mod runs (from Modrinth's client/server info, CurseForge's Client/Server tags, or the mod's own file).
+- Filter button (funnel): all, updates, client only, server only, client + server. Also enabled / disabled. Click any column title (name, action, env, active) to sort by it, again to flip and an "Env" icon for where each mod runs (from Modrinth's client/server info, CurseForge's Client/Server tags, or the mod's own file).
 
 ### Modpacks: import and export
 | Format | Import | Export |
@@ -148,7 +148,7 @@ Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instanci
 ### Mods instalados
 - Lista con origen (Modrinth, CurseForge o Manual), activar/desactivar y borrar.
 - Arrastra archivos `.jar` para agregar mods manuales. Nexo intenta identificarlos en Modrinth/CurseForge por su huella de archivo para poder actualizarlos después.
-- Botón de filtro (embudo): todos, con actualización, solo cliente, solo servidor, cliente + servidor. La lista tiene columnas (nombre, ordenable; acción; entorno; activo) y un ícono de entorno para dónde funciona cada mod (sale de los datos de Modrinth, de las etiquetas Client/Server de CurseForge o del propio archivo del mod).
+- Botón de filtro (embudo): todos, con actualización, solo cliente, solo servidor, cliente + servidor. También activados / desactivados. Haz clic en el título de una columna (nombre, acción, entorno, activo) para ordenar por ella, otra vez para invertir y un ícono de entorno para dónde funciona cada mod (sale de los datos de Modrinth, de las etiquetas Client/Server de CurseForge o del propio archivo del mod).
 
 ### Modpacks: importar y exportar
 | Formato | Importar | Exportar |
