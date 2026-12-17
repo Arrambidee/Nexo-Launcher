@@ -43,6 +43,7 @@ Search once, see everything from both sites, and install it into the same instan
 ### Installed mods
 - List with source (Modrinth, CurseForge or Manual), enable/disable, delete.
 - Drag and drop `.jar` files to add manual mods. Nexo tries to identify them on Modrinth/CurseForge by file fingerprint so they can be updated later.
+- Filters: all, updates, client only, server only, client + server. Each mod shows a small icon for where it runs (from Modrinth's client/server info, CurseForge's Client/Server tags, or the mod's own file).
 
 ### Modpacks: import and export
 | Format | Import | Export |
@@ -58,9 +59,6 @@ Search once, see everything from both sites, and install it into the same instan
 - **Plain folder** export is a local backup of your own instance, so it includes the files. It's not meant for sharing.
 - **Manual mods** are only included if you choose to.
 - **Share codes:** a Nexo code is one line of text with the instance's version, loader and mod references. Paste it in Instances → Import. Nothing is uploaded and it never expires; config files are not included. Profile codes from the CurseForge app (valid 7 days) can be pasted there too. Right-click an instance card to share or export it right away.
-
-### Installed mods
-- Filters: all, updates, client only, server only, client + server. Each mod shows a small icon for where it runs (from Modrinth's client/server info, CurseForge's Client/Server tags, or the mod's own file).
 
 ### Updates
 - Update all at once or mod by mod.
@@ -150,6 +148,7 @@ Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instanci
 ### Mods instalados
 - Lista con origen (Modrinth, CurseForge o Manual), activar/desactivar y borrar.
 - Arrastra archivos `.jar` para agregar mods manuales. Nexo intenta identificarlos en Modrinth/CurseForge por su huella de archivo para poder actualizarlos después.
+- Filtros: todos, con actualización, solo cliente, solo servidor, cliente + servidor. Cada mod lleva un iconito de dónde funciona (sale de los datos de Modrinth, de las etiquetas Client/Server de CurseForge o del propio archivo del mod).
 
 ### Modpacks: importar y exportar
 | Formato | Importar | Exportar |
@@ -165,9 +164,6 @@ Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instanci
 - **Carpeta normal:** es un respaldo local de tu propia instancia, por eso incluye los archivos. No es para compartir.
 - **Mods manuales:** se incluyen solo si tú lo eliges.
 - **Códigos para compartir:** un código de Nexo es una línea de texto con la versión, el loader y las referencias de los mods de la instancia. Se pega en Instancias → Importar. No se sube nada y nunca caduca; no incluye archivos de configuración. Ahí también se pueden pegar los códigos de perfil de la app de CurseForge (duran 7 días). Con clic derecho en una instancia puedes compartirla o exportarla directo.
-
-### Mods instalados
-- Filtros: todos, con actualización, solo cliente, solo servidor, cliente + servidor. Cada mod lleva un iconito de dónde funciona (sale de los datos de Modrinth, de las etiquetas Client/Server de CurseForge o del propio archivo del mod).
 
 ### Actualizaciones
 - Actualizar todo de golpe o mod por mod.
