@@ -10,8 +10,9 @@
   import InstanceArt from './InstanceArt.svelte'
   import CreateInstance from './CreateInstance.svelte'
   import ShareCode from './ShareCode.svelte'
+  import { exportInstance } from '../lib/export'
   import {
-    ApplyUpdates, CheckUpdates, GetAccount, DeleteInstance, ExportInstance, RevealFile, OpenInstanceFolder,
+    ApplyUpdates, CheckUpdates, GetAccount, DeleteInstance, OpenInstanceFolder,
     OpenURL, PickInstanceIcon, PlayInstance, PrepareInstance, ResetInstanceIcon, StopInstance,
   } from '../../wailsjs/go/main/App'
   import type { content, instance } from '../../wailsjs/go/models'
@@ -137,22 +138,14 @@
   async function doExport(format: string) {
     exportBusy = true
     try {
-      const res = await ExportInstance(inst.id, format)
-      if (!res) return
-      exporting = false
-      if (format === 'folder') toast(t('pack.backupDone'), 'ok')
-      else toast(t('pack.exported', { ref: res.referenced, ext: res.external }), 'ok')
-      if (res.left.length > 0) toast(t('pack.left', { names: res.left.join(', ') }), 'info')
-      RevealFile(res.path)
-    } catch (e) {
-      toast(String(e), 'err')
+      if (await exportInstance(inst.id, format)) exporting = false
     } finally {
       exportBusy = false
     }
   }
 
   function browse(type = 'mod') {
-    ui.browseType = type === 'logs' || type === 'console' ? 'mod' : type
+    ui.browseType = type === 'logs' || type === 'console' || type === 'worlds' ? 'mod' : type
     ui.returnTo = inst.id
     ui.selected = inst.id
     ui.view = 'browse'

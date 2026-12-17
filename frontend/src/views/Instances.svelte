@@ -6,6 +6,8 @@
   import CreateInstance from '../components/CreateInstance.svelte'
   import InstanceDetail from '../components/InstanceDetail.svelte'
   import ImportPack from '../components/ImportPack.svelte'
+  import ShareCode from '../components/ShareCode.svelte'
+  import { exportInstance } from '../lib/export'
   import InstanceArt from '../components/InstanceArt.svelte'
   import { ask, toast } from '../lib/state.svelte'
   import { DeleteInstance, OpenInstanceFolder } from '../../wailsjs/go/main/App'
@@ -14,6 +16,7 @@
   let creating = $state(false)
   let importing = $state(false)
   let configuring: instance.Instance | null = $state(null)
+  let sharing: instance.Instance | null = $state(null)
   /** Right-click menu on an instance card. */
   let menu: { inst: instance.Instance; x: number; y: number } | null = $state(null)
   const current = $derived(ui.instances.find((i) => i.id === ui.selected))
@@ -121,9 +124,13 @@
   <CreateInstance edit={configuring} onclose={() => (configuring = null)} oncreated={async () => { configuring = null; await refreshInstances() }} />
 {/if}
 
+{#if sharing}
+  <ShareCode id={sharing.id} name={sharing.name} onclose={() => (sharing = null)} />
+{/if}
+
 {#if menu}
   {@const m = menu}
-  <div class="ctx pop" style="left:{Math.min(m.x, innerWidth - 230)}px; top:{Math.min(m.y, innerHeight - 200)}px" role="menu">
+  <div class="ctx pop" style="left:{Math.min(m.x, innerWidth - 230)}px; top:{Math.max(8, Math.min(m.y, innerHeight - 400))}px" role="menu">
     <div class="ctx-title">{m.inst.name}</div>
     <button role="menuitem" onclick={() => { ui.selected = m.inst.id; menu = null }}>
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -136,6 +143,24 @@
     <button role="menuitem" onclick={() => { OpenInstanceFolder(m.inst.id); menu = null }}>
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" /></svg>
       {t('instances.openFolder')}
+    </button>
+    <div class="ctx-sep"></div>
+    <div class="ctx-sub">{t('pack.export')}</div>
+    <button role="menuitem" onclick={() => { sharing = m.inst; menu = null }}>
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
+      {t('share.menu')}
+    </button>
+    <button role="menuitem" onclick={() => { exportInstance(m.inst.id, 'curseforge'); menu = null }}>
+      <span class="ctx-dot cf"></span>
+      {t('pack.exportCf')}
+    </button>
+    <button role="menuitem" onclick={() => { exportInstance(m.inst.id, 'mrpack'); menu = null }}>
+      <span class="ctx-dot mr"></span>
+      {t('pack.exportMr')}
+    </button>
+    <button role="menuitem" onclick={() => { exportInstance(m.inst.id, 'folder'); menu = null }}>
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+      {t('pack.exportFolder')}
     </button>
     <div class="ctx-sep"></div>
     <button role="menuitem" class="danger" onclick={() => remove(m.inst)}>
@@ -182,6 +207,11 @@
   .ctx button.danger, .ctx button.danger svg { color: var(--danger-text); }
   .ctx button.danger:hover { background: rgba(239, 68, 68, 0.12); }
   .ctx-sep { height: 1px; background: var(--border-subtle); margin: 4px 6px; }
+  .ctx-sub { padding: 6px 12px 3px; font-size: 11px; font-weight: 700; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.05em; }
+  .ctx-dot { width: 15px; display: grid; place-items: center; }
+  .ctx-dot::after { content: ''; width: 8px; height: 8px; border-radius: 2px; background: currentColor; }
+  .ctx-dot.cf { color: #f16436; }
+  .ctx-dot.mr { color: #1bd96a; }
   .info { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
   .name { font-weight: 700; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }

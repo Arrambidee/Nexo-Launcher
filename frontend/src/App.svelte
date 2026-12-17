@@ -10,6 +10,7 @@
   import { backOut } from 'svelte/easing'
   import Modal from './components/Modal.svelte'
   import AccountSwitcher from './components/AccountSwitcher.svelte'
+  import TextMenu from './components/TextMenu.svelte'
   import { GetAccount, OpenURL } from '../wailsjs/go/main/App'
   import type { main } from '../wailsjs/go/models'
   import { ui, startEvents, refreshInstances, openInstance, type View } from './lib/state.svelte'
@@ -134,6 +135,8 @@
     </div>
   {/key}
 {/if}
+
+<TextMenu />
 
 <style>
   .shell {

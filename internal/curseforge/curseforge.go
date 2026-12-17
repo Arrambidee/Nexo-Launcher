@@ -27,6 +27,7 @@ const (
 	ClassModpacks     = 4471
 	ClassResourcePack = 12
 	ClassShaders      = 6552
+	ClassDatapacks    = 6945
 )
 
 // Relation types of file dependencies.
@@ -51,6 +52,8 @@ func ClassIDFor(projectType string) int {
 		return ClassResourcePack
 	case "shader":
 		return ClassShaders
+	case "datapack":
+		return ClassDatapacks
 	default:
 		return ClassMods
 	}
@@ -65,6 +68,8 @@ func ProjectTypeFor(classID int) string {
 		return "resourcepack"
 	case ClassShaders:
 		return "shader"
+	case ClassDatapacks:
+		return "datapack"
 	default:
 		return "mod"
 	}
@@ -214,6 +219,8 @@ func classPath(classID int) string {
 		return "texture-packs"
 	case ClassShaders:
 		return "shaders"
+	case ClassDatapacks:
+		return "data-packs"
 	default:
 		return "mc-mods"
 	}

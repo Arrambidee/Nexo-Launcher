@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/Arrambidee/nexo-launcher/internal/launch"
 	"os"
 	"path/filepath"
 	"time"
@@ -61,7 +62,7 @@ func (a *App) PlayInstance(id string) (string, error) {
 	}
 	cfg := a.cfg.Get()
 	if cfg.LaunchMode == config.LaunchDirect && a.canLaunchDirect() {
-		return a.launchDirect(in)
+		return a.launchDirect(in, launch.QuickPlay{})
 	}
 	l, ok := a.findLauncher()
 	if !ok {

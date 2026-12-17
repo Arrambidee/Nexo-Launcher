@@ -141,7 +141,7 @@ func Merge(mr []modrinth.Hit, cf []curseforge.Mod, projectType string) []Result 
 
 	for i, h := range mr {
 		pt := h.ProjectType
-		if pt == "" {
+		if pt == "" || projectType == "datapack" {
 			pt = projectType
 		}
 		r := Result{

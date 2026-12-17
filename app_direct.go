@@ -246,7 +246,7 @@ func (a *App) canLaunchDirect() bool {
 }
 
 // launchDirect prepares everything and starts the game with Nexo's own Java.
-func (a *App) launchDirect(in *instance.Instance) (string, error) {
+func (a *App) launchDirect(in *instance.Instance, qp launch.QuickPlay) (string, error) {
 	return a.runJob(in.ID, "Starting "+in.Name, func(ctx context.Context, progress game.Progress) error {
 		var player launch.Player
 		if s, err := a.session(ctx); err == nil {
@@ -299,7 +299,7 @@ func (a *App) launchDirect(in *instance.Instance) (string, error) {
 		o := launch.Options{
 			Cache: cache, Version: v, GameDir: a.instances.GameDir(in.ID),
 			NativesDir: filepath.Join(a.instances.Dir(in.ID), "natives"), Java: jm.Javaw(v.JavaComponent()),
-			MemoryMB: mem, Player: player, Env: env, AssetsIndex: idx,
+			MemoryMB: mem, Player: player, Env: env, AssetsIndex: idx, QuickPlay: qp,
 		}
 		progress("launch", 0, 0)
 		if err := launch.ExtractNatives(o); err != nil {

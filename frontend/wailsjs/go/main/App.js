@@ -98,8 +98,16 @@ export function InstallContent(arg1) {
   return window['go']['main']['App']['InstallContent'](arg1);
 }
 
+export function InstallDatapack(arg1, arg2, arg3, arg4) {
+  return window['go']['main']['App']['InstallDatapack'](arg1, arg2, arg3, arg4);
+}
+
 export function InstallModpack(arg1) {
   return window['go']['main']['App']['InstallModpack'](arg1);
+}
+
+export function JoinServer(arg1, arg2) {
+  return window['go']['main']['App']['JoinServer'](arg1, arg2);
 }
 
 export function ListAccounts() {
@@ -118,8 +126,16 @@ export function ListLogs(arg1) {
   return window['go']['main']['App']['ListLogs'](arg1);
 }
 
+export function ListServers(arg1) {
+  return window['go']['main']['App']['ListServers'](arg1);
+}
+
 export function ListSkins() {
   return window['go']['main']['App']['ListSkins']();
+}
+
+export function ListWorlds(arg1) {
+  return window['go']['main']['App']['ListWorlds'](arg1);
 }
 
 export function Logout() {
@@ -142,6 +158,10 @@ export function OpenURL(arg1) {
   return window['go']['main']['App']['OpenURL'](arg1);
 }
 
+export function OpenWorldFolder(arg1, arg2) {
+  return window['go']['main']['App']['OpenWorldFolder'](arg1, arg2);
+}
+
 export function PickInstanceIcon(arg1) {
   return window['go']['main']['App']['PickInstanceIcon'](arg1);
 }
@@ -160,6 +180,10 @@ export function PickSkinFile() {
 
 export function PlayInstance(arg1) {
   return window['go']['main']['App']['PlayInstance'](arg1);
+}
+
+export function PlayWorld(arg1, arg2) {
+  return window['go']['main']['App']['PlayWorld'](arg1, arg2);
 }
 
 export function PrepareInstance(arg1) {
@@ -192,6 +216,10 @@ export function RemoveAccount(arg1) {
 
 export function RemoveContent(arg1, arg2, arg3) {
   return window['go']['main']['App']['RemoveContent'](arg1, arg2, arg3);
+}
+
+export function RemoveDatapack(arg1, arg2, arg3) {
+  return window['go']['main']['App']['RemoveDatapack'](arg1, arg2, arg3);
 }
 
 export function ResetInstanceIcon(arg1) {

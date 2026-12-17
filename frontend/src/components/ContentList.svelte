@@ -9,6 +9,7 @@
   import SourceBadge from './SourceBadge.svelte'
   import LogsView from './LogsView.svelte'
   import ConsoleView from './ConsoleView.svelte'
+  import WorldsView from './WorldsView.svelte'
 
   let {
     inst,
@@ -31,7 +32,7 @@
 
   const tabs = ['mod', 'resourcepack', 'shader'] as const
   const running = $derived(ui.running.includes(inst.id))
-  const isLogs = $derived(tab === 'logs' || tab === 'console')
+  const isLogs = $derived(tab === 'logs' || tab === 'console' || tab === 'worlds')
   let filter = $state('')
   let busy = $state(false)
   let dragging = $state(false)
@@ -110,6 +111,10 @@
         {t(`browse.type.${ty}` as StringKey)} <span class="n">{count(ty)}</span>
       </button>
     {/each}
+    <button class="tab" class:active={tab === 'worlds'} onclick={() => (tab = 'worlds')}>
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.3 3 14.7 0 18M12 3c-3 3.3-3 14.7 0 18" /></svg>
+      {t('worlds.tab')}
+    </button>
     <button class="tab" class:active={tab === 'console'} onclick={() => (tab = 'console')}>
       <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM8 10l3 2-3 2M13 15h3" /></svg>
       {t('console.tab')}
@@ -152,7 +157,9 @@
   </div>
 {/if}
 
-{#if tab === 'console'}
+{#if tab === 'worlds'}
+  <WorldsView {inst} />
+{:else if tab === 'console'}
   <ConsoleView {inst} />
 {:else if tab === 'logs'}
   <LogsView {inst} />

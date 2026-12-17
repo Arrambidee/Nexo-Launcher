@@ -7,6 +7,7 @@ import {gamelogs} from '../models';
 import {modpack} from '../models';
 import {config} from '../models';
 import {loader} from '../models';
+import {worlds} from '../models';
 import {search} from '../models';
 import {auth} from '../models';
 
@@ -58,7 +59,11 @@ export function ImportPack(arg1:string,arg2:string):Promise<instance.Instance>;
 
 export function InstallContent(arg1:main.InstallRequest):Promise<content.Result>;
 
+export function InstallDatapack(arg1:string,arg2:string,arg3:string,arg4:string):Promise<content.Datapack>;
+
 export function InstallModpack(arg1:main.PackRequest):Promise<instance.Instance>;
+
+export function JoinServer(arg1:string,arg2:string):Promise<string>;
 
 export function ListAccounts():Promise<Array<main.AccountSummary>>;
 
@@ -68,7 +73,11 @@ export function ListInstances():Promise<Array<instance.Instance>>;
 
 export function ListLogs(arg1:string):Promise<Array<gamelogs.File>>;
 
+export function ListServers(arg1:string):Promise<Array<worlds.Server>>;
+
 export function ListSkins():Promise<Array<main.SkinEntry>>;
+
+export function ListWorlds(arg1:string):Promise<Array<worlds.World>>;
 
 export function Logout():Promise<void>;
 
@@ -80,6 +89,8 @@ export function OpenLogsFolder(arg1:string,arg2:boolean):Promise<void>;
 
 export function OpenURL(arg1:string):Promise<void>;
 
+export function OpenWorldFolder(arg1:string,arg2:string):Promise<void>;
+
 export function PickInstanceIcon(arg1:string):Promise<instance.Instance>;
 
 export function PickPackFile():Promise<string>;
@@ -89,6 +100,8 @@ export function PickPackFolder():Promise<string>;
 export function PickSkinFile():Promise<string>;
 
 export function PlayInstance(arg1:string):Promise<string>;
+
+export function PlayWorld(arg1:string,arg2:string):Promise<string>;
 
 export function PrepareInstance(arg1:string):Promise<string>;
 
@@ -105,6 +118,8 @@ export function RefreshProfile():Promise<main.AccountInfo>;
 export function RemoveAccount(arg1:string):Promise<void>;
 
 export function RemoveContent(arg1:string,arg2:string,arg3:string):Promise<instance.Instance>;
+
+export function RemoveDatapack(arg1:string,arg2:string,arg3:string):Promise<void>;
 
 export function ResetInstanceIcon(arg1:string):Promise<instance.Instance>;
 

@@ -4,11 +4,12 @@
   import { compact, loaderLabel } from '../lib/format'
   import { ui, refreshInstances, toast, openInstance } from '../lib/state.svelte'
   import Modal from '../components/Modal.svelte'
+  import { appendPage } from '../lib/merge'
   import SourceBadge from '../components/SourceBadge.svelte'
-  import { GetMinecraftVersions, InstallContent, InstallModpack, OpenURL, Search } from '../../wailsjs/go/main/App'
-  import type { content, main, search } from '../../wailsjs/go/models'
+  import { GetMinecraftVersions, InstallContent, InstallDatapack, InstallModpack, ListWorlds, OpenURL, Search } from '../../wailsjs/go/main/App'
+  import type { content, main, search, worlds } from '../../wailsjs/go/models'
 
-  const types = ['mod', 'modpack', 'resourcepack', 'shader'] as const
+  const types = ['mod', 'modpack', 'resourcepack', 'shader', 'datapack'] as const
   const loaders = ['fabric', 'forge', 'neoforge', 'quilt']
 
   let text = $state('')
@@ -32,6 +33,25 @@
 
   const target = $derived(ui.instances.find((i) => i.id === ui.selected))
   const isPack = $derived(projectType === 'modpack')
+  const isDatapack = $derived(projectType === 'datapack')
+
+  // Data packs go into one world of the target instance.
+  let worldList: worlds.World[] = $state([])
+  let world = $state('')
+  const currentWorld = $derived(worldList.find((w) => w.folder === world))
+
+  async function loadWorlds() {
+    if (!target || !isDatapack) {
+      worldList = []
+      return
+    }
+    try {
+      worldList = (await ListWorlds(target.id)) ?? []
+    } catch {
+      worldList = []
+    }
+    if (!worldList.some((w) => w.folder === world)) world = worldList[0]?.folder ?? ''
+  }
 
   async function loadVersions() {
     try {
@@ -59,7 +79,7 @@
     try {
       const resp = await Search({ text, projectType, gameVersion, loader, page } as search.Query)
       if (mine !== seq) return
-      results = reset ? resp.results ?? [] : [...results, ...(resp.results ?? [])]
+      results = reset ? appendPage([], resp.results ?? []) : appendPage(results, resp.results ?? [])
       hasMore = resp.hasMore
       mrError = resp.modrinthError ?? ''
       cfError = resp.curseforgeError ?? ''
@@ -87,6 +107,13 @@
 
   function installedFrom(r: search.Result): boolean {
     if (!target) return false
+    if (isDatapack) {
+      return (currentWorld?.datapacks ?? []).some(
+        (d) =>
+          (r.modrinth && d.source === 'modrinth' && d.projectId === r.modrinth.id) ||
+          (r.curseforge && d.source === 'curseforge' && d.projectId === r.curseforge.id),
+      )
+    }
     return (target.content ?? []).some(
       (c) =>
         (r.modrinth && c.source === 'modrinth' && c.projectId === r.modrinth.id) ||
@@ -133,6 +160,7 @@
       toast(t('browse.needTarget'), 'err')
       return
     }
+    if (isDatapack) return installDatapack(r)
     installing[r.key] = true
     try {
       const res = await bestSource(r, (source, projectId) =>
@@ -143,6 +171,26 @@
       if (res.installed.length > 0) toast(t('browse.installed', { n: res.installed.length }), 'ok')
       else if (res.skipped.length > 0) toast(t('browse.alreadyInstalled'), 'info')
       if (res.manual.length > 0) manual = res.manual
+    } catch (e) {
+      toast(String(e), 'err')
+    } finally {
+      installing[r.key] = false
+    }
+  }
+
+  async function installDatapack(r: search.Result) {
+    if (!target || !currentWorld) {
+      toast(t('browse.pickWorld'), 'err')
+      return
+    }
+    const w = currentWorld
+    installing[r.key] = true
+    try {
+      const d = await bestSource(r, (source, projectId) => InstallDatapack(target.id, w.folder, source, projectId))
+      if (!d) return
+      if (d.manual) manual = [d.manual]
+      else toast(t('browse.datapackDone', { name: d.title, world: w.name }), 'ok')
+      await loadWorlds()
     } catch (e) {
       toast(String(e), 'err')
     } finally {
@@ -168,6 +216,7 @@
 
   function onTargetChange() {
     applyTarget()
+    loadWorlds()
     run()
   }
 
@@ -180,8 +229,13 @@
       text = ui.browseQuery
       ui.browseQuery = ''
     }
+    if (ui.browseWorld) {
+      world = ui.browseWorld
+      ui.browseWorld = ''
+    }
     await loadVersions()
     applyTarget()
+    loadWorlds()
     run()
   })
 </script>
@@ -198,7 +252,7 @@
     {/if}
     <div class="seg">
       {#each types as ty}
-        <button class="seg-item" class:active={projectType === ty} onclick={() => { projectType = ty; applyTarget(); run() }}>
+        <button class="seg-item" class:active={projectType === ty} onclick={() => { projectType = ty; applyTarget(); loadWorlds(); run() }}>
           {t(`browse.type.${ty}` as StringKey)}
         </button>
       {/each}
@@ -222,6 +276,16 @@
             {/each}
           </select>
         </div>
+        {#if isDatapack && target && worldList.length > 0}
+          <div class="fgroup">
+            <div class="label">{t('browse.world')}</div>
+            <select class="input sel" bind:value={world}>
+              {#each worldList as w (w.folder)}
+                <option value={w.folder}>{w.name}</option>
+              {/each}
+            </select>
+          </div>
+        {/if}
       {/if}
 
       <div class="fgroup">
@@ -239,7 +303,7 @@
         </label>
       </div>
 
-      {#if projectType !== 'resourcepack' && projectType !== 'shader'}
+      {#if projectType !== 'resourcepack' && projectType !== 'shader' && projectType !== 'datapack'}
         <div class="fgroup">
           <div class="label">{t('browse.loader')}</div>
           {#each ['', ...loaders] as l}
@@ -260,6 +324,8 @@
     <div class="results">
       {#if cfOff}<div class="notice">{t('browse.cfOff')}</div>{/if}
       {#if isPack}<div class="notice">{t('browse.packHint')}</div>{/if}
+      {#if isDatapack && !target}<div class="notice">{t('browse.pickWorld')}</div>{/if}
+      {#if isDatapack && target && worldList.length === 0}<div class="notice">{t('browse.noWorlds')}</div>{/if}
       {#if mrError}<div class="notice err">{t('browse.mrError', { msg: mrError })}</div>{/if}
       {#if cfError}<div class="notice err">{t('browse.cfError', { msg: cfError })}</div>{/if}
 
@@ -299,7 +365,7 @@
             {:else if installedFrom(r)}
               <span class="tag ok">✓ {t('browse.alreadyInstalled')}</span>
             {:else}
-              <button class="btn primary" onclick={() => install(r)} disabled={!target} title={target ? '' : t('browse.needTarget')}>{t('browse.install')}</button>
+              <button class="btn primary" onclick={() => install(r)} disabled={!target || (isDatapack && !currentWorld)} title={target ? '' : t('browse.needTarget')}>{t('browse.install')}</button>
             {/if}
           </div>
         </article>

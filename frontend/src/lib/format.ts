@@ -24,3 +24,15 @@ export function loaderLabel(l: string): string {
     default: return l.charAt(0).toUpperCase() + l.slice(1)
   }
 }
+
+/** "2 days ago" / "hace 2 días" in the app's language. */
+export function ago(ms: number, lang: string): string {
+  if (!ms) return ''
+  const s = (ms - Date.now()) / 1000
+  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' })
+  const steps: [Intl.RelativeTimeFormatUnit, number][] = [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]]
+  for (const [unit, size] of steps) {
+    if (Math.abs(s) >= size) return rtf.format(Math.round(s / size), unit)
+  }
+  return rtf.format(0, 'minute')
+}

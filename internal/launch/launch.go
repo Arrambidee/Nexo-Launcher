@@ -47,6 +47,7 @@ type Options struct {
 	Player      Player
 	Env         minecraft.Env
 	AssetsIndex *minecraft.AssetIndex // for legacy virtual assets (may be nil)
+	QuickPlay   QuickPlay             // optional: go straight into a world or server
 }
 
 var placeholder = regexp.MustCompile(`\$\{([a-zA-Z0-9_]+)\}`)
@@ -103,7 +104,11 @@ func Command(o Options) ([]string, error) {
 		return nil, errors.New("version has no main class")
 	}
 	if o.Env.Features == nil {
-		o.Env.Features = map[string]bool{} // no demo, no custom resolution, no quick play
+		o.Env.Features = map[string]bool{} // no demo, no custom resolution
+	}
+	extra, err := quickPlay(o)
+	if err != nil {
+		return nil, err
 	}
 	assetsRoot := o.Cache.Assets()
 	assetsID := v.Assets
@@ -118,26 +123,28 @@ func Command(o Options) ([]string, error) {
 	}
 	cp := Classpath(o)
 	vars := map[string]string{
-		"auth_player_name":    o.Player.Name,
-		"auth_uuid":           o.Player.UUID,
-		"auth_access_token":   o.Player.AccessToken,
-		"auth_session":        o.Player.AccessToken,
-		"auth_xuid":           o.Player.XUID,
-		"clientid":            "",
-		"user_type":           o.Player.UserType,
-		"user_properties":     "{}",
-		"version_name":        v.ID,
-		"version_type":        nonEmpty(v.Type, "release"),
-		"game_directory":      o.GameDir,
-		"assets_root":         assetsRoot,
-		"game_assets":         gameAssets,
-		"assets_index_name":   assetsID,
-		"natives_directory":   o.NativesDir,
-		"library_directory":   o.Cache.Libraries(),
-		"classpath_separator": string(os.PathListSeparator),
-		"classpath":           strings.Join(cp, string(os.PathListSeparator)),
-		"launcher_name":       "Nexo",
-		"launcher_version":    config.AppVersion,
+		"quickPlaySingleplayer": o.QuickPlay.World,
+		"quickPlayMultiplayer":  o.QuickPlay.Server,
+		"auth_player_name":      o.Player.Name,
+		"auth_uuid":             o.Player.UUID,
+		"auth_access_token":     o.Player.AccessToken,
+		"auth_session":          o.Player.AccessToken,
+		"auth_xuid":             o.Player.XUID,
+		"clientid":              "",
+		"user_type":             o.Player.UserType,
+		"user_properties":       "{}",
+		"version_name":          v.ID,
+		"version_type":          nonEmpty(v.Type, "release"),
+		"game_directory":        o.GameDir,
+		"assets_root":           assetsRoot,
+		"game_assets":           gameAssets,
+		"assets_index_name":     assetsID,
+		"natives_directory":     o.NativesDir,
+		"library_directory":     o.Cache.Libraries(),
+		"classpath_separator":   string(os.PathListSeparator),
+		"classpath":             strings.Join(cp, string(os.PathListSeparator)),
+		"launcher_name":         "Nexo",
+		"launcher_version":      config.AppVersion,
 	}
 	mem := o.MemoryMB
 	if mem <= 0 {
@@ -163,6 +170,7 @@ func Command(o Options) ([]string, error) {
 			args = append(args, substitute(a, vars))
 		}
 	}
+	args = append(args, extra...)
 	return args, nil
 }
 
