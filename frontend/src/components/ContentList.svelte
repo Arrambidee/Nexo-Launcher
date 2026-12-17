@@ -48,6 +48,9 @@
     s === 'all' ? true : s === 'update' ? !!updateFor(c) : c.side === s
   const showCount = (s: Show) => inTab.filter((c) => matches(c, s)).length
   const chips = $derived(tab === 'mod' ? (['all', 'update', 'client', 'server', 'both'] as Show[]) : (['all', 'update'] as Show[]))
+  let filterOpen = $state(false)
+  let sortDesc = $state(false)
+  const isMods = $derived(tab === 'mod')
   $effect(() => {
     tab
     show = 'all'
@@ -57,7 +60,7 @@
     inTab
       .filter((c) => matches(c, show))
       .filter((c) => !filter || c.title.toLowerCase().includes(filter.toLowerCase()) || c.fileName.toLowerCase().includes(filter.toLowerCase()))
-      .sort((a, b) => a.title.localeCompare(b.title)),
+      .sort((a, b) => (sortDesc ? -1 : 1) * a.title.localeCompare(b.title)),
   )
 
   async function run(fn: () => Promise<unknown>) {
@@ -119,7 +122,7 @@
   onDestroy(() => OnFileDropOff())
 </script>
 
-<svelte:window ondragenter={() => (dragging = true)} ondragleave={(e) => { if (!e.relatedTarget) dragging = false }} />
+<svelte:window onclick={() => (filterOpen = false)} onkeydown={(e) => { if (e.key === 'Escape') filterOpen = false }} ondragenter={() => (dragging = true)} ondragleave={(e) => { if (!e.relatedTarget) dragging = false }} />
 
 <div class="bar">
   <div class="tabs">
@@ -148,13 +151,40 @@
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3a7 7 0 1 1 0 14a7 7 0 0 1 0-14zM15.5 15.5L21 21" /></svg>
       <input class="input" placeholder={t('content.filter')} bind:value={filter} />
     </div>
+    <div class="filter-wrap">
+      <button class="icon-tool" class:on={show !== 'all'} class:open={filterOpen} onclick={(e) => { e.stopPropagation(); filterOpen = !filterOpen }} data-tip={filterOpen ? undefined : t('content.filterBy')} aria-label={t('content.filterBy')}>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z" /></svg>
+        {#if show !== 'all'}<span class="tool-dot"></span>{/if}
+      </button>
+      {#if filterOpen}
+        <div class="fmenu pop" role="menu">
+          {#each chips as s}
+            <button role="menuitemradio" aria-checked={show === s} class:active={show === s} onclick={() => { show = s; filterOpen = false }}>
+              <span class="fm-ico {s}">
+                {#if s === 'all'}
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+                {:else if s === 'update'}
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+                {:else}
+                  {@render sideIcon(s)}
+                {/if}
+              </span>
+              <span class="fm-label">{t(`content.show.${s}` as StringKey)}</span>
+              <span class="fm-n mono">{showCount(s)}</span>
+              <span class="fm-check">{show === s ? '✓' : ''}</span>
+            </button>
+          {/each}
+        </div>
+      {/if}
+    </div>
     {#if manualCount > 0}
       <button class="btn" onclick={identify} disabled={busy} title={t('content.identifyHint')}>{t('content.identify', { n: manualCount })}</button>
     {/if}
     {#if pending.length > 1 && !jobBusy}
-      <button class="btn" onclick={() => onupdate?.(pending)}>
+      <button class="btn upd-all" onclick={() => onupdate?.(pending)}>
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" /></svg>
-        {t('updates.all', { n: pending.length })}
+        {t('updates.allShort')}
+        <span class="badge mono">{pending.length}</span>
       </button>
     {/if}
     {#if onadd}
@@ -163,18 +193,6 @@
   </div>
   {/if}
 </div>
-
-{#if !isLogs && chips.length > 1}
-  <div class="chips">
-    {#each chips as s}
-      <button class="chip" class:active={show === s} onclick={() => (show = s)}>
-        {#if s !== 'all' && s !== 'update'}{@render sideIcon(s)}{/if}
-        {t(`content.show.${s}` as StringKey)}
-        <span class="n">{showCount(s)}</span>
-      </button>
-    {/each}
-  </div>
-{/if}
 
 {#snippet sideIcon(side: string)}
   {#if side === 'client'}
@@ -211,7 +229,16 @@
     <p>{t('instances.noContent')}</p>
   </div>
 {:else}
-  <div class="list" class:busy>
+  <div class="list" class:busy class:mods={isMods}>
+    <div class="head-row">
+      <button class="sort" onclick={() => (sortDesc = !sortDesc)}>
+        {t('content.col.name')} <span class="arrow">{sortDesc ? '▼' : '▲'}</span>
+      </button>
+      <span class="col-action">{t('content.col.action')}</span>
+      {#if isMods}<span class="col-env">{t('content.col.env')}</span>{/if}
+      <span class="col-active">{t('content.col.active')}</span>
+      <span></span>
+    </div>
     {#each items as c, idx (c.type + c.fileName)}
       <div class="row rise" style="--i:{idx}" class:off={!c.enabled}>
         <div class="main-wrap">
@@ -220,9 +247,6 @@
             <div class="title">
               {#if c.pageUrl}<a class="tname" href={c.pageUrl} onclick={(e) => open(c.pageUrl!, e)}>{c.title}</a>{:else}<span class="tname">{c.title}</span>{/if}
               <SourceBadge source={c.source} size={14} labeled />
-              {#if c.type === 'mod' && (c.side === 'client' || c.side === 'server' || c.side === 'both')}
-                <span class="side {c.side}" data-tip={t(`content.side.${c.side}` as StringKey)}>{@render sideIcon(c.side)}</span>
-              {/if}
               {#if c.dependency}<span class="dep">{t('instances.dependency')}</span>{/if}
             </div>
             <div class="sub">
@@ -234,8 +258,8 @@
             </div>
           </div>
         </div>
-        <div class="row-actions">
-          {#if updateFor(c) && !jobBusy}
+        <div class="cell-action">
+  {#if updateFor(c) && !jobBusy}
             {@const u = updateFor(c)}
             {#if u.allowed}
               <button class="btn small primary upd" onclick={() => onupdate?.([u])} title={t('updates.versionHint', { from: u.fromVersion || '?', to: u.toVersion })}>↑ {t('updates.one')}</button>
@@ -243,13 +267,24 @@
               <a class="btn small upd" href={u.pageUrl} onclick={(e) => open(u.pageUrl, e)} title={t('updates.manualHint')}>{t('updates.getManual')}</a>
             {/if}
           {/if}
-          <button class="switch" class:on={c.enabled} onclick={() => toggle(c)} aria-label={c.enabled ? t('content.disable') : t('content.enable')} title={c.enabled ? t('content.disable') : t('content.enable')}>
+        </div>
+        {#if isMods}
+          <div class="cell-env">
+            {#if c.side === 'client' || c.side === 'server' || c.side === 'both'}
+              <span class="side {c.side}" data-tip={t(`content.side.${c.side}` as StringKey)}>{@render sideIcon(c.side)}</span>
+            {:else}
+              <span class="side none" data-tip={t('content.side.unknown')}>–</span>
+            {/if}
+          </div>
+        {/if}
+        <div class="cell-active">
+            <button class="switch" class:on={c.enabled} onclick={() => toggle(c)} aria-label={c.enabled ? t('content.disable') : t('content.enable')} title={c.enabled ? t('content.disable') : t('content.enable')}>
             <span></span>
           </button>
+        </div>
           <button class="icon-btn" onclick={() => remove(c)} title={t('content.remove')} aria-label={t('content.remove')}>
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>
           </button>
-        </div>
       </div>
     {/each}
   </div>
@@ -263,14 +298,6 @@
     padding-bottom: 12px; border-bottom: 1px solid var(--border-default); margin-bottom: 14px;
   }
   .tabs { display: flex; gap: 8px; }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: -4px 0 12px; }
-  .chip {
-    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; cursor: pointer; font-size: 12px; font-weight: 600;
-    background: transparent; border: 1px solid var(--border-default); color: var(--text-dim);
-  }
-  .chip:hover:not(.active) { color: var(--text); border-color: var(--border-strong, rgba(255, 255, 255, 0.2)); }
-  .chip.active { background: rgba(124, 92, 255, 0.16); border-color: rgba(124, 92, 255, 0.55); color: var(--text); }
-  .chip .n { font-family: var(--font-mono); font-size: 11px; color: var(--text-faint); }
   .side { display: inline-grid; place-items: center; width: 22px; height: 20px; border-radius: 6px; }
   .side.client { color: #60a5fa; background: rgba(96, 165, 250, 0.12); }
   .side.server { color: #f59e0b; background: rgba(245, 158, 11, 0.12); }
@@ -302,8 +329,11 @@
 
   .list { display: flex; flex-direction: column; gap: 8px; }
   .list.busy { opacity: 0.7; pointer-events: none; }
+  .row, .head-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) 118px 58px 30px; align-items: center; gap: 14px;
+  }
+  .list.mods .row, .list.mods .head-row { grid-template-columns: minmax(0, 1fr) 118px 48px 58px 30px; }
   .row {
-    display: flex; justify-content: space-between; align-items: center; gap: 14px;
     padding: 12px 16px; border-radius: var(--radius);
     background: var(--bg-surface); border: 1px solid var(--border-subtle);
     transition: background 150ms, opacity 250ms;
@@ -323,7 +353,30 @@
   .author:hover { color: var(--brand-hover); }
   .dot { color: var(--text-faint); }
   .file { font-size: 11px; color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .row-actions { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+  .cell-action { display: flex; justify-content: flex-end; }
+  .cell-env, .cell-active { display: flex; justify-content: center; }
+  .head-row { padding: 0 16px 2px; font-size: 11px; font-weight: 700; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.05em; }
+  .head-row .col-action { text-align: right; }
+  .head-row .col-env, .head-row .col-active { text-align: center; }
+  .sort { justify-self: start; display: inline-flex; gap: 6px; align-items: center; background: none; border: none; padding: 0; cursor: pointer; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; }
+  .sort:hover { color: var(--text); }
+  .sort .arrow { font-size: 8px; }
+  .side.none { color: var(--text-faint); background: none; font-size: 12px; }
+  .filter-wrap { position: relative; }
+  .icon-tool { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--radius-sm); background: var(--bg-surface); border: 1px solid var(--border-default); color: var(--text-dim); cursor: pointer; }
+  .icon-tool:hover, .icon-tool.open { color: var(--text); background: var(--bg-surface-hover); }
+  .icon-tool.on { color: var(--brand-light, #a78bfa); border-color: rgba(124, 92, 255, 0.55); }
+  .tool-dot { position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+  .fmenu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; min-width: 230px; display: flex; flex-direction: column; padding: 5px; background: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: var(--radius); box-shadow: var(--shadow-toast); }
+  .fmenu button { display: grid; grid-template-columns: 22px 1fr auto 14px; align-items: center; gap: 8px; background: none; border: none; padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; color: var(--text); text-align: left; }
+  .fmenu button:hover { background: var(--bg-surface-hover); }
+  .fmenu button.active { background: rgba(124, 92, 255, 0.14); }
+  .fm-ico { display: grid; place-items: center; color: var(--text-dim); }
+  .fm-ico.client { color: #60a5fa; } .fm-ico.server { color: #f59e0b; } .fm-ico.both { color: #a78bfa; } .fm-ico.update { color: var(--success); }
+  .fm-n { font-size: 11px; color: var(--text-faint); }
+  .fm-check { color: var(--brand-light, #a78bfa); font-size: 12px; }
+  .upd-all { position: relative; }
+  .badge { position: absolute; top: -8px; right: -8px; min-width: 20px; height: 20px; padding: 0 6px; display: grid; place-items: center; border-radius: 999px; background: var(--brand); color: #fff; font-size: 11px; font-weight: 700; box-shadow: 0 0 0 2px var(--bg-app, #0c0e14); }
 
   .switch {
     width: 38px; height: 22px; border-radius: 999px; border: 1px solid var(--border-default);
