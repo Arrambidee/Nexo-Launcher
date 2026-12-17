@@ -3,7 +3,7 @@
   import { t, type StringKey } from '../lib/i18n'
   import { bytes } from '../lib/format'
   import { refreshInstances, toast, ask, ui } from '../lib/state.svelte'
-  import { AddContentFiles, IdentifyContent, OpenURL, RemoveContent, SetContentEnabled, SyncInstance } from '../../wailsjs/go/main/App'
+  import { AddContentFiles, DetectSides, IdentifyContent, OpenURL, RemoveContent, SetContentEnabled, SyncInstance } from '../../wailsjs/go/main/App'
   import { OnFileDrop, OnFileDropOff } from '../../wailsjs/runtime/runtime'
   import type { content, instance } from '../../wailsjs/go/models'
   import SourceBadge from './SourceBadge.svelte'
@@ -40,9 +40,22 @@
   const all = $derived(inst.content ?? [])
   const count = (ty: string) => all.filter((c) => c.type === ty).length
   const manualCount = $derived(all.filter((c) => c.source === 'manual').length)
+  /** Quick filter chips above the list. */
+  type Show = 'all' | 'update' | 'client' | 'server' | 'both'
+  let show: Show = $state('all')
+  const inTab = $derived(all.filter((c) => c.type === tab))
+  const matches = (c: instance.Content, s: Show) =>
+    s === 'all' ? true : s === 'update' ? !!updateFor(c) : c.side === s
+  const showCount = (s: Show) => inTab.filter((c) => matches(c, s)).length
+  const chips = $derived(tab === 'mod' ? (['all', 'update', 'client', 'server', 'both'] as Show[]) : (['all', 'update'] as Show[]))
+  $effect(() => {
+    tab
+    show = 'all'
+  })
+
   const items = $derived(
-    all
-      .filter((c) => c.type === tab)
+    inTab
+      .filter((c) => matches(c, show))
       .filter((c) => !filter || c.title.toLowerCase().includes(filter.toLowerCase()) || c.fileName.toLowerCase().includes(filter.toLowerCase()))
       .sort((a, b) => a.title.localeCompare(b.title)),
   )
@@ -89,7 +102,11 @@
   }
 
   onMount(() => {
-    SyncInstance(inst.id).then(refreshInstances).catch(() => {})
+    SyncInstance(inst.id)
+      .then(refreshInstances)
+      .then(() => DetectSides(inst.id))
+      .then(refreshInstances)
+      .catch(() => {})
     OnFileDrop((_x: number, _y: number, paths: string[]) => {
       dragging = false
       run(async () => {
@@ -147,6 +164,28 @@
   {/if}
 </div>
 
+{#if !isLogs && chips.length > 1}
+  <div class="chips">
+    {#each chips as s}
+      <button class="chip" class:active={show === s} onclick={() => (show = s)}>
+        {#if s !== 'all' && s !== 'update'}{@render sideIcon(s)}{/if}
+        {t(`content.show.${s}` as StringKey)}
+        <span class="n">{showCount(s)}</span>
+      </button>
+    {/each}
+  </div>
+{/if}
+
+{#snippet sideIcon(side: string)}
+  {#if side === 'client'}
+    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
+  {:else if side === 'server'}
+    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="7" rx="1.5" /><rect x="4" y="14" width="16" height="7" rx="1.5" /><path d="M8 6.5h.01M8 17.5h.01" /></svg>
+  {:else}
+    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="12" height="9" rx="1.5" /><path d="M5 17h6M8 13v4" /><rect x="16" y="5" width="6" height="15" rx="1" /><path d="M19 9h.01M19 13h.01" /></svg>
+  {/if}
+{/snippet}
+
 {#if dragging}
   <!-- Only shows up while files are dragged over Nexo. -->
   <div class="drop-overlay">
@@ -163,6 +202,10 @@
   <ConsoleView {inst} />
 {:else if tab === 'logs'}
   <LogsView {inst} />
+{:else if items.length === 0 && show !== 'all'}
+  <div class="card empty-state">
+    <p>{t('content.noMatch')}</p>
+  </div>
 {:else if items.length === 0}
   <div class="card empty-state">
     <p>{t('instances.noContent')}</p>
@@ -177,6 +220,9 @@
             <div class="title">
               {#if c.pageUrl}<a class="tname" href={c.pageUrl} onclick={(e) => open(c.pageUrl!, e)}>{c.title}</a>{:else}<span class="tname">{c.title}</span>{/if}
               <SourceBadge source={c.source} size={14} labeled />
+              {#if c.type === 'mod' && (c.side === 'client' || c.side === 'server' || c.side === 'both')}
+                <span class="side {c.side}" data-tip={t(`content.side.${c.side}` as StringKey)}>{@render sideIcon(c.side)}</span>
+              {/if}
               {#if c.dependency}<span class="dep">{t('instances.dependency')}</span>{/if}
             </div>
             <div class="sub">
@@ -217,6 +263,18 @@
     padding-bottom: 12px; border-bottom: 1px solid var(--border-default); margin-bottom: 14px;
   }
   .tabs { display: flex; gap: 8px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: -4px 0 12px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; cursor: pointer; font-size: 12px; font-weight: 600;
+    background: transparent; border: 1px solid var(--border-default); color: var(--text-dim);
+  }
+  .chip:hover:not(.active) { color: var(--text); border-color: var(--border-strong, rgba(255, 255, 255, 0.2)); }
+  .chip.active { background: rgba(124, 92, 255, 0.16); border-color: rgba(124, 92, 255, 0.55); color: var(--text); }
+  .chip .n { font-family: var(--font-mono); font-size: 11px; color: var(--text-faint); }
+  .side { display: inline-grid; place-items: center; width: 22px; height: 20px; border-radius: 6px; }
+  .side.client { color: #60a5fa; background: rgba(96, 165, 250, 0.12); }
+  .side.server { color: #f59e0b; background: rgba(245, 158, 11, 0.12); }
+  .side.both { color: #a78bfa; background: rgba(167, 139, 250, 0.14); }
   .tab {
     display: flex; align-items: center; gap: 8px; padding: 8px 14px; border: none; border-radius: var(--radius-sm);
     background: none; color: var(--text-dim); font-size: 13px; font-weight: 600; cursor: pointer;

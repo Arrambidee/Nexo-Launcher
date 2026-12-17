@@ -174,7 +174,7 @@ func (in *Installer) modrinth(ctx context.Context, projectID, versionID string, 
 		FileName: f.Filename, Type: ctype, Source: instance.SourceModrinth, ProjectID: p.ID,
 		VersionID: v.ID, VersionNumber: v.VersionNumber, Title: p.Title, Author: author,
 		PageURL: pageURL, IconURL: p.IconURL, SHA1: f.Hashes["sha1"], Enabled: true, Dependency: dep,
-		Size: f.Size, DownloadURL: f.URL,
+		Size: f.Size, DownloadURL: f.URL, Side: modSide(ctype, SideFromModrinth(p.ClientSide, p.ServerSide)),
 	})
 
 	for _, d := range v.Dependencies {
@@ -299,7 +299,7 @@ func (in *Installer) curseforge(ctx context.Context, modID, fileID int, dep bool
 		FileName: f.FileName, Type: ctype, Source: instance.SourceCurseForge, ProjectID: strconv.Itoa(m.ID),
 		VersionID: strconv.Itoa(f.ID), VersionNumber: f.DisplayName, Title: m.Name, Author: m.AuthorNames(),
 		PageURL: m.PageURL(), IconURL: m.IconURL(), SHA1: f.SHA1(), Enabled: true, Dependency: dep,
-		Size: f.FileLength, DownloadURL: f.DownloadURL,
+		Size: f.FileLength, DownloadURL: f.DownloadURL, Side: modSide(ctype, SideFromCurseForge(f.GameVersions)),
 	})
 	for _, d := range f.Dependencies {
 		if d.RelationType != curseforge.RelRequiredDependency {

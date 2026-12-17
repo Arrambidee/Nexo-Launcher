@@ -122,6 +122,8 @@ type Project struct {
 	Team         string   `json:"team"`
 	Loaders      []string `json:"loaders"`
 	GameVersions []string `json:"game_versions"`
+	ClientSide   string   `json:"client_side"` // required, optional or unsupported
+	ServerSide   string   `json:"server_side"`
 }
 
 // GetProject fetches a project by id or slug.

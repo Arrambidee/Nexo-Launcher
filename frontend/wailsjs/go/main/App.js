@@ -38,6 +38,10 @@ export function DeleteSkin(arg1) {
   return window['go']['main']['App']['DeleteSkin'](arg1);
 }
 
+export function DetectSides(arg1) {
+  return window['go']['main']['App']['DetectSides'](arg1);
+}
+
 export function DiagnoseLog(arg1, arg2) {
   return window['go']['main']['App']['DiagnoseLog'](arg1, arg2);
 }

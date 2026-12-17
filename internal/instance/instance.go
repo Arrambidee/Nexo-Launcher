@@ -44,6 +44,7 @@ type Content struct {
 	Dependency    bool   `json:"dependency,omitempty"` // installed as a required dependency
 	Size          int64  `json:"size,omitempty"`
 	DownloadURL   string `json:"downloadUrl,omitempty"`
+	Side          string `json:"side,omitempty"` // mods: client, server, both or unknown ("" = not checked yet)
 }
 
 // Folder is the game subfolder for a content type.

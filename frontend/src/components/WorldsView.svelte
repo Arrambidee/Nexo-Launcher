@@ -12,7 +12,6 @@
   let list: worlds.World[] = $state([])
   let servers: worlds.Server[] = $state([])
   let loaded = $state(false)
-  let address = $state('')
   /** World whose data packs are unfolded. */
   let open: string = $state('')
 
@@ -77,17 +76,12 @@
 </script>
 
 <div class="wrap">
-  <section class="card server">
-    <div class="head">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="7" rx="2" /><rect x="3" y="13" width="18" height="7" rx="2" /><path d="M7 7.5h.01M7 16.5h.01" /></svg>
-      <h3>{t('worlds.server')}</h3>
-    </div>
-    <form class="join" onsubmit={(e) => { e.preventDefault(); join(address) }}>
-      <input class="input mono" placeholder={t('worlds.serverPlaceholder')} bind:value={address} spellcheck="false" />
-      <button class="btn primary" type="submit" disabled={busy || playing || !address.trim()}>{t('worlds.join')}</button>
-    </form>
-    {#if servers.length > 0}
-      <div class="label">{t('worlds.saved')}</div>
+  {#if servers.length > 0}
+    <section class="card server">
+      <div class="head">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="7" rx="2" /><rect x="3" y="13" width="18" height="7" rx="2" /><path d="M7 7.5h.01M7 16.5h.01" /></svg>
+        <h3>{t('worlds.servers')}</h3>
+      </div>
       <div class="servers">
         {#each servers as s}
           <div class="srv">
@@ -100,10 +94,10 @@
           </div>
         {/each}
       </div>
-    {/if}
-  </section>
+    </section>
+  {/if}
 
-  <div class="label big">{t('worlds.worlds')}</div>
+  <div class="label">{t('worlds.worlds')}</div>
   {#if loaded && list.length === 0}
     <div class="card empty-state"><p>{t('worlds.none')}</p></div>
   {/if}
@@ -167,10 +161,7 @@
   .server { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
   .head { display: flex; align-items: center; gap: 8px; color: var(--text-dim); }
   .head h3 { margin: 0; font-size: 14px; color: var(--text); }
-  .join { display: flex; gap: 8px; }
-  .join .input { flex: 1; }
   .label { font-size: 11px; font-weight: 700; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.05em; }
-  .label.big { margin-top: 6px; }
   .servers { display: flex; flex-direction: column; gap: 6px; }
   .srv { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: var(--radius-sm); }
   .srv:hover { background: var(--bg-surface-hover); }

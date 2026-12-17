@@ -342,6 +342,7 @@ export namespace instance {
 	    dependency?: boolean;
 	    size?: number;
 	    downloadUrl?: string;
+	    side?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Content(source);
@@ -364,6 +365,7 @@ export namespace instance {
 	        this.dependency = source["dependency"];
 	        this.size = source["size"];
 	        this.downloadUrl = source["downloadUrl"];
+	        this.side = source["side"];
 	    }
 	}
 	export class PackInfo {

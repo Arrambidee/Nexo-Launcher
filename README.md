@@ -59,6 +59,9 @@ Search once, see everything from both sites, and install it into the same instan
 - **Manual mods** are only included if you choose to.
 - **Share codes:** a Nexo code is one line of text with the instance's version, loader and mod references. Paste it in Instances → Import. Nothing is uploaded and it never expires; config files are not included. Profile codes from the CurseForge app (valid 7 days) can be pasted there too. Right-click an instance card to share or export it right away.
 
+### Installed mods
+- Filters: all, updates, client only, server only, client + server. Each mod shows a small icon for where it runs (from Modrinth's client/server info, CurseForge's Client/Server tags, or the mod's own file).
+
 ### Updates
 - Update all at once or mod by mod.
 - Cross-platform notice when a newer version of a mod exists on the other platform.
@@ -67,7 +70,7 @@ Search once, see everything from both sites, and install it into the same instan
 ### Accounts and launching
 - **Microsoft login**: sign in with your own Microsoft account and launch the game directly. The Azure app was approved by Mojang for the Minecraft API on December 15, 2026.
 - Several Microsoft accounts: add more and switch between them from the bottom-left corner.
-- **Worlds tab:** each instance lists its worlds and the servers saved in the game. Play a world or join a server (type an address) and the game skips the title screen. Opening a world directly needs Minecraft 1.20+; servers work on any version. Needs Microsoft sign-in.
+- **Worlds tab:** each instance lists its worlds and the servers saved in the game. Play a world, or join a server saved in the game, and the game skips the title screen. Opening a world directly needs Minecraft 1.20+; servers work on any version. Needs Microsoft sign-in.
 - **Data packs:** search Modrinth and CurseForge data packs and install them into one world (Worlds → Data packs → Add, or Browse → Data packs and pick the world). Author and page are shown; remove them from the same list.
 - **Bridge mode** (fallback when you are not signed in): Nexo prepares the instance, creates a profile in the official Minecraft Launcher pointing to it and selects it. You press Play there. Sign-in happens once in the official launcher.
 - Only official, owned accounts are supported.
@@ -163,6 +166,9 @@ Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instanci
 - **Mods manuales:** se incluyen solo si tú lo eliges.
 - **Códigos para compartir:** un código de Nexo es una línea de texto con la versión, el loader y las referencias de los mods de la instancia. Se pega en Instancias → Importar. No se sube nada y nunca caduca; no incluye archivos de configuración. Ahí también se pueden pegar los códigos de perfil de la app de CurseForge (duran 7 días). Con clic derecho en una instancia puedes compartirla o exportarla directo.
 
+### Mods instalados
+- Filtros: todos, con actualización, solo cliente, solo servidor, cliente + servidor. Cada mod lleva un iconito de dónde funciona (sale de los datos de Modrinth, de las etiquetas Client/Server de CurseForge o del propio archivo del mod).
+
 ### Actualizaciones
 - Actualizar todo de golpe o mod por mod.
 - Aviso cuando un mod tiene una versión más nueva en la otra plataforma.
@@ -171,7 +177,7 @@ Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instanci
 ### Cuentas y lanzamiento
 - **Login de Microsoft**: inicias sesión con tu propia cuenta de Microsoft y el juego abre directo. Mojang aprobó la app de Azure para la API de Minecraft el 15 de diciembre de 2026.
 - Varias cuentas de Microsoft: agrega más y cambia entre ellas desde la esquina de abajo a la izquierda.
-- **Pestaña Mundos:** cada instancia muestra sus mundos y los servidores guardados en el juego. Juega un mundo o entra a un servidor (escribe la dirección) y el juego se salta la pantalla de inicio. Abrir un mundo directo necesita Minecraft 1.20 o más nuevo; los servidores funcionan en cualquier versión. Necesita sesión de Microsoft.
+- **Pestaña Mundos:** cada instancia muestra sus mundos y los servidores guardados en el juego. Juega un mundo, o entra a un servidor que tengas guardado en el juego, y el juego se salta la pantalla de inicio. Abrir un mundo directo necesita Minecraft 1.20 o más nuevo; los servidores funcionan en cualquier versión. Necesita sesión de Microsoft.
 - **Data packs:** busca data packs de Modrinth y CurseForge e instálalos en un mundo (Mundos → Data packs → Agregar, o Explorar → Data packs y elige el mundo). Se ve el autor y la página; se quitan desde la misma lista.
 - **Modo puente** (si no has iniciado sesión): Nexo prepara la instancia, crea un perfil en el launcher oficial de Minecraft que apunta a ella y lo deja seleccionado. Tú le das Play ahí. El inicio de sesión se hace una sola vez en el launcher oficial.
 - Solo se admiten cuentas oficiales con el juego comprado.

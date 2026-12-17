@@ -86,3 +86,30 @@ func (a *App) IdentifyContent(id string) (int, error) {
 	})
 	return n, err
 }
+
+// DetectSides works out which mods are client-only, server-only or both (once per mod).
+func (a *App) DetectSides(id string) (*instance.Instance, error) {
+	in, err := a.instances.Get(id)
+	if err != nil {
+		return nil, err
+	}
+	gameDir := a.instances.GameDir(id)
+	api := content.LiveSides(a.curseforge())
+	if content.DetectSides(a.ctx, gameDir, in, api) == 0 {
+		return in, nil
+	}
+	found := map[string]string{}
+	for _, c := range in.Content {
+		if c.Side != "" {
+			found[c.Type+"/"+c.FileName] = c.Side
+		}
+	}
+	return a.instances.Update(id, func(x *instance.Instance) error {
+		for i := range x.Content {
+			if s, ok := found[x.Content[i].Type+"/"+x.Content[i].FileName]; ok && x.Content[i].Side == "" {
+				x.Content[i].Side = s
+			}
+		}
+		return nil
+	})
+}
