@@ -7,7 +7,7 @@
 
 <p align="center"><b>English</b> · <a href="#español">Español</a></p>
 
-> **Status: early development.** The plan is set and work is underway. There's nothing to download yet. Follow along!
+> **Status: beta.** [Download Nexo 0.2.0 beta](https://github.com/Arrambidee/Nexo-Launcher/releases/latest) (Windows 10/11, no installer). You need a Microsoft account that owns Minecraft: Java Edition. Windows may warn that the app isn't signed yet: click **More info → Run anyway**.
 
 **Nexo** is a light, clean Minecraft: Java Edition launcher for Windows that brings **Modrinth** and **CurseForge** together.
 
@@ -114,7 +114,7 @@ Nexo Launcher is a personal, non-commercial project. It is not affiliated with M
 
 <p align="center"><a href="#english">English</a> · <b>Español</b></p>
 
-> **Estado: en desarrollo.** El plan ya está definido y el trabajo ya empezó. Todavía no hay nada para descargar. ¡Síguelo de cerca!
+> **Estado: beta.** [Descarga Nexo 0.2.0 beta](https://github.com/Arrambidee/Nexo-Launcher/releases/latest) (Windows 10/11, sin instalador). Necesitas una cuenta de Microsoft que tenga Minecraft: Java Edition. Windows puede avisar que la app aún no está firmada: da clic en **Más información → Ejecutar de todas formas**.
 
 **Nexo** es un launcher ligero y limpio de Minecraft: Java Edition para Windows que junta **Modrinth** y **CurseForge**.
 
