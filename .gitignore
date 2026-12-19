@@ -16,3 +16,4 @@ Thumbs.db
 .vscode/
 .idea/
 frontend/package.json.md5
+build/release/
