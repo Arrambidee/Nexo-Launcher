@@ -124,6 +124,20 @@ type Project struct {
 	GameVersions []string `json:"game_versions"`
 	ClientSide   string   `json:"client_side"` // required, optional or unsupported
 	ServerSide   string   `json:"server_side"`
+	// Extra fields used by the in-app project page.
+	Body       string    `json:"body"`
+	Categories []string  `json:"categories"`
+	Followers  int       `json:"followers"`
+	Updated    time.Time `json:"updated"`
+	License    *struct {
+		ID   string `json:"id"`
+		Name string `json:"name"`
+	} `json:"license"`
+	IssuesURL  string         `json:"issues_url"`
+	SourceURL  string         `json:"source_url"`
+	WikiURL    string         `json:"wiki_url"`
+	DiscordURL string         `json:"discord_url"`
+	Gallery    []GalleryImage `json:"gallery"`
 }
 
 // GetProject fetches a project by id or slug.
@@ -287,4 +301,13 @@ func GetTeam(ctx context.Context, teamID string) ([]TeamMember, error) {
 	var out []TeamMember
 	err := httpx.GetJSON(ctx, BaseURL+"/team/"+url.PathEscape(teamID)+"/members", nil, &out)
 	return out, err
+}
+
+// GalleryImage is one picture of a project's gallery.
+type GalleryImage struct {
+	URL         string `json:"url"`
+	Title       string `json:"title"`
+	Description string `json:"description"`
+	Featured    bool   `json:"featured"`
+	Ordering    int    `json:"ordering"`
 }

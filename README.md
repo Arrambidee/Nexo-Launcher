@@ -70,6 +70,7 @@ Search once, see everything from both sites, and install it into the same instan
 - Several Microsoft accounts: add more and switch between them from the bottom-left corner.
 - **Worlds tab:** each instance lists its worlds and the servers saved in the game. Play a world, or join a server saved in the game, and the game skips the title screen. Opening a world directly needs Minecraft 1.20+; servers work on any version. Needs Microsoft sign-in.
 - **Discord status:** while you play (direct launch), Discord shows the Minecraft version, loader and instance, with play time and a link to Nexo. Talks only to the Discord app on your PC; turn it off in Settings.
+- **Project page:** click any search result to open its page inside Nexo: the author's description, gallery, details, links and every version (filter to the ones that fit your instance and install a specific one). The author and the original Modrinth / CurseForge pages are always credited and linked.
 - **Data packs:** search Modrinth and CurseForge data packs and install them into one world (Worlds → Data packs → Add, or Browse → Data packs and pick the world). Author and page are shown; remove them from the same list.
 - **Bridge mode** (fallback when you are not signed in): Nexo prepares the instance, creates a profile in the official Minecraft Launcher pointing to it and selects it. You press Play there. Sign-in happens once in the official launcher.
 - Only official, owned accounts are supported.
@@ -176,6 +177,7 @@ Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instanci
 - Varias cuentas de Microsoft: agrega más y cambia entre ellas desde la esquina de abajo a la izquierda.
 - **Pestaña Mundos:** cada instancia muestra sus mundos y los servidores guardados en el juego. Juega un mundo, o entra a un servidor que tengas guardado en el juego, y el juego se salta la pantalla de inicio. Abrir un mundo directo necesita Minecraft 1.20 o más nuevo; los servidores funcionan en cualquier versión. Necesita sesión de Microsoft.
 - **Estado en Discord:** mientras juegas (inicio directo), Discord muestra la versión de Minecraft, el loader y la instancia, con el tiempo jugado y un enlace a Nexo. Solo habla con la app de Discord de tu PC; se apaga en Ajustes.
+- **Página del proyecto:** haz clic en cualquier resultado para abrir su página dentro de Nexo: la descripción del autor, galería, detalles, enlaces y todas las versiones (filtra las que sirven para tu instancia e instala una en específico). Siempre se da crédito al autor y se enlazan las páginas originales de Modrinth / CurseForge.
 - **Data packs:** busca data packs de Modrinth y CurseForge e instálalos en un mundo (Mundos → Data packs → Agregar, o Explorar → Data packs y elige el mundo). Se ve el autor y la página; se quitan desde la misma lista.
 - **Modo puente** (si no has iniciado sesión): Nexo prepara la instancia, crea un perfil en el launcher oficial de Minecraft que apunta a ella y lo deja seleccionado. Tú le das Play ahí. El inicio de sesión se hace una sola vez en el launcher oficial.
 - Solo se admiten cuentas oficiales con el juego comprado.

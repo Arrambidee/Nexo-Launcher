@@ -810,6 +810,147 @@ export namespace modpack {
 
 }
 
+export namespace projectpage {
+	
+	export class Image {
+	    url: string;
+	    thumb: string;
+	    title: string;
+	    description: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Image(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.url = source["url"];
+	        this.thumb = source["thumb"];
+	        this.title = source["title"];
+	        this.description = source["description"];
+	    }
+	}
+	export class Link {
+	    kind: string;
+	    url: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Link(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.kind = source["kind"];
+	        this.url = source["url"];
+	    }
+	}
+	export class Version {
+	    id: string;
+	    source: string;
+	    name: string;
+	    number: string;
+	    type: string;
+	    // Go type: time
+	    date: any;
+	    gameVersions: string[];
+	    loaders: string[];
+	    allowed: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Version(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.source = source["source"];
+	        this.name = source["name"];
+	        this.number = source["number"];
+	        this.type = source["type"];
+	        this.date = this.convertValues(source["date"], null);
+	        this.gameVersions = source["gameVersions"];
+	        this.loaders = source["loaders"];
+	        this.allowed = source["allowed"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class Page {
+	    markdown: string;
+	    html: string;
+	    bodySource: string;
+	    gallery: Image[];
+	    links: Link[];
+	    categories: string[];
+	    license: string;
+	    followers: number;
+	    // Go type: time
+	    updated: any;
+	    clientSide: string;
+	    serverSide: string;
+	    versions: Version[];
+	    modrinthUrl: string;
+	    curseforgeUrl: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Page(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.markdown = source["markdown"];
+	        this.html = source["html"];
+	        this.bodySource = source["bodySource"];
+	        this.gallery = this.convertValues(source["gallery"], Image);
+	        this.links = this.convertValues(source["links"], Link);
+	        this.categories = source["categories"];
+	        this.license = source["license"];
+	        this.followers = source["followers"];
+	        this.updated = this.convertValues(source["updated"], null);
+	        this.clientSide = source["clientSide"];
+	        this.serverSide = source["serverSide"];
+	        this.versions = this.convertValues(source["versions"], Version);
+	        this.modrinthUrl = source["modrinthUrl"];
+	        this.curseforgeUrl = source["curseforgeUrl"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+
+}
+
 export namespace search {
 	
 	export class Query {

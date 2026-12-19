@@ -99,6 +99,7 @@ Read this first at the start of every session.
 - Round 9b: filters moved into a funnel menu next to the search; "Update all" shows a count badge; mods list has a header row (Name sortable, Action, Env, Active) and rows are a grid so the env icon lines up on the right.
 - Round 9c: every column title sorts (Action = with update first, Env = client, both, server, unknown; Active = on first), click again to flip; filter menu also has Enabled / Disabled.
 - Round 10: Discord Rich Presence (internal/discord, local pipe, no deps). Shown on direct launch, cleared on close, switch in Settings, app ID from Settings or -X main.builtInDiscordClientID. Logo comes from the repo raw URL, so no Discord assets needed. Needs a Discord application ID from Esteban. Bridge mode can not show it (the official launcher owns the game).
+- Round 10b: in-app project page (internal/projectpage, ModPage.svelte). Modrinth body (marked) or CurseForge description HTML, both cleaned with DOMPurify (no style attr, no iframes/forms); links open in the browser. Gallery with lightbox, versions from both sites with compatible-only filter and per-version install; CurseForge files the author keeps to CurseForge show "Open page".
 
 ## Next
 - 2026-12-15: Microsoft sign-in + direct launch tested for real with Esteban's account (Forge 1.21.1 started as "Arrambide", mods loaded). Skin upload tested for real and working (2026-12-15, after fixing the upload request). Cape change still to try.

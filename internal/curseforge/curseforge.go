@@ -174,6 +174,9 @@ type Mod struct {
 	AllowModDistribution *bool   `json:"allowModDistribution"`
 	Links                struct {
 		WebsiteURL string `json:"websiteUrl"`
+		WikiURL    string `json:"wikiUrl"`
+		IssuesURL  string `json:"issuesUrl"`
+		SourceURL  string `json:"sourceUrl"`
 	} `json:"links"`
 	Logo *struct {
 		ThumbnailURL string `json:"thumbnailUrl"`
@@ -181,6 +184,18 @@ type Mod struct {
 	} `json:"logo"`
 	Authors            []Author    `json:"authors"`
 	LatestFilesIndexes []FileIndex `json:"latestFilesIndexes"`
+	// Extra fields used by the in-app project page.
+	Screenshots []struct {
+		Title        string `json:"title"`
+		Description  string `json:"description"`
+		URL          string `json:"url"`
+		ThumbnailURL string `json:"thumbnailUrl"`
+	} `json:"screenshots"`
+	Categories []struct {
+		Name string `json:"name"`
+	} `json:"categories"`
+	DateModified  time.Time `json:"dateModified"`
+	ThumbsUpCount int       `json:"thumbsUpCount"`
 }
 
 // AuthorNames joins the author names.
@@ -468,4 +483,15 @@ func better(a, b File) bool {
 		return ra
 	}
 	return a.FileDate.After(b.FileDate)
+}
+
+// GetDescription returns the mod's full description (HTML written by the author).
+func (c *Client) GetDescription(ctx context.Context, id int) (string, error) {
+	var res struct {
+		Data string `json:"data"`
+	}
+	if err := c.get(ctx, "/mods/"+strconv.Itoa(id)+"/description", &res); err != nil {
+		return "", fmt.Errorf("curseforge description: %w", err)
+	}
+	return res.Data, nil
 }

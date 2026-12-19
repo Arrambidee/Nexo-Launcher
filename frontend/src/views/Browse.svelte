@@ -6,8 +6,10 @@
   import Modal from '../components/Modal.svelte'
   import { appendPage } from '../lib/merge'
   import SourceBadge from '../components/SourceBadge.svelte'
+  import ModPage from '../components/ModPage.svelte'
+  import { tick } from 'svelte'
   import { GetMinecraftVersions, InstallContent, InstallDatapack, InstallModpack, ListWorlds, OpenURL, Search } from '../../wailsjs/go/main/App'
-  import type { content, main, search, worlds } from '../../wailsjs/go/models'
+  import type { content, main, projectpage, search, worlds } from '../../wailsjs/go/models'
 
   const types = ['mod', 'modpack', 'resourcepack', 'shader', 'datapack'] as const
   const loaders = ['fabric', 'forge', 'neoforge', 'quilt']
@@ -214,6 +216,52 @@
     }
   }
 
+
+  // The project page opened from a result (null = the result list).
+  let detail: search.Result | null = $state(null)
+  let savedScroll = 0
+  const scroller = () => document.querySelector('main.content') as HTMLElement | null
+
+  function openDetail(r: search.Result, e: MouseEvent) {
+    // Buttons and links inside the card keep doing their own thing.
+    if ((e.target as HTMLElement).closest('button, a, select, input')) return
+    savedScroll = scroller()?.scrollTop ?? 0
+    detail = r
+    scroller()?.scrollTo({ top: 0 })
+  }
+
+  async function closeDetail() {
+    detail = null
+    await tick()
+    scroller()?.scrollTo({ top: savedScroll })
+  }
+
+  /** Install one exact version picked on the project page. */
+  async function installVersion(r: search.Result, v: projectpage.Version) {
+    if (!target && !isPack) {
+      toast(t('browse.needTarget'), 'err')
+      return
+    }
+    const projectId = v.source === 'modrinth' ? r.modrinth!.id : r.curseforge!.id
+    installing[r.key] = true
+    try {
+      if (isPack) {
+        const inst = await InstallModpack({ source: v.source, projectId, versionId: v.id, title: r.title } as main.PackRequest)
+        await refreshInstances()
+        openInstance(inst.id)
+        return
+      }
+      const res = await InstallContent({ instanceId: target!.id, source: v.source, projectId, versionId: v.id } as main.InstallRequest)
+      await refreshInstances()
+      if (res.installed.length > 0) toast(t('browse.installed', { n: res.installed.length }), 'ok')
+      else if (res.skipped.length > 0) toast(t('browse.alreadyInstalled'), 'info')
+      if (res.manual.length > 0) manual = res.manual
+    } catch (e) {
+      toast(String(e), 'err')
+    } finally {
+      installing[r.key] = false
+    }
+  }
   function onTargetChange() {
     applyTarget()
     loadWorlds()
@@ -241,6 +289,20 @@
 </script>
 
 <section class="page">
+  {#if detail}
+    {@const d = detail}
+    <ModPage
+      result={d}
+      {target}
+      {projectType}
+      installing={!!installing[d.key]}
+      installed={!isPack && installedFrom(d)}
+      canInstall={isPack || (!!target && (!isDatapack || !!currentWorld))}
+      oninstall={() => (isPack ? installPack(d) : install(d))}
+      onversion={isDatapack ? null : (v) => installVersion(d, v)}
+      onclose={closeDetail}
+    />
+  {:else}
   <div class="top">
     {#if backTo}
       <button class="back" onclick={() => openInstance(backTo.id)}>← {t('browse.backTo', { name: backTo.name })}</button>
@@ -330,7 +392,8 @@
       {#if cfError}<div class="notice err">{t('browse.cfError', { msg: cfError })}</div>{/if}
 
       {#each results as r, idx (r.key)}
-        <article class="item card rise" style="--i:{idx % 20}">
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions, a11y_no_noninteractive_element_interactions -->
+        <article class="item card rise" style="--i:{idx % 20}" onclick={(e) => openDetail(r, e)}>
           {#if r.iconUrl}
             <img class="icon" src={r.iconUrl} alt="" loading="lazy" />
           {:else}
@@ -389,6 +452,7 @@
       {/if}
     </div>
   </div>
+  {/if}
 </section>
 
 {#if manual.length > 0}
@@ -438,6 +502,7 @@
   .notice.err { border-color: rgba(239, 68, 68, 0.35); color: var(--danger-text); }
 
   .item { display: flex; gap: 16px; padding: 16px; align-items: center; }
+  .item { cursor: pointer; }
   .item:hover { background: var(--bg-surface-hover); border-color: var(--border-default); }
   .icon { width: 52px; height: 52px; border-radius: var(--radius); object-fit: cover; flex-shrink: 0; background: var(--bg-elevated); align-self: flex-start; transition: transform 0.35s var(--ease-spring); }
   .item:hover .icon { transform: scale(1.06) rotate(-2deg); }

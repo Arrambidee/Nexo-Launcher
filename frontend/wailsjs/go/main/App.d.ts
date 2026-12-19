@@ -7,6 +7,7 @@ import {gamelogs} from '../models';
 import {modpack} from '../models';
 import {config} from '../models';
 import {loader} from '../models';
+import {projectpage} from '../models';
 import {worlds} from '../models';
 import {search} from '../models';
 import {auth} from '../models';
@@ -54,6 +55,8 @@ export function GetLauncherStatus():Promise<main.LauncherStatus>;
 export function GetLoaderVersions(arg1:string,arg2:string):Promise<Array<loader.Version>>;
 
 export function GetMinecraftVersions(arg1:boolean):Promise<Array<main.GameVersion>>;
+
+export function GetProjectPage(arg1:string,arg2:string):Promise<projectpage.Page>;
 
 export function HasEssential(arg1:string):Promise<boolean>;
 

@@ -90,6 +90,10 @@ export function GetMinecraftVersions(arg1) {
   return window['go']['main']['App']['GetMinecraftVersions'](arg1);
 }
 
+export function GetProjectPage(arg1, arg2) {
+  return window['go']['main']['App']['GetProjectPage'](arg1, arg2);
+}
+
 export function HasEssential(arg1) {
   return window['go']['main']['App']['HasEssential'](arg1);
 }
