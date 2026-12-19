@@ -11,15 +11,17 @@
   import Modal from './components/Modal.svelte'
   import AccountSwitcher from './components/AccountSwitcher.svelte'
   import TextMenu from './components/TextMenu.svelte'
-  import { GetAccount, OpenURL } from '../wailsjs/go/main/App'
+  import { GetAccount, GetAppInfo, OpenURL } from '../wailsjs/go/main/App'
   import type { main } from '../wailsjs/go/models'
   import { ui, startEvents, refreshInstances, openInstance, type View } from './lib/state.svelte'
   import { onKeyNav, onMouseNav, trackNav } from './lib/history.svelte'
 
   let acc = $state<main.AccountInfo | null>(null)
+  let version = $state('')
 
   onMount(() => {
     startEvents()
+    GetAppInfo().then((i) => (version = i.version)).catch(() => {})
     refreshInstances()
   })
 
@@ -79,6 +81,7 @@
       {/if}
 
       <AccountSwitcher {acc} />
+      {#if version}<span class="ver mono" title="Nexo v{version}">v{version}</span>{/if}
     </div>
   </aside>
 
@@ -188,6 +191,7 @@
   .nav-item:active { transform: scale(0.97); }
 
   .bottom { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+  .ver { margin: -6px 0 -6px 10px; font-size: 10px; color: var(--text-faint); opacity: 0.55; letter-spacing: 0.02em; user-select: none; }
 
   .task {
     text-align: left; cursor: pointer;
