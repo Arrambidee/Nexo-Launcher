@@ -25,13 +25,9 @@ const (
 type Config struct {
 	CurseForgeAPIKey string `json:"curseforgeApiKey"`
 	AzureClientID    string `json:"azureClientId"`
-	// DiscordClientID is the Discord app ID used for "Playing" status (not a secret).
-	DiscordClientID string `json:"discordClientId,omitempty"`
-	// HideDiscordActivity turns off the Discord "Playing" status (shown by default).
-	HideDiscordActivity bool   `json:"hideDiscordActivity,omitempty"`
-	Language            string `json:"language"`
-	LaunchMode          string `json:"launchMode"`
-	MemoryMB            int    `json:"memoryMb"`
+	Language         string `json:"language"`
+	LaunchMode       string `json:"launchMode"`
+	MemoryMB         int    `json:"memoryMb"`
 	// OfficialLauncherDir is the official launcher's game folder (.minecraft).
 	// Empty means %APPDATA%\.minecraft.
 	OfficialLauncherDir string `json:"officialLauncherDir"`

@@ -114,21 +114,6 @@
           </div>
         </div>
       </div>
-      <div class="setting">
-        <div class="info">
-          <h4>{t('settings.discord')}</h4>
-          <p>{t('settings.discordHint')}</p>
-        </div>
-        <div class="control end">
-          <button
-            class="switch"
-            class:on={!cfg.hideDiscordActivity}
-            role="switch"
-            aria-checked={!cfg.hideDiscordActivity}
-            aria-label={t('settings.discord')}
-            onclick={() => (cfg!.hideDiscordActivity = !cfg!.hideDiscordActivity)}><span></span></button>
-        </div>
-      </div>
     </div>
 
     <h2 class="label group">{t('settings.officialLauncher')}</h2>
@@ -198,15 +183,6 @@
             <input class="input mono" bind:value={cfg.azureClientId} spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000" />
           </div>
         </div>
-        <div class="setting">
-          <div class="info">
-            <h4>{t('settings.discordId')}</h4>
-            <p>{t('settings.discordIdHint')}</p>
-          </div>
-          <div class="control">
-            <input class="input mono" bind:value={cfg.discordClientId} spellcheck="false" placeholder="000000000000000000" />
-          </div>
-        </div>
       </div>
     {/if}
   {:else}
@@ -219,10 +195,6 @@
   header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 8px; }
   .save { display: flex; align-items: center; gap: 12px; }
   .ok { color: var(--success); font-size: 13px; font-weight: 600; }
-  .switch { width: 38px; height: 22px; border-radius: 999px; border: 1px solid var(--border-default); background: var(--bg-canvas); position: relative; cursor: pointer; flex-shrink: 0; padding: 0; transition: background 220ms, border-color 220ms; }
-  .switch span { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--text-dim); transition: left 300ms var(--ease-spring), background 200ms; }
-  .switch.on { background: var(--brand); border-color: var(--brand); }
-  .switch.on span { left: 18px; background: #fff; }
   .notice { padding: 10px 14px; border-radius: var(--radius); font-size: 13px; }
   .notice.err { border: 1px solid rgba(239, 68, 68, 0.35); color: var(--danger-text); background: var(--danger-bg); }
   .group { margin-top: 10px; }

@@ -315,7 +315,6 @@ func (a *App) launchDirect(in *instance.Instance, qp launch.QuickPlay) (string, 
 		started := time.Now()
 		cmd, err := launch.Start(o, args, func(err error) {
 			ev := GameEvent{InstanceID: in.ID, Name: in.Name, State: "closed"}
-			a.discordClosed(in.ID)
 			if stopped := untrackGame(in.ID); err != nil && !stopped {
 				// Keep the console output: nexo-launch.log is rewritten on the next start.
 				ev.Error = "the game closed with an error: open the instance's Console tab to see why"
@@ -336,7 +335,6 @@ func (a *App) launchDirect(in *instance.Instance, qp launch.QuickPlay) (string, 
 			return err
 		}
 		trackGame(in.ID, cmd)
-		a.discordStarted(in, started)
 		runtime.EventsEmit(a.ctx, "game", GameEvent{InstanceID: in.ID, Name: in.Name, State: "started"})
 		_, err = a.instances.Update(in.ID, func(x *instance.Instance) error {
 			x.LastPlayed = time.Now()

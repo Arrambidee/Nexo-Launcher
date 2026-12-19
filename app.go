@@ -106,11 +106,7 @@ func (a *App) GetConfig() config.Config {
 
 // SaveConfig stores new settings and returns them as saved (normalized).
 func (a *App) SaveConfig(c config.Config) (config.Config, error) {
-	saved, err := a.cfg.Save(c)
-	if err == nil {
-		go a.refreshDiscord() // the Discord switch or app ID may have changed
-	}
-	return saved, err
+	return a.cfg.Save(c)
 }
 
 // OpenURL opens a link in the user's default browser.

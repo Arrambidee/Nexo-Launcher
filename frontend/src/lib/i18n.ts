@@ -373,10 +373,6 @@ const en = {
 
   'settings.title': 'Settings',
   'settings.language': 'Language',
-  'settings.discord': 'Show on Discord',
-  'settings.discordHint': 'While you play, your Discord status shows the Minecraft version and instance. Needs the Discord app open on this PC.',
-  'settings.discordId': 'Discord app ID',
-  'settings.discordIdHint': 'Application ID from the Discord Developer Portal. Leave empty to use the one built into Nexo.',
   'settings.languageHint': "Nexo's language. Some technical messages stay in English.",
   'settings.curseforge': 'CurseForge API key',
   'settings.curseforgeHint':
@@ -778,10 +774,6 @@ const es: Record<string, string> = {
 
   'settings.title': 'Ajustes',
   'settings.language': 'Idioma',
-  'settings.discord': 'Mostrar en Discord',
-  'settings.discordHint': 'Mientras juegas, tu estado de Discord muestra la versión de Minecraft y la instancia. Necesita la app de Discord abierta en esta PC.',
-  'settings.discordId': 'ID de la app de Discord',
-  'settings.discordIdHint': 'Application ID del Discord Developer Portal. Déjalo vacío para usar el que trae Nexo.',
   'settings.languageHint': 'Idioma de Nexo. Algunos mensajes técnicos siguen en inglés.',
   'settings.curseforge': 'API key de CurseForge',
   'settings.curseforgeHint': 'Pega tu key personal de console.curseforge.com. Sin key, Nexo solo usa Modrinth. Se guarda solo en esta PC.',

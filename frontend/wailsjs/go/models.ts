@@ -64,8 +64,6 @@ export namespace config {
 	export class Config {
 	    curseforgeApiKey: string;
 	    azureClientId: string;
-	    discordClientId?: string;
-	    hideDiscordActivity?: boolean;
 	    language: string;
 	    launchMode: string;
 	    memoryMb: number;
@@ -81,8 +79,6 @@ export namespace config {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.curseforgeApiKey = source["curseforgeApiKey"];
 	        this.azureClientId = source["azureClientId"];
-	        this.discordClientId = source["discordClientId"];
-	        this.hideDiscordActivity = source["hideDiscordActivity"];
 	        this.language = source["language"];
 	        this.launchMode = source["launchMode"];
 	        this.memoryMb = source["memoryMb"];

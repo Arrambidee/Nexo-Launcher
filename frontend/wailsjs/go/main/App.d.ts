@@ -34,8 +34,6 @@ export function DetectSides(arg1:string):Promise<instance.Instance>;
 
 export function DiagnoseLog(arg1:string,arg2:string):Promise<Array<gamelogs.Finding>>;
 
-export function DiscordAvailable():Promise<boolean>;
-
 export function ExportInstance(arg1:string,arg2:string):Promise<modpack.ExportResult>;
 
 export function GetAccount():Promise<main.AccountInfo>;
