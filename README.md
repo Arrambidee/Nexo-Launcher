@@ -7,7 +7,7 @@
 
 <p align="center"><b>English</b> · <a href="#español">Español</a></p>
 
-> **Status: beta.** [Download Nexo 0.2.0 beta](https://github.com/Arrambidee/Nexo-Launcher/releases/latest) (Windows 10/11, no installer). You need a Microsoft account that owns Minecraft: Java Edition. Windows may warn that the app isn't signed yet: click **More info → Run anyway**.
+> **Status: beta.** [Download Nexo beta](https://github.com/Arrambidee/Nexo-Launcher/releases/latest) (Windows 10/11, no installer). You need a Microsoft account that owns Minecraft: Java Edition. Windows may warn that the app isn't signed yet: click **More info → Run anyway**.
 
 **Nexo** is a light, clean Minecraft: Java Edition launcher for Windows that brings **Modrinth** and **CurseForge** together.
 
@@ -27,7 +27,7 @@ Search once, see everything from both sites, and install it into the same instan
 - Each result is tagged **Modrinth**, **CurseForge** or **Both**; when a mod is on both, you pick the source.
 - One-click install of the latest compatible file plus required dependencies.
 - Mods, modpacks, resource packs and shaders.
-- If a CurseForge author has disabled third-party downloads, Nexo opens the project page instead of downloading.
+- If a CurseForge author has disabled third-party downloads, Nexo never downloads the file itself: it lists those files with a **Download** button that opens each one on CurseForge, then spots the file in your Downloads folder (checked by its SHA-1) and installs it into the right instance, credited to the author. Works for single mods, modpacks and updates.
 
 ### Instances
 - Any Minecraft version (release, snapshot, old) with any loader: Vanilla, Fabric, Quilt, Forge, NeoForge, even if it isn't installed yet. Nexo downloads what's missing.
@@ -114,7 +114,7 @@ Nexo Launcher is a personal, non-commercial project. It is not affiliated with M
 
 <p align="center"><a href="#english">English</a> · <b>Español</b></p>
 
-> **Estado: beta.** [Descarga Nexo 0.2.0 beta](https://github.com/Arrambidee/Nexo-Launcher/releases/latest) (Windows 10/11, sin instalador). Necesitas una cuenta de Microsoft que tenga Minecraft: Java Edition. Windows puede avisar que la app aún no está firmada: da clic en **Más información → Ejecutar de todas formas**.
+> **Estado: beta.** [Descarga Nexo beta](https://github.com/Arrambidee/Nexo-Launcher/releases/latest) (Windows 10/11, sin instalador). Necesitas una cuenta de Microsoft que tenga Minecraft: Java Edition. Windows puede avisar que la app aún no está firmada: da clic en **Más información → Ejecutar de todas formas**.
 
 **Nexo** es un launcher ligero y limpio de Minecraft: Java Edition para Windows que junta **Modrinth** y **CurseForge**.
 
@@ -134,7 +134,7 @@ Buscas una vez, ves todo lo de los dos sitios y lo instalas en la misma instanci
 - Cada resultado lleva la etiqueta **Modrinth**, **CurseForge** o **Ambos**; si está en las dos, tú eliges la fuente.
 - Instalación en un clic del archivo compatible más reciente y sus dependencias obligatorias.
 - Mods, modpacks, resource packs y shaders.
-- Si un autor de CurseForge desactivó las descargas de terceros, Nexo abre la página del proyecto en lugar de descargar.
+- Si un autor de CurseForge desactivó las descargas de terceros, Nexo nunca baja el archivo por su cuenta: muestra esos archivos con un botón **Descargar** que abre cada uno en CurseForge, luego detecta el archivo en tu carpeta de Descargas (comprobado por su SHA-1) y lo instala en la instancia correcta, con crédito al autor. Funciona para mods sueltos, modpacks y actualizaciones.
 
 ### Instancias
 - Cualquier versión de Minecraft (release, snapshot, viejas) con cualquier loader: Vanilla, Fabric, Quilt, Forge o NeoForge, aunque no la tengas instalada. Nexo baja lo que falte.

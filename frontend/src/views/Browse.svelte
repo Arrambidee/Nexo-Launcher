@@ -7,6 +7,7 @@
   import { appendPage } from '../lib/merge'
   import SourceBadge from '../components/SourceBadge.svelte'
   import ModPage from '../components/ModPage.svelte'
+  import BlockedList from '../components/BlockedList.svelte'
   import { tick } from 'svelte'
   import { GetMinecraftVersions, InstallContent, InstallDatapack, InstallModpack, ListWorlds, OpenURL, Search } from '../../wailsjs/go/main/App'
   import type { content, main, projectpage, search, worlds } from '../../wailsjs/go/models'
@@ -32,6 +33,8 @@
 
   let installing: Record<string, boolean> = $state({})
   let manual: content.Manual[] = $state([])
+  // Instance the blocked files go into (the target when they were reported).
+  let manualFor = $state('')
 
   const target = $derived(ui.instances.find((i) => i.id === ui.selected))
   const isPack = $derived(projectType === 'modpack')
@@ -137,11 +140,15 @@
     return out
   }
 
-  async function bestSource<T>(r: search.Result, fn: (source: 'modrinth' | 'curseforge', id: string) => Promise<T>): Promise<T | undefined> {
+  /**
+   * blockedOk: the install reports files the author keeps to CurseForge (Nexo then offers
+   * to pick them up from Downloads), so blocked CurseForge projects go through it too.
+   */
+  async function bestSource<T>(r: search.Result, fn: (source: 'modrinth' | 'curseforge', id: string) => Promise<T>, blockedOk = false): Promise<T | undefined> {
     let lastErr: unknown = null
     for (const source of order(r)) {
       const ref = source === 'modrinth' ? r.modrinth! : r.curseforge!
-      if (source === 'curseforge' && !ref.distributionAllowed) {
+      if (source === 'curseforge' && !ref.distributionAllowed && !blockedOk) {
         // Rule: the author only allows downloads from CurseForge itself.
         toast(t('browse.noDistribution'), 'info')
         OpenURL(ref.url)
@@ -165,14 +172,16 @@
     if (isDatapack) return installDatapack(r)
     installing[r.key] = true
     try {
-      const res = await bestSource(r, (source, projectId) =>
-        InstallContent({ instanceId: target.id, source, projectId, versionId: '' } as main.InstallRequest),
+      const res = await bestSource(
+        r,
+        (source, projectId) => InstallContent({ instanceId: target.id, source, projectId, versionId: '' } as main.InstallRequest),
+        true,
       )
       await refreshInstances()
       if (!res) return
       if (res.installed.length > 0) toast(t('browse.installed', { n: res.installed.length }), 'ok')
       else if (res.skipped.length > 0) toast(t('browse.alreadyInstalled'), 'info')
-      if (res.manual.length > 0) manual = res.manual
+      if (res.manual.length > 0) { manualFor = target?.id ?? ''; manual = res.manual }
     } catch (e) {
       toast(String(e), 'err')
     } finally {
@@ -190,7 +199,7 @@
     try {
       const d = await bestSource(r, (source, projectId) => InstallDatapack(target.id, w.folder, source, projectId))
       if (!d) return
-      if (d.manual) manual = [d.manual]
+      if (d.manual) { manualFor = ''; manual = [d.manual] }
       else toast(t('browse.datapackDone', { name: d.title, world: w.name }), 'ok')
       await loadWorlds()
     } catch (e) {
@@ -255,7 +264,7 @@
       await refreshInstances()
       if (res.installed.length > 0) toast(t('browse.installed', { n: res.installed.length }), 'ok')
       else if (res.skipped.length > 0) toast(t('browse.alreadyInstalled'), 'info')
-      if (res.manual.length > 0) manual = res.manual
+      if (res.manual.length > 0) { manualFor = target?.id ?? ''; manual = res.manual }
     } catch (e) {
       toast(String(e), 'err')
     } finally {
@@ -457,14 +466,7 @@
 
 {#if manual.length > 0}
   <Modal title={t('browse.manualTitle')} onclose={() => (manual = [])}>
-    <ul class="manual">
-      {#each manual as m}
-        <li>
-          {#if m.url}<a href={m.url} onclick={(e) => open(m.url, e)}>{m.title} ↗</a>{:else}<strong>{m.title}</strong>{/if}
-          <div class="faint">{m.reason}</div>
-        </li>
-      {/each}
-    </ul>
+    <BlockedList items={manual} instanceId={manualFor} />
   </Modal>
 {/if}
 
@@ -522,6 +524,4 @@
   .install { flex-shrink: 0; }
   .center { text-align: center; }
   .more { align-self: center; margin: 6px 0 16px; }
-  .manual { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; }
-  .manual .faint { font-size: 12px; }
 </style>

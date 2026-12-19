@@ -154,6 +154,10 @@ export function OpenDataFolder() {
   return window['go']['main']['App']['OpenDataFolder']();
 }
 
+export function OpenDownloadsFolder() {
+  return window['go']['main']['App']['OpenDownloadsFolder']();
+}
+
 export function OpenInstanceFolder(arg1) {
   return window['go']['main']['App']['OpenInstanceFolder'](arg1);
 }
@@ -286,6 +290,10 @@ export function StopInstance(arg1) {
   return window['go']['main']['App']['StopInstance'](arg1);
 }
 
+export function StopWatchBlocked() {
+  return window['go']['main']['App']['StopWatchBlocked']();
+}
+
 export function SwitchAccount(arg1) {
   return window['go']['main']['App']['SwitchAccount'](arg1);
 }
@@ -308,4 +316,8 @@ export function UploadSkin(arg1, arg2) {
 
 export function UseSkin(arg1) {
   return window['go']['main']['App']['UseSkin'](arg1);
+}
+
+export function WatchBlocked(arg1, arg2) {
+  return window['go']['main']['App']['WatchBlocked'](arg1, arg2);
 }

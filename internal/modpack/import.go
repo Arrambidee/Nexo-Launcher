@@ -291,8 +291,20 @@ func (im *Importer) installCF(ctx context.Context, zr *zip.Reader, m *CFManifest
 		}
 		// Rule: respect the author's distribution setting.
 		if !mod.DistributionAllowed() || !f.Downloadable() {
-			res.Manual = append(res.Manual, content.Manual{Title: title, URL: page,
-				Reason: "the author does not allow downloads from other apps; download " + f.FileName + " from the project page and drop it on the instance"})
+			ct := "mod"
+			switch curseforge.ProjectTypeFor(mod.ClassID) {
+			case "resourcepack":
+				ct = "resourcepack"
+			case "shader":
+				ct = "shader"
+			}
+			mm := content.BlockedCurseForge(&mod, f, instance.Content{
+				Type: ct, Source: instance.SourceCurseForge, ProjectID: strconv.Itoa(mod.ID),
+				VersionID: strconv.Itoa(f.ID), VersionNumber: f.DisplayName, Title: title, Author: mod.AuthorNames(),
+				PageURL: page, IconURL: mod.IconURL(),
+			})
+			mm.Title, mm.URL = title, page
+			res.Manual = append(res.Manual, mm)
 			continue
 		}
 		if strings.ContainsAny(f.FileName, `/\`) || f.FileName == ".." {

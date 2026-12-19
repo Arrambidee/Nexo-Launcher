@@ -11,6 +11,7 @@
   import Modal from './components/Modal.svelte'
   import AccountSwitcher from './components/AccountSwitcher.svelte'
   import TextMenu from './components/TextMenu.svelte'
+  import BlockedList from './components/BlockedList.svelte'
   import { GetAccount, GetAppInfo, OpenURL } from '../wailsjs/go/main/App'
   import type { main } from '../wailsjs/go/models'
   import { ui, startEvents, refreshInstances, openInstance, type View } from './lib/state.svelte'
@@ -107,15 +108,7 @@
 {#if ui.manual}
   {@const m = ui.manual}
   <Modal title={t('pack.manualTitle', { name: m.title })} onclose={() => (ui.manual = null)}>
-    <p class="confirm-text">{t('pack.manualHint')}</p>
-    <ul class="manual-list">
-      {#each m.items as it}
-        <li>
-          {#if it.url}<a href={it.url} onclick={(e) => { e.preventDefault(); OpenURL(it.url) }}>{it.title} ↗</a>{:else}<b>{it.title}</b>{/if}
-          <div class="faint">{it.reason}</div>
-        </li>
-      {/each}
-    </ul>
+    <BlockedList items={m.items} instanceId={m.instanceId} />
   </Modal>
 {/if}
 
@@ -234,7 +227,5 @@
   .toast.err .ticon { color: var(--danger); }
 
   .confirm-text { margin: 0 0 20px; color: var(--text-dim); line-height: 1.55; font-size: 13.5px; }
-  .manual-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; max-height: 50vh; overflow: auto; }
-  .manual-list .faint { font-size: 12px; }
   .confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
 </style>

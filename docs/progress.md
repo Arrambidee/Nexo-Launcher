@@ -105,6 +105,7 @@ Read this first at the start of every session.
 - Beta 0.2.0 (2026-12-18): version 0.2.0-beta (AppVersion; wails.json/package.json 0.2.0), shown small and faint under the account card. Old CurseForge key deleted by Esteban; the new one is in his config and in the Worker. Beta exe: proxy + Azure ID, no key, no Microsoft session.
 - Discord Rich Presence removed for now (2026-12-18, Esteban's call); it lives in commit a20900f if wanted back.
 - Release v0.2.0-beta published on GitHub (pre-release, Nexo-0.2.0-beta.exe, sha256 7d827725...). Built WITHOUT zz_local_cf_override.go (public build respects CurseForge distribution settings); proxy + Azure ID, no key. README status links to releases/latest.
+- 0.2.1-beta: blocked CurseForge files (allowModDistribution false) are reported with fileName/sha1/size/downloadPage (curseforge.com/.../download/<fileId>) and the entry to record. BlockedList shows Download buttons; WatchBlocked polls the Downloads folder (KnownFolder) every 2 s for 30 min, matches by SHA-1 (name+size when no hash, "name (1).jar" copies ok), copies into the instance and records it with credit; updates replace the old file. Browse no longer short-circuits blocked mods to the page. Datapacks and modpack zips still open the page. Tested live with Sodium/Embeddium Extras.
 
 ## Next
 - 2026-12-15: Microsoft sign-in + direct launch tested for real with Esteban's account (Forge 1.21.1 started as "Arrambide", mods loaded). Skin upload tested for real and working (2026-12-15, after fixing the upload request). Cape change still to try.

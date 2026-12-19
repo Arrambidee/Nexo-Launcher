@@ -312,8 +312,7 @@ func ApplyUpdates(ctx context.Context, gameDir string, in *instance.Instance, up
 		}
 		old := in.Content[idx]
 		if !u.Allowed {
-			res.Manual = append(res.Manual, Manual{Title: u.Title, URL: u.PageURL,
-				Reason: "the author does not allow downloads from other apps; get " + u.ToVersion + " from the project page"})
+			res.Manual = append(res.Manual, blockedUpdate(ctx, api, u, old))
 			continue
 		}
 		var nc *instance.Content
@@ -331,7 +330,7 @@ func ApplyUpdates(ctx context.Context, gameDir string, in *instance.Instance, up
 			continue
 		}
 		if nc == nil { // blocked by distribution settings after all
-			res.Manual = append(res.Manual, Manual{Title: u.Title, URL: u.PageURL, Reason: "the author does not allow downloads from other apps"})
+			res.Manual = append(res.Manual, blockedUpdate(ctx, api, u, old))
 			continue
 		}
 		folder := filepath.Join(gameDir, instance.Folder(old.Type))
@@ -418,4 +417,34 @@ func fetchCurseForgeFile(ctx context.Context, api UpdateAPI, gameDir string, u U
 	return &instance.Content{FileName: f.FileName, Type: u.Type, Source: instance.SourceCurseForge, ProjectID: strconv.Itoa(m.ID),
 		VersionID: strconv.Itoa(f.ID), VersionNumber: f.DisplayName, Title: m.Name, Author: m.AuthorNames(),
 		PageURL: m.PageURL(), IconURL: m.IconURL(), SHA1: f.SHA1(), Size: f.FileLength, DownloadURL: f.DownloadURL}, nil
+}
+
+// blockedUpdate describes a newer CurseForge file the author keeps to CurseForge's site,
+// so the user can download it in the browser and Nexo swaps it in from Downloads.
+func blockedUpdate(ctx context.Context, api UpdateAPI, u Update, old instance.Content) Manual {
+	plain := Manual{Title: u.Title, URL: u.PageURL,
+		Reason: "the author does not allow downloads from other apps; get " + u.ToVersion + " from the project page"}
+	if u.Platform != instance.SourceCurseForge || api.CF == nil {
+		return plain
+	}
+	modID, err1 := strconv.Atoi(u.ProjectID)
+	fileID, err2 := strconv.Atoi(u.VersionID)
+	if err1 != nil || err2 != nil {
+		return plain
+	}
+	m, err := api.CF.GetMod(ctx, modID)
+	if err != nil {
+		return plain
+	}
+	f, err := api.CF.GetFile(ctx, modID, fileID)
+	if err != nil {
+		return plain
+	}
+	mm := BlockedCurseForge(m, *f, instance.Content{
+		Type: u.Type, Source: instance.SourceCurseForge, ProjectID: strconv.Itoa(m.ID),
+		VersionID: strconv.Itoa(f.ID), VersionNumber: f.DisplayName, Title: m.Name, Author: m.AuthorNames(),
+		PageURL: m.PageURL(), IconURL: m.IconURL(), Dependency: old.Dependency, Side: old.Side,
+	})
+	mm.Replaces = old.FileName
+	return mm
 }

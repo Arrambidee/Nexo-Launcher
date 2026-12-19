@@ -214,7 +214,7 @@
               </div>
               <span class="date">{ago(new Date(v.date).getTime(), getLanguage())}</span>
               <SourceBadge source={v.source} size={14} />
-              {#if onversion && v.allowed}
+              {#if onversion && (v.allowed || projectType !== 'modpack')}
                 <button class="btn small" onclick={() => onversion!(v)} disabled={!target || installing || !compatible(v)} title={!compatible(v) ? t('page.notCompatible') : ''}>
                   {t('browse.install')}
                 </button>

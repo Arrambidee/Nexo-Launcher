@@ -1,7 +1,7 @@
 import { EventsOn } from '../../wailsjs/runtime/runtime'
 import { GetBlockTextures, GetInstanceIcon, ListInstances, RunningInstances } from '../../wailsjs/go/main/App'
 import { ALL_TEXTURES } from './blocks'
-import type { instance } from '../../wailsjs/go/models'
+import type { content, instance } from '../../wailsjs/go/models'
 import { t, tx } from './i18n'
 
 /** Mirrors JobEvent in app_instances.go (sent as the "job" event). */
@@ -47,7 +47,9 @@ export const ui = $state({
   /** Real block textures (data URLs) read from the user's downloaded game. */
   textures: {} as Record<string, string>,
   toast: null as null | { text: string; kind: 'ok' | 'err' | 'info' },
-  manual: null as null | { title: string; items: { title: string; url: string; reason: string }[] },
+  manual: null as null | { instanceId: string; title: string; items: content.Manual[] },
+  /** Blocked CurseForge files picked up from Downloads: 'done' or an error, by blockedKey(). */
+  blocked: {} as Record<string, string>,
   confirm: null as null | { text: string; danger: boolean; resolve: (ok: boolean) => void },
 })
 
@@ -96,14 +98,25 @@ export function toast(text: string, kind: 'ok' | 'err' | 'info' = 'info') {
   toastTimer = setTimeout(() => (ui.toast = null), kind === 'err' ? 8000 : 4000)
 }
 
+/** Key of a blocked file being watched for in Downloads (mirrors blockedKey in app_blocked.go). */
+export function blockedKey(instanceId: string, fileName: string): string {
+  return instanceId + '\u0000' + fileName
+}
+
 /** The running job of an instance, if any. */
 export function jobFor(instanceId: string): JobEvent | undefined {
   return Object.values(ui.jobs).find((j) => j.instanceId === instanceId && j.state === 'running')
 }
 
 export function startEvents() {
-  EventsOn('manual', (ev: { title: string; items: { title: string; url: string; reason: string }[] }) => {
+  EventsOn('manual', (ev: { instanceId: string; title: string; items: content.Manual[] }) => {
     ui.manual = ev
+  })
+  EventsOn('blocked', (ev: { instanceId: string; fileName: string; title: string; error?: string }) => {
+    ui.blocked[blockedKey(ev.instanceId, ev.fileName)] = ev.error ? ev.error : 'done'
+    refreshInstances()
+    if (ev.error) toast(`${ev.title}: ${ev.error}`, 'err')
+    else toast(t('blocked.installed', { name: ev.title }), 'ok')
   })
   RunningInstances().then((ids) => (ui.running = ids ?? [])).catch(() => {})
   EventsOn('game', (ev: { instanceId: string; name: string; state: 'started' | 'closed'; error?: string; reason?: string; reasonKey?: string }) => {

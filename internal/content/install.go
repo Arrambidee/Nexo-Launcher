@@ -57,6 +57,14 @@ type Manual struct {
 	Title  string `json:"title"`
 	URL    string `json:"url"`
 	Reason string `json:"reason"`
+	// Set when the exact file is known (CurseForge files the author keeps to its site):
+	// the user downloads it in the browser and Nexo installs it from the Downloads folder.
+	FileName     string            `json:"fileName,omitempty"`
+	SHA1         string            `json:"sha1,omitempty"`
+	Size         int64             `json:"size,omitempty"`
+	DownloadPage string            `json:"downloadPage,omitempty"` // starts this file's download on CurseForge
+	Entry        *instance.Content `json:"entry,omitempty"`        // recorded once the file is found
+	Replaces     string            `json:"replaces,omitempty"`     // older file of the same project (updates)
 }
 
 // Result of an install.
@@ -281,10 +289,12 @@ func (in *Installer) curseforge(ctx context.Context, modID, fileID int, dep bool
 	}
 	// Rule: respect the author's distribution setting.
 	if !m.DistributionAllowed() || !f.Downloadable() {
-		in.res.Manual = append(in.res.Manual, Manual{
-			Title: m.Name, URL: m.PageURL(),
-			Reason: "the author does not allow downloads from other apps; get it from the project page",
-		})
+		ctype := contentType(ptype)
+		in.res.Manual = append(in.res.Manual, BlockedCurseForge(m, f, instance.Content{
+			Type: ctype, Source: instance.SourceCurseForge, ProjectID: strconv.Itoa(m.ID),
+			VersionID: strconv.Itoa(f.ID), VersionNumber: f.DisplayName, Title: m.Name, Author: m.AuthorNames(),
+			PageURL: m.PageURL(), IconURL: m.IconURL(), Dependency: dep, Side: modSide(ctype, SideFromCurseForge(f.GameVersions)),
+		}))
 		return nil
 	}
 	if err := safeName(f.FileName); err != nil {

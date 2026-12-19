@@ -88,6 +88,8 @@ export function Logout():Promise<void>;
 
 export function OpenDataFolder():Promise<void>;
 
+export function OpenDownloadsFolder():Promise<void>;
+
 export function OpenInstanceFolder(arg1:string):Promise<void>;
 
 export function OpenLogsFolder(arg1:string,arg2:boolean):Promise<void>;
@@ -154,6 +156,8 @@ export function StartLogin():Promise<auth.DeviceCode>;
 
 export function StopInstance(arg1:string):Promise<void>;
 
+export function StopWatchBlocked():Promise<void>;
+
 export function SwitchAccount(arg1:string):Promise<main.AccountInfo>;
 
 export function SyncInstance(arg1:string):Promise<instance.Instance>;
@@ -165,3 +169,5 @@ export function UpdateSkin(arg1:string,arg2:string,arg3:string):Promise<void>;
 export function UploadSkin(arg1:string,arg2:string):Promise<main.AccountInfo>;
 
 export function UseSkin(arg1:string):Promise<main.AccountInfo>;
+
+export function WatchBlocked(arg1:string,arg2:Array<content.Manual>):Promise<number>;
