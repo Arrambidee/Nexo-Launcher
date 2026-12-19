@@ -107,9 +107,28 @@ func LoaderName(t int) string {
 	}
 }
 
-// Client is a CurseForge client bound to one key.
+// Client is a CurseForge client bound to one key, or to a proxy that adds the key
+// itself (then Key is empty and the key never ships in Nexo).
 type Client struct {
-	Key string
+	Key  string
+	Base string // API base URL; empty means BaseURL
+}
+
+// NewProxy returns a client that sends requests, without any key, to a proxy
+// (Nexo's Cloudflare Worker, see proxy/) that forwards them with the key.
+func NewProxy(base string) *Client {
+	base = strings.TrimRight(strings.TrimSpace(base), "/")
+	if !strings.HasPrefix(base, "https://") && !strings.HasPrefix(base, "http://127.0.0.1") && !strings.HasPrefix(base, "http://localhost") {
+		return nil
+	}
+	return &Client{Base: base}
+}
+
+func (c *Client) base() string {
+	if c.Base != "" {
+		return c.Base
+	}
+	return BaseURL
 }
 
 // New returns a client, or nil when there is no key.
@@ -121,6 +140,9 @@ func New(key string) *Client {
 }
 
 func (c *Client) headers() map[string]string {
+	if c.Key == "" {
+		return nil // proxy mode: the proxy adds the key
+	}
 	return map[string]string{"x-api-key": c.Key}
 }
 
@@ -128,7 +150,7 @@ func (c *Client) get(ctx context.Context, path string, out any) error {
 	if c == nil {
 		return ErrNoKey
 	}
-	return httpx.GetJSON(ctx, BaseURL+path, c.headers(), out)
+	return httpx.GetJSON(ctx, c.base()+path, c.headers(), out)
 }
 
 func (c *Client) post(ctx context.Context, path string, payload, out any) error {
@@ -138,12 +160,14 @@ func (c *Client) post(ctx context.Context, path string, payload, out any) error 
 	body, _ := json.Marshal(payload)
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, BaseURL+path, bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.base()+path, bytes.NewReader(body))
 	if err != nil {
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("x-api-key", c.Key)
+	if c.Key != "" {
+		req.Header.Set("x-api-key", c.Key)
+	}
 	return httpx.Do(req, out)
 }
 

@@ -87,6 +87,7 @@ CurseForge requires an API key. Keys are personal and can't be shared, so in Nex
 - On first run you can paste **your own** key (free at [console.curseforge.com](https://console.curseforge.com)).
 - Without a key, Nexo still works with Modrinth only.
 - An official third-party key has been requested; if approved, it will ship with the app.
+- Builds can use a small proxy ([proxy/](proxy/README.md), a Cloudflare Worker) that keeps the key on the server, so the key is never inside the .exe.
 
 ## Roadmap
 
@@ -194,6 +195,7 @@ CurseForge pide una API key. Las keys son personales y no se pueden compartir, a
 - La primera vez puedes pegar **tu propia** key (gratis en [console.curseforge.com](https://console.curseforge.com)).
 - Sin key, Nexo funciona solo con Modrinth.
 - Se pidió una key oficial para apps de terceros; si la aprueban, vendrá incluida en la app.
+- Las builds pueden usar un pequeño proxy ([proxy/](proxy/README.md), un Cloudflare Worker) que guarda la key en el servidor, así la key nunca va dentro del .exe.
 
 ## Roadmap
 

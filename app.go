@@ -51,6 +51,11 @@ func (a *App) javaMgr() java.Manager { return java.Manager{Dir: a.cfg.JavaDir()}
 // key. It is never written in the code or in config.json, and never shown in Settings.
 var builtInCurseForgeKey string
 
+// builtInCurseForgeProxy is the address of Nexo's CurseForge proxy (see proxy/), set at
+// build time with -ldflags "-X main.builtInCurseForgeProxy=https://....workers.dev/v1".
+// The proxy holds the key, so builds shared with friends carry no key at all.
+var builtInCurseForgeProxy string
+
 // builtInAzureClientID works like builtInCurseForgeKey for the Microsoft sign-in app ID
 // (not a secret): a test build can set it so testers can sign in without typing it.
 var builtInAzureClientID string
@@ -71,8 +76,16 @@ func (a *App) curseForgeKey() string {
 	return builtInCurseForgeKey
 }
 
+// curseforge prefers the user's own key, then a key baked into a private build, then
+// the proxy. Nil means no CurseForge (Modrinth only).
 func (a *App) curseforge() *curseforge.Client {
-	return curseforge.New(a.curseForgeKey())
+	if c := curseforge.New(a.curseForgeKey()); c != nil {
+		return c
+	}
+	if builtInCurseForgeProxy != "" {
+		return curseforge.NewProxy(builtInCurseForgeProxy)
+	}
+	return nil
 }
 
 // AppInfo is static information shown in Settings.

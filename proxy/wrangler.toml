@@ -1,0 +1,13 @@
+# Nexo CurseForge proxy. Deploy steps: proxy/README.md
+name = "nexo-cf-proxy"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# 120 requests per minute per IP address.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 120
+  period = 60
