@@ -46,6 +46,10 @@ export function DiagnoseLog(arg1, arg2) {
   return window['go']['main']['App']['DiagnoseLog'](arg1, arg2);
 }
 
+export function DiscordAvailable() {
+  return window['go']['main']['App']['DiscordAvailable']();
+}
+
 export function ExportInstance(arg1, arg2) {
   return window['go']['main']['App']['ExportInstance'](arg1, arg2);
 }
