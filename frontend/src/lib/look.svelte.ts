@@ -18,7 +18,8 @@ export function applyLook(cfg: { theme?: string; colorBlind?: boolean }) {
 let loaded = false
 /**
  * Swaps Nexo's drawings for the real textures, read from the game on this PC (nothing from
- * the game ships with Nexo). Tried again after each download until there is a game.
+ * the game ships with Nexo). Tried again after each download until a game has them all
+ * (old versions lack some).
  */
 export async function loadGameArt() {
   if (loaded) return
@@ -31,7 +32,7 @@ export async function loadGameArt() {
     const has = (...keys: string[]) => keys.every((k) => art[k])
     root.classList.toggle('real', has('dirt', 'planks', 'deepslate', 'bricks', 'grass'))
     root.classList.toggle('real-xp', has('xp', 'xpEmpty'))
-    loaded = Object.keys(art).length > 0
+    loaded = !!art.steve && root.classList.contains('real') && root.classList.contains('real-xp')
   } catch {
     loaded = false
   }

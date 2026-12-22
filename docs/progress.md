@@ -115,6 +115,7 @@ Read this first at the start of every session.
 - Release v0.5.1-beta published on GitHub (normal release marked latest, sha256 3413ad50...), built without zz_local_cf_override.go. Tried first with an empty profile: 1.21.1 Fabric instance, one Modrinth and one CurseForge mod (with dependencies) through the proxy.
 - Same day: v0.5.1-beta was replaced on GitHub at Esteban's request by a newer build with the same number (sha256 98e51aed...). It adds Motion (`lib/motion.ts`) in search results, tabs (the frame slides) and the download bar (`XpBar.svelte`, follows the real percentage; dim and still while the total is unknown). Endless animations pause when Nexo is not the window in front.
 - Replaced once more the same way (sha256 529ab745...): the download bar in Workshop and Deepslate is made of whole notches with an edge at each end (`barPieces` in `app_look.go`); before, it was cut at the end.
+- After that build (not released yet): the game textures come from the downloaded version that has the most of them (`bestJar`), not just the last one; an old one such as 1.16.5 made the look fall back to Nexo's own drawings.
 
 ## Next
 - 2026-12-15: Microsoft sign-in + direct launch tested for real with Esteban's account (Forge 1.21.1 started as "Arrambide", mods loaded). Skin upload tested for real and working (2026-12-15, after fixing the upload request). Cape change still to try.

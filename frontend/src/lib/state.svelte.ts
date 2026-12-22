@@ -145,14 +145,14 @@ export function startEvents() {
 }
 
 let texturesLoaded = false
-/** Reads the block textures once (again later if no game was downloaded yet). */
+/** Reads the block textures once (again after a download while some are missing). */
 export function loadTextures() {
   if (texturesLoaded) return
   texturesLoaded = true
   GetBlockTextures(ALL_TEXTURES)
     .then((m) => {
       ui.textures = m ?? {}
-      if (Object.keys(ui.textures).length === 0) texturesLoaded = false
+      if (ALL_TEXTURES.some((n) => !ui.textures[n])) texturesLoaded = false
     })
     .catch(() => (texturesLoaded = false))
 }

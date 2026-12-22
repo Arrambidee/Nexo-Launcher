@@ -21,7 +21,7 @@ import (
 
 var (
 	texMu    sync.Mutex
-	texCache = map[string]string{} // name -> data URL ("" = not found)
+	texCache = map[string]string{} // name -> data URL
 )
 
 // textureTint colors grayscale textures the way the game does for plains biomes.
@@ -40,9 +40,7 @@ func (a *App) GetBlockTextures(names []string) map[string]string {
 	var missing []string
 	for _, n := range names {
 		if v, ok := texCache[n]; ok {
-			if v != "" {
-				out[n] = v
-			}
+			out[n] = v
 			continue
 		}
 		missing = append(missing, n)
@@ -70,8 +68,8 @@ func (a *App) GetBlockTextures(names []string) map[string]string {
 		if f := files[n]; f != nil {
 			url = readTexture(f, n)
 		}
-		texCache[n] = url
-		if url != "" {
+		if url != "" { // what this game lacks is looked for again after the next download
+			texCache[n] = url
 			out[n] = url
 		}
 	}
@@ -117,7 +115,8 @@ func readTexture(f *zip.File, name string) string {
 	return "data:image/png;base64," + base64.StdEncoding.EncodeToString(buf.Bytes())
 }
 
-// findClientJar picks the newest vanilla client jar on this PC.
+// findClientJar picks the vanilla client jar on this PC that has the most of the textures Nexo
+// uses (see bestJar).
 func (a *App) findClientJar() string {
 	type cand struct {
 		path string
@@ -139,22 +138,47 @@ func (a *App) findClientJar() string {
 		}
 	}
 	sort.Slice(cands, func(i, j int) bool { return cands[i].mod > cands[j].mod })
-	for _, c := range cands {
-		zr, err := zip.OpenReader(c.path)
+	paths := make([]string, len(cands))
+	for i, c := range cands {
+		paths[i] = c.path
+	}
+	return bestJar(paths)
+}
+
+// bestJar returns the jar with the most of the textures in gameArt, the first one on a tie:
+// an old Minecraft has no deepslate, for example. Jars without block textures don't count.
+func bestJar(paths []string) string {
+	best, most := "", -1
+	for _, path := range paths {
+		zr, err := zip.OpenReader(path)
 		if err != nil {
 			continue
 		}
-		ok := false
+		has := map[string]bool{}
 		for _, f := range zr.File {
-			if f.Name == "assets/minecraft/textures/block/stone.png" {
-				ok = true
-				break
+			if name, ok := strings.CutPrefix(f.Name, "assets/minecraft/textures/"); ok {
+				has[name] = true
 			}
 		}
 		zr.Close()
-		if ok {
-			return c.path
+		if !has["block/stone.png"] {
+			continue
+		}
+		n := 0
+		for _, options := range gameArt {
+			for _, p := range options {
+				if has[p] {
+					n++
+					break
+				}
+			}
+		}
+		if n > most {
+			best, most = path, n
+		}
+		if n == len(gameArt) {
+			break
 		}
 	}
-	return ""
+	return best
 }
