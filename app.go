@@ -38,6 +38,9 @@ func NewApp(cfg *config.Store) *App {
 
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
+	if theme := a.cfg.Get().Theme; theme != config.ThemeWorkshop { // the .exe already has that one
+		go setWindowIcon(theme)
+	}
 }
 
 // cacheDir is the shared .minecraft-style cache (versions, libraries, assets).

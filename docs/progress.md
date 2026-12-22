@@ -111,6 +111,7 @@ Read this first at the start of every session.
 - 0.4.1-beta: Dark theme details: slate title bar and fringe instead of grass, moss green buttons, logo on a slate tile (`logo-dark.svg`), and the red frame of delete windows goes all the way round.
 - 0.4.2-beta: gold main buttons in the Dark theme (slate with gold text in lists); Play is one flat colour in every theme.
 - 0.5.0-beta: third theme, B-side (flat black and white), and the default block and background of each instance change with the theme (`lib/blocks.ts`).
+- 0.5.1-beta: the Dark theme is now called Deepslate / Pizarra, and the window icon changes with the theme (`app_windowicon.go`).
 
 ## Next
 - 2026-12-15: Microsoft sign-in + direct launch tested for real with Esteban's account (Forge 1.21.1 started as "Arrambide", mods loaded). Skin upload tested for real and working (2026-12-15, after fixing the upload request). Cape change still to try.

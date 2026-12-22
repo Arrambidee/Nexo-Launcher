@@ -12,7 +12,7 @@ import (
 )
 
 // AppVersion is shown in the UI and sent in the Modrinth User-Agent.
-const AppVersion = "0.5.0-beta"
+const AppVersion = "0.5.1-beta"
 
 // Launch modes.
 const (
@@ -23,7 +23,7 @@ const (
 // Themes.
 const (
 	ThemeWorkshop = "workshop" // soil and wood (default)
-	ThemeDark     = "dark"     // deepslate
+	ThemeDark     = "dark"     // shown as Deepslate / Pizarra
 	ThemeBSide    = "bside"    // flat black and white
 )
 

@@ -46,6 +46,7 @@ func backgroundColour(theme string) *options.RGBA {
 func (a *App) repaintTitleBar(theme string) {
 	setTitleBar(theme)
 	runtime.WindowSetDarkTheme(a.ctx)
+	go setWindowIcon(theme)
 }
 
 // gameArt lists the game textures used by Nexo's own look, with older paths as a second choice.

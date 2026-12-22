@@ -407,9 +407,9 @@ const en = {
 
   'settings.title': 'Settings',
   'settings.theme': 'Theme',
-  'settings.themeHint': 'Workshop is wood and soil. Dark is deepslate, softer on the eyes at night. B-side is flat black and white, like a record cover.',
+  'settings.themeHint': 'Workshop is wood and soil. Deepslate is dark stone, softer on the eyes at night. B-side is flat black and white, like a record cover.',
   'settings.themeWorkshop': 'Workshop',
-  'settings.themeDark': 'Dark',
+  'settings.themeDark': 'Deepslate',
   'settings.themeBside': 'B-side',
   'settings.colorBlind': 'Color-blind mode',
   'settings.colorBlindHint': 'Uses blue and orange instead of green and red, and gives each status its own shape.',
@@ -848,9 +848,9 @@ const es: Record<string, string> = {
 
   'settings.title': 'Ajustes',
   'settings.theme': 'Tema',
-  'settings.themeHint': 'Taller es de madera y tierra. Oscuro es de pizarra profunda, más cómodo de noche. B-side es blanco y negro liso, como la portada de un disco.',
+  'settings.themeHint': 'Taller es de madera y tierra. Pizarra es de piedra oscura, más cómodo de noche. B-side es blanco y negro liso, como la portada de un disco.',
   'settings.themeWorkshop': 'Taller',
-  'settings.themeDark': 'Oscuro',
+  'settings.themeDark': 'Pizarra',
   'settings.themeBside': 'B-side',
   'settings.colorBlind': 'Modo para daltónicos',
   'settings.colorBlindHint': 'Usa azul y naranja en vez de verde y rojo, y da a cada estado su propia forma.',
