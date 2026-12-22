@@ -114,6 +114,7 @@ Read this first at the start of every session.
 - 0.5.1-beta: the Dark theme is now called Deepslate / Pizarra, and the window icon changes with the theme (`app_windowicon.go`).
 - Release v0.5.1-beta published on GitHub (normal release marked latest, sha256 3413ad50...), built without zz_local_cf_override.go. Tried first with an empty profile: 1.21.1 Fabric instance, one Modrinth and one CurseForge mod (with dependencies) through the proxy.
 - Same day: v0.5.1-beta was replaced on GitHub at Esteban's request by a newer build with the same number (sha256 98e51aed...). It adds Motion (`lib/motion.ts`) in search results, tabs (the frame slides) and the download bar (`XpBar.svelte`, follows the real percentage; dim and still while the total is unknown). Endless animations pause when Nexo is not the window in front.
+- After that build (not released yet): the download bar in Workshop and Deepslate is made of whole notches with an edge at each end (`barPieces` in `app_look.go`); before, it was cut at the end.
 
 ## Next
 - 2026-12-15: Microsoft sign-in + direct launch tested for real with Esteban's account (Forge 1.21.1 started as "Arrambide", mods loaded). Skin upload tested for real and working (2026-12-15, after fixing the upload request). Cape change still to try.

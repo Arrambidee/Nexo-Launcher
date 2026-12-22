@@ -2,7 +2,11 @@ package main
 
 import (
 	"archive/zip"
+	"bytes"
 	"encoding/base64"
+	"image"
+	"image/draw"
+	"image/png"
 	"io"
 
 	"github.com/Arrambidee/nexo-launcher/internal/config"
@@ -85,7 +89,9 @@ func (a *App) GetGameArt() map[string]string {
 				continue
 			}
 			if key == "xp" || key == "xpEmpty" {
-				out[key] = rawPNG(f)
+				if notches, edge := barPieces(f); notches != "" && edge != "" {
+					out[key], out[key+"Edge"] = notches, edge
+				}
 			} else {
 				tint := ""
 				if key == "grass" {
@@ -102,16 +108,29 @@ func (a *App) GetGameArt() map[string]string {
 	return out
 }
 
-// rawPNG returns a small image file as it is.
-func rawPNG(f *zip.File) string {
+// barPieces cuts the game's experience bar (182x5: an edge, 18 notches of 10, an edge) into three
+// whole notches and an edge, so the page can build a bar of any width that never ends mid-notch.
+func barPieces(f *zip.File) (notches, edge string) {
 	rc, err := f.Open()
 	if err != nil {
-		return ""
+		return "", ""
 	}
 	defer rc.Close()
-	b, err := io.ReadAll(io.LimitReader(rc, 1<<20))
-	if err != nil || len(b) == 0 {
+	img, err := png.Decode(io.LimitReader(rc, 1<<20))
+	if err != nil || img.Bounds().Dx() != 182 || img.Bounds().Dy() != 5 {
+		return "", ""
+	}
+	return cutPNG(img, 1, 30), cutPNG(img, 0, 1)
+}
+
+// cutPNG returns w columns of a picture, starting at x, as a data URL.
+func cutPNG(img image.Image, x, w int) string {
+	b := img.Bounds()
+	part := image.NewNRGBA(image.Rect(0, 0, w, b.Dy()))
+	draw.Draw(part, part.Bounds(), img, image.Pt(b.Min.X+x, b.Min.Y), draw.Src)
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, part); err != nil {
 		return ""
 	}
-	return "data:image/png;base64," + base64.StdEncoding.EncodeToString(b)
+	return "data:image/png;base64," + base64.StdEncoding.EncodeToString(buf.Bytes())
 }
