@@ -81,12 +81,16 @@ export function slideTabs(group: HTMLElement) {
 export function xpFill(clip: HTMLElement, pct: number) {
   const paint = clip.firstElementChild as HTMLElement
   const at = (p: number) => 100 - Math.max(0, Math.min(100, p))
+  const LENGTH = 160 // ms
   let shown = pct
+  let from = at(pct)
+  let since = 0
   let playing: Playing[] = []
 
   const place = () => {
     playing.forEach((p) => p.cancel())
     playing = []
+    from = at(shown)
     clip.style.transform = `translateX(${-at(shown)}%)`
     paint.style.transform = `translateX(${at(shown)}%)`
   }
@@ -96,11 +100,14 @@ export function xpFill(clip: HTMLElement, pct: number) {
     update(next: number) {
       if (next === shown) return
       const back = next < shown // a new step starting over
-      const width = clip.offsetWidth
-      const now = width ? (-new DOMMatrixReadOnly(getComputedStyle(clip).transform).m41 / width) * 100 : at(shown)
+      // Where the bar is by the clock, not by what got drawn: news arrive every 100 ms, and on a
+      // slow PC reading the screen would start over each time and never move.
+      const now = from + (at(shown) - from) * Math.min(1, (performance.now() - since) / LENGTH)
       shown = next
       if (back || still()) return place()
-      const opts = { duration: 0.16, ease: 'linear' as const }
+      from = now
+      since = performance.now()
+      const opts = { duration: LENGTH / 1000, ease: 'linear' as const }
       playing = [
         animate(clip, { transform: [`translateX(${-now}%)`, `translateX(${-at(next)}%)`] }, opts),
         animate(paint, { transform: [`translateX(${now}%)`, `translateX(${at(next)}%)`] }, opts),
