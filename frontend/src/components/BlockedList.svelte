@@ -77,7 +77,7 @@
 <style>
   .hint { margin: 0 0 12px; font-size: 13px; color: var(--text-dim); line-height: 1.5; }
   .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; }
-  li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: rgba(0, 0, 0, 0.2); }
+  li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--sunken); }
   li.done { background: var(--success-bg); }
   .dot { width: 22px; height: 22px; display: grid; place-items: center; flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--text-faint); background: var(--bg-elevated); }
   .dot.ok { background: var(--success-bg); color: var(--success); }

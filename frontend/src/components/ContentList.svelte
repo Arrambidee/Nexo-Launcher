@@ -351,9 +351,9 @@
   }
   .tabs { display: flex; gap: 4px; flex-wrap: wrap; padding: 4px; background: var(--bg-canvas); box-shadow: var(--slot); }
   .side { display: inline-grid; place-items: center; width: 22px; height: 20px; }
-  .side.client { color: var(--side-client); background: rgba(0, 0, 0, 0.28); }
-  .side.server { color: var(--side-server); background: rgba(0, 0, 0, 0.28); }
-  .side.both { color: var(--side-both); background: rgba(0, 0, 0, 0.28); }
+  .side.client { color: var(--side-client); background: var(--chip); }
+  .side.server { color: var(--side-server); background: var(--chip); }
+  .side.both { color: var(--side-both); background: var(--chip); }
   .live-dot { width: 8px; height: 8px; background: var(--success); animation: blink 1.4s steps(2) infinite; }
   .bar-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .search { position: relative; width: 170px; }
@@ -417,7 +417,7 @@
   .mini-switch.on { background: var(--action-lo); }
   .mini-switch.on::after { left: 10px; background: var(--knob-on); }
   .fm-check { color: var(--brand-light); font-size: 12px; }
-  .badge { min-width: 20px; padding: 1px 6px; background: var(--brand); color: #2a1b10; font-size: 12px; font-weight: 600; text-align: center; }
+  .badge { min-width: 20px; padding: 1px 6px; background: var(--brand); color: var(--on-brand); font-size: 12px; font-weight: 600; text-align: center; }
 
   .icon-btn { background: none; border: none; color: var(--text-faint); cursor: pointer; padding: 6px; display: grid; }
   .icon-btn:hover { color: var(--danger-text); background: var(--danger-bg); }

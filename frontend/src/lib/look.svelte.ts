@@ -1,16 +1,17 @@
 import { GetGameArt } from '../../wailsjs/go/main/App'
+import type { Theme } from './blocks'
 
 /** The page's look: theme, color-blind colors, and the game's own textures. */
 
 /** Mojang's own copy of the Steve skin, for when no game is downloaded on this PC yet. */
 const STEVE_URL = 'https://textures.minecraft.net/texture/31f477eb1a7beee631c2ca64d06f8f68fa93a3386d04452ab27f43acdf1b60cb'
 
-export const look = $state({ steve: STEVE_URL, dark: false })
+export const look = $state<{ steve: string; theme: Theme }>({ steve: STEVE_URL, theme: 'workshop' })
 
 export function applyLook(cfg: { theme?: string; colorBlind?: boolean }) {
   const root = document.documentElement
-  look.dark = cfg.theme === 'dark'
-  root.dataset.theme = look.dark ? 'dark' : 'workshop'
+  look.theme = cfg.theme === 'dark' || cfg.theme === 'bside' ? cfg.theme : 'workshop'
+  root.dataset.theme = look.theme
   root.classList.toggle('cb', !!cfg.colorBlind)
 }
 

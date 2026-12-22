@@ -55,5 +55,5 @@
   .src.labeled { gap: 5px; padding: 3px 8px; font-size: 12px; font-weight: 500; line-height: 1.3; }
   .src.labeled.mr { background: var(--modrinth-bg); color: var(--modrinth); }
   .src.labeled.cf { background: var(--curseforge-bg); color: var(--curseforge); }
-  .manual { font-size: 12px; font-weight: 500; color: var(--text-dim); background: rgba(0, 0, 0, 0.28); padding: 3px 8px; }
+  .manual { font-size: 12px; font-weight: 500; color: var(--text-dim); background: var(--chip); padding: 3px 8px; }
 </style>

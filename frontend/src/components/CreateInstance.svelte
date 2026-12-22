@@ -222,7 +222,7 @@
   .mem { display: flex; align-items: center; gap: 12px; }
   .ram { min-width: 76px; text-align: center; }
   .hint { font-size: 12px; color: var(--text-faint); line-height: 1.45; }
-  .toggle-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 14px; background: rgba(0, 0, 0, 0.2); }
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 14px; background: var(--sunken); }
   .toggle-row.disabled { opacity: 0.6; }
   .toggle-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
   .warn { margin: 0; font-size: 13px; line-height: 1.5; color: var(--warning); background: var(--warning-bg); padding: 10px 12px; }

@@ -1,10 +1,11 @@
 <script lang="ts">
   import { ui, loadIcon, loadTextures } from '../lib/state.svelte'
-  import { BACKGROUNDS, blockFor, hash } from '../lib/blocks'
+  import { backgroundFor, blockFor, hash, isLightCover } from '../lib/blocks'
+  import { look } from '../lib/look.svelte'
   import type { instance } from '../../wailsjs/go/models'
 
   /**
-   * The instance's picture: the user's own image, or a real Minecraft block (textures read
+   * The instance's picture: the user's own image, or a real Minecraft block that follows the theme (textures read
    * from the user's downloaded game) on a tiled block background. Before any game is
    * downloaded it falls back to a plain pixel cube.
    */
@@ -16,10 +17,21 @@
   $effect(() => loadTextures())
 
   const custom = $derived(inst.icon ? (ui.icons[inst.id + ':' + inst.icon] ?? '') : '')
-  const block = $derived(blockFor(inst.id))
-  const tex = $derived({ top: ui.textures[block.top], left: ui.textures[block.left], right: ui.textures[block.right] })
+  const faceSet = (theme: typeof look.theme) => {
+    const b = blockFor(inst.id, theme)
+    return { top: ui.textures[b.top], left: ui.textures[b.left], right: ui.textures[b.right] }
+  }
+  // An older game may not have a theme's block yet: then the Workshop one is used.
+  const tex = $derived.by(() => {
+    const own = faceSet(look.theme)
+    return own.top && own.left && own.right ? own : faceSet('workshop')
+  })
   const textured = $derived(!!(tex.top && tex.left && tex.right))
-  const bg = $derived(ui.textures[BACKGROUNDS[inst.loader] ?? 'dirt'] ?? ui.textures['stone_bricks'] ?? ui.textures['dirt'] ?? '')
+  const bg = $derived(
+    look.theme === 'bside'
+      ? ''
+      : (ui.textures[backgroundFor(inst.loader, look.theme)] ?? ui.textures[backgroundFor(inst.loader, 'workshop')] ?? ui.textures['dirt'] ?? ''),
+  )
 
   // Isometric faces: origin, then where the texture's x and y axes go (16 px texture -> these units).
   const faces = [
@@ -63,7 +75,7 @@
   })
 </script>
 
-<div class="art" class:fixed={size > 0} style:width={size > 0 ? `${size}px` : null} style:height={size > 0 ? `${size}px` : null}>
+<div class="art" class:light={isLightCover(inst.id)} class:fixed={size > 0} style:width={size > 0 ? `${size}px` : null} style:height={size > 0 ? `${size}px` : null}>
   {#if custom}
     <img src={custom} alt="" />
   {:else}
@@ -84,7 +96,7 @@
 <style>
   .art {
     position: relative; overflow: hidden; display: grid; place-items: center;
-    background: #2a1f17;
+    background: var(--art-bg);
     width: 100%; height: 100%;
   }
   /* Tiled block texture, darkened like the game's old menu background. */
@@ -95,13 +107,14 @@
   }
   .tiles::after {
     content: ''; position: absolute; inset: 0;
-    background: radial-gradient(circle at 50% 45%, rgba(27, 14, 6, 0.12), rgba(27, 14, 6, 0.58) 85%);
+    background: radial-gradient(circle at 50% 45%, rgba(var(--art-shade), 0.12), rgba(var(--art-shade), 0.58) 85%);
   }
+  .art.light { background: var(--art-bg-light); }
   .art.fixed { box-shadow: var(--frame); flex-shrink: 0; }
   .art.fixed .tiles { background-size: 24px 24px; }
   img, svg { position: relative; }
   img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  svg { width: 62%; height: 62%; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.28)); shape-rendering: crispEdges; }
+  svg { width: 62%; height: 62%; filter: var(--art-filter); shape-rendering: crispEdges; }
   svg image { image-rendering: pixelated; }
   .art:not(.fixed) svg { width: auto; height: 70%; }
 </style>

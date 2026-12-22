@@ -84,8 +84,9 @@
         </div>
         <div class="control">
           <div class="seg">
-            <button class="seg-item" class:active={cfg.theme !== 'dark'} onclick={() => setLook({ theme: 'workshop' })}>{t('settings.themeWorkshop')}</button>
+            <button class="seg-item" class:active={cfg.theme !== 'dark' && cfg.theme !== 'bside'} onclick={() => setLook({ theme: 'workshop' })}>{t('settings.themeWorkshop')}</button>
             <button class="seg-item" class:active={cfg.theme === 'dark'} onclick={() => setLook({ theme: 'dark' })}>{t('settings.themeDark')}</button>
+            <button class="seg-item" class:active={cfg.theme === 'bside'} onclick={() => setLook({ theme: 'bside' })}>{t('settings.themeBside')}</button>
           </div>
         </div>
       </div>

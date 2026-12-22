@@ -1,6 +1,7 @@
 import '@fontsource-variable/rubik/index.css'
 import '@fontsource-variable/jetbrains-mono/index.css'
 import '@fontsource/jersey-15/400.css'
+import '@fontsource-variable/archivo-narrow/index.css'
 import './app.css'
 import { mount } from 'svelte'
 import App from './App.svelte'

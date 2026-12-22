@@ -42,7 +42,7 @@
   .modal.danger { box-shadow: var(--frame-danger), var(--drop); }
   .modal.danger h2 { color: var(--danger-text); }
   header { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 -24px 20px; padding: 13px 18px 14px 24px; background: var(--wall); background-color: var(--bg-sidebar); image-rendering: pixelated; box-shadow: inset 0 2px 0 rgba(var(--tint), 0.14), 0 2px 0 var(--edge); }
-  h2 { font-family: var(--font-title); font-size: 28px; font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); }
+  h2 { font-family: var(--font-title); font-size: 28px; font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; text-shadow: var(--title-shadow); }
   .x {
     width: 30px; height: 30px; border: none; background: transparent;
     color: var(--text-dim); cursor: pointer; display: grid; place-items: center; flex-shrink: 0;

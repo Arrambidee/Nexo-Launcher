@@ -47,7 +47,7 @@
 
 <style>
   .hint { font-size: 13px; line-height: 1.5; margin: 0 0 14px; }
-  .list { display: flex; flex-direction: column; background: rgba(0, 0, 0, 0.2); max-height: 44vh; overflow: auto; }
+  .list { display: flex; flex-direction: column; background: var(--sunken); max-height: 44vh; overflow: auto; }
   .row { display: flex; gap: 12px; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); }
   .row:last-child { border-bottom: none; }
   .main { flex: 1; min-width: 0; }

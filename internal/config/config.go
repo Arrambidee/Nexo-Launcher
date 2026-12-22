@@ -12,7 +12,7 @@ import (
 )
 
 // AppVersion is shown in the UI and sent in the Modrinth User-Agent.
-const AppVersion = "0.4.2-beta"
+const AppVersion = "0.5.0-beta"
 
 // Launch modes.
 const (
@@ -24,6 +24,7 @@ const (
 const (
 	ThemeWorkshop = "workshop" // soil and wood (default)
 	ThemeDark     = "dark"     // deepslate
+	ThemeBSide    = "bside"    // flat black and white
 )
 
 // Config is everything the user can change in Settings.
@@ -57,7 +58,7 @@ func (c *Config) normalize() {
 	if c.Language == "" {
 		c.Language = d.Language
 	}
-	if c.Theme != ThemeWorkshop && c.Theme != ThemeDark {
+	if c.Theme != ThemeWorkshop && c.Theme != ThemeDark && c.Theme != ThemeBSide {
 		c.Theme = d.Theme
 	}
 	if c.LaunchMode != LaunchBridge && c.LaunchMode != LaunchDirect {

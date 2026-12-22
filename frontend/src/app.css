@@ -16,6 +16,15 @@
   --danger-panel: #44231a;
   --action-shine: rgba(255, 255, 255, 0.28);
   --nav-shade: 27, 18, 12;
+  --chip: rgba(0, 0, 0, 0.28);
+  --sunken: rgba(0, 0, 0, 0.2);
+  --on-brand: #2a1b10;
+  --title-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  /* Instance pictures */
+  --art-bg: #2a1f17;
+  --art-bg-light: var(--art-bg);
+  --art-shade: 27, 14, 6;
+  --art-filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.28));
 
   /* What is behind everything: Nexo's drawings, or the real blocks (html.real, below) */
   --ground: url(./assets/soil.svg);
@@ -116,6 +125,8 @@
   --line: #4a4a57;
   --danger-panel: #36191a;
   --nav-shade: 10, 10, 13;
+  --art-bg: #17171c;
+  --art-shade: 8, 8, 12;
   --edge: #060608;
   /* Gold like the logo: green does not sit well on slate. */
   --action: #dba63f;
@@ -180,7 +191,7 @@ body {
   -webkit-font-smoothing: antialiased;
   user-select: none;
 }
-::selection { background: var(--brand); color: #2a1b10; }
+::selection { background: var(--brand); color: var(--on-brand); }
 
 input, select, textarea, button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
@@ -194,7 +205,7 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 .label { font-size: 13px; font-weight: 600; color: var(--text-dim); }
 
 /* Page titles */
-.heading { font-family: var(--font-title); font-size: 37px; font-weight: 400; line-height: 1.15; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); }
+.heading { font-family: var(--font-title); font-size: 37px; font-weight: 400; line-height: 1.15; text-shadow: var(--title-shadow); }
 .subheading { font-size: 13.5px; color: var(--text-dim); margin: 4px 0 0; }
 
 /* Versions, sizes and counters: the text font with aligned digits. Real code uses --font-mono. */
@@ -227,7 +238,7 @@ input.mono, .code.mono, pre.mono { font-family: var(--font-mono); }
   transition: background 140ms, transform 160ms var(--ease-spring), filter 140ms;
 }
 /* The block's grain, faint, behind the label. */
-.real .btn:not(.ghost, .on, .play, .primary)::before {
+.real:not([data-theme='bside']) .btn:not(.ghost, .on, .play, .primary)::before {
   content: ''; position: absolute; inset: 2px 0 4px; z-index: -1; pointer-events: none;
   background: var(--art-planks) 0 0 / 32px; image-rendering: pixelated; mix-blend-mode: luminosity; opacity: 0.16;
 }
@@ -325,9 +336,9 @@ input:focus-visible + .box { outline: 2px solid var(--brand); outline-offset: 2p
 .xp > i { display: block; height: 100%; background: #8fd14f; box-shadow: inset 0 3px 0 #c4f08d, inset 0 -3px 0 #5c942c; transition: width 0.35s var(--ease-out); }
 .xp::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 2px), rgba(20, 12, 6, 0.55) calc(5% - 2px) 5%); }
 .cb .xp > i { background: #6fb3ef; box-shadow: inset 0 3px 0 #b5daff, inset 0 -3px 0 #2f6ea8; }
-.real-xp:not(.cb) .xp { background: var(--art-xpEmpty) 0 0 / 364px 10px repeat-x; box-shadow: none; image-rendering: pixelated; }
-.real-xp:not(.cb) .xp > i { background: var(--art-xp) 0 0 / 364px 10px repeat-x; box-shadow: none; }
-.real-xp:not(.cb) .xp::after { content: none; }
+.real-xp:not(.cb, [data-theme='bside']) .xp { background: var(--art-xpEmpty) 0 0 / 364px 10px repeat-x; box-shadow: none; image-rendering: pixelated; }
+.real-xp:not(.cb, [data-theme='bside']) .xp > i { background: var(--art-xp) 0 0 / 364px 10px repeat-x; box-shadow: none; }
+.real-xp:not(.cb, [data-theme='bside']) .xp::after { content: none; }
 .xp.wait > i { width: 35%; animation: xp-wait 1.3s linear infinite; }
 @keyframes xp-wait { from { margin-left: -35%; } to { margin-left: 100%; } }
 
@@ -369,14 +380,14 @@ input:focus-visible + .box { outline: 2px solid var(--brand); outline-offset: 2p
 .seg-item.active, .tab.active { background: var(--bg-elevated); color: var(--text); box-shadow: var(--frame-gold); animation: settle 0.22s var(--ease-spring); }
 
 /* Counters next to a label */
-.n { font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 500; color: var(--text-dim); background: rgba(0, 0, 0, 0.28); padding: 1px 6px; }
+.n { font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 500; color: var(--text-dim); background: var(--chip); padding: 1px 6px; }
 
 /* Small tags: version, loader, sources */
 .tag {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 3px 8px;
   font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 500; line-height: 1.3;
-  white-space: nowrap; background: rgba(0, 0, 0, 0.28); color: var(--text-dim);
+  white-space: nowrap; background: var(--chip); color: var(--text-dim);
 }
 .tag.version { color: var(--text); }
 .tag.loader { background: var(--brand-subtle); color: var(--brand-light); }
@@ -436,3 +447,160 @@ input:focus-visible + .box { outline: 2px solid var(--brand); outline-offset: 2p
 
 /* Check icon for "verified" / "in use". */
 .check-badge { display: inline-grid; place-items: center; width: 22px; height: 22px; background: var(--action); color: var(--on-action); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 0 var(--action-lo); }
+
+
+/* ==========================================================================
+ * B-side: flat black and white, like a record cover. White page, black sidebar, narrow
+ * lowercase type a little out of focus, no textures, frames or bevels. Red is kept only for
+ * errors and deleting. States differ by shape, so it is safe for color-blind players too.
+ * ======================================================================== */
+[data-theme='bside'], [data-theme='bside'].cb {
+  --font-ui: 'Archivo Narrow Variable', 'Arial Narrow', Arial, sans-serif;
+  --font-title: var(--font-ui);
+  --none: 0 0 0 0 transparent;
+  --outline: inset 0 0 0 2px #000;
+
+  --ground: none;
+  --wall: none;
+  --fringe: none;
+  --bg-canvas: #fff;
+  --bg-app: #fff;
+  --bg-sidebar: #fff;
+  --bg-surface: #f0f0f0;
+  --bg-surface-hover: #e2e2e2;
+  --bg-elevated: #dcdcdc;
+  --hover: #c6c6c6;
+  --canvas-hover: #ebebeb;
+  --tint: 0, 0, 0;
+  --text: #000;
+  --text-dim: #3f3f3f;
+  --text-faint: #5c5c5c;
+  --line: #000;
+  --edge: #000;
+  --nav-shade: 0, 0, 0;
+  --chip: rgba(0, 0, 0, 0.1);
+  --sunken: rgba(0, 0, 0, 0.06);
+
+  --brand: #000;
+  --brand-hover: #000;
+  --brand-light: #000;
+  --brand-subtle: rgba(0, 0, 0, 0.1);
+  --brand-line: #000;
+  --on-brand: #fff;
+  --action: #000;
+  --action-hi: #333;
+  --action-lo: #000;
+  --on-action: #fff;
+  --action-shine: transparent;
+  --knob: #000;
+  --knob-on: #fff;
+
+  --modrinth: #000;
+  --modrinth-bg: rgba(0, 0, 0, 0.1);
+  --curseforge: #000;
+  --curseforge-bg: rgba(0, 0, 0, 0.1);
+  --success: #000;
+  --success-bg: rgba(0, 0, 0, 0.1);
+  --success-line: #000;
+  --warning: #000;
+  --warning-bg: rgba(0, 0, 0, 0.1);
+  --danger: #d40000;
+  --danger-text: #b00000;
+  --danger-bg: rgba(212, 0, 0, 0.1);
+  --danger-line: #d40000;
+  --danger-panel: #ffe3e3;
+  --side-client: #000;
+  --side-server: #000;
+  --side-both: #000;
+
+  --frame: var(--none);
+  --frame-gold: 0 0 0 2px #000;
+  --frame-danger: 0 0 0 3px var(--danger);
+  --bevel: var(--none);
+  --slot: var(--outline);
+  --drop: var(--none);
+  --shadow-modal: var(--none);
+  --shadow-toast: 0 0 0 2px #000;
+  --title-shadow: none;
+
+  --art-bg: #000;
+  --art-bg-light: #fff;
+  --art-filter: grayscale(1) contrast(1.15);
+
+  color-scheme: light;
+}
+/* The sidebar is the other side of the record: white on black. */
+[data-theme='bside'] .sidebar {
+  --bg-sidebar: #000;
+  --bg-canvas: #000;
+  --bg-surface: #1c1c1c;
+  --bg-surface-hover: #2e2e2e;
+  --bg-elevated: #1c1c1c;
+  --hover: #383838;
+  --tint: 255, 255, 255;
+  --text: #fff;
+  --text-dim: #d0d0d0;
+  --text-faint: #a8a8a8;
+  --brand: #fff;
+  --brand-hover: #fff;
+  --brand-light: #fff;
+  --action: #fff;
+  --action-lo: #fff;
+  --on-action: #000;
+  --success: #fff;
+  --danger-text: #ff8f8f;
+  --chip: rgba(255, 255, 255, 0.18);
+  --slot: var(--none);
+  --frame-gold: var(--none);
+  --shadow-toast: 0 0 0 2px #fff;
+  color: var(--text);
+}
+/* The narrow font reads small, so it is drawn a little bigger. */
+[data-theme='bside'] body { font-size: 15px; font-size-adjust: 0.57; }
+[data-theme='bside'] :is(.heading, .wordmark, .btn.play) { font-size-adjust: none; }
+[data-theme='bside'] .tile { box-shadow: var(--shadow-toast); }
+[data-theme='bside'] .content .icon-tool { box-shadow: none; }
+[data-theme='bside'] .grass { display: none; }
+
+/* The type: lowercase, tight, slightly blurred where it is big enough to stay readable. */
+[data-theme='bside'] :is(.heading, .wordmark, h2, h3, h4, .subheading, .label, .btn, .seg-item, .tab, .nav-item, .group) { text-transform: lowercase; }
+[data-theme='bside'] :is(.heading, .wordmark, .btn.play, .card h1, .group, header h2) { font-weight: 500; letter-spacing: -0.045em; }
+[data-theme='bside'] .heading { font-size: 52px; line-height: 1; }
+[data-theme='bside'] .brand .wordmark { font-size: 46px; }
+[data-theme='bside'] :is(.heading, .wordmark, header h2) { filter: blur(0.6px); }
+[data-theme='bside'] :is(.btn, .seg-item, .tab, .nav-item) { font-size: 15px; }
+
+[data-theme='bside'] .nav-item { background: transparent; }
+[data-theme='bside'] .nav-item:hover { background: #2e2e2e; }
+[data-theme='bside'] .sidebar .nav-item.active { background: #fff; color: #000; }
+[data-theme='bside'] .sidebar .nav-item.active svg { color: #000; }
+
+[data-theme='bside'] .btn { --lo: transparent; --hi: transparent; padding-block: 6px; }
+[data-theme='bside'] .btn:active:not(:disabled) { padding-block: 6px; }
+[data-theme='bside'] .btn.play { min-height: 52px; font-size: 32px; padding-block: 4px 7px; }
+[data-theme='bside'] .btn.on { --face: #000; color: #fff; }
+[data-theme='bside'] .btn.danger, [data-theme='bside'] .btn.play.stop { --face: var(--danger); --lo: transparent; --hi: transparent; color: #fff; }
+[data-theme='bside'] .btn.danger:hover:not(:disabled), [data-theme='bside'] .btn.play.stop:hover:not(:disabled) { --face: #a80000; }
+
+[data-theme='bside'] :is(.seg-item, .tab).active { background: #000; color: #fff; box-shadow: none; }
+[data-theme='bside'] :is(.seg-item, .tab).active .n { background: rgba(255, 255, 255, 0.24); color: #fff; }
+[data-theme='bside'] .switch span { box-shadow: none; }
+[data-theme='bside'] .range::-webkit-slider-thumb, [data-theme='bside'] .range:hover::-webkit-slider-thumb { background: #000; box-shadow: 0 0 0 2px #fff; }
+[data-theme='bside'] .xp > i { background: #000; box-shadow: none; }
+[data-theme='bside'] .sidebar .xp { background: #4a4a4a; }
+[data-theme='bside'] .sidebar .xp > i { background: #fff; }
+[data-theme='bside'] .xp::after { content: none; }
+[data-theme='bside'] ::-webkit-scrollbar-track { background: #e6e6e6; }
+[data-theme='bside'] ::-webkit-scrollbar-thumb { background: #000; box-shadow: none; }
+[data-theme='bside'] .src img { filter: grayscale(1) contrast(1.4) brightness(0.55); }
+
+/* Ready is a square, working a diamond, playing a triangle; a white edge keeps them clear on any picture. */
+[data-theme='bside'] .status-dot::before { background: #8a8a8a; box-shadow: 0 0 0 2px #fff; }
+[data-theme='bside'] .status-dot.ok::before { background: #000; }
+[data-theme='bside'] .status-dot.work::before { background: #000; transform: rotate(45deg); }
+[data-theme='bside'] .status-dot.play::before { width: 14px; height: 14px; background: #000; box-shadow: none; clip-path: polygon(10% 0, 100% 50%, 10% 100%); }
+[data-theme='bside'] .status-dot.play { filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff); }
+
+/* Chosen options and small lights on black */
+[data-theme='bside'] .modal .chip.active { background: #000; color: #fff; }
+[data-theme='bside'] .tab.active .live-dot { background: #fff; }

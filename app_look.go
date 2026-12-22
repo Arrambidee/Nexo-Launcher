@@ -18,8 +18,11 @@ var titleBar windows.ThemeSettings
 // setTitleBar fills titleBar with the theme's colours.
 func setTitleBar(theme string) {
 	bar, idle, edge := windows.RGB(99, 129, 61), windows.RGB(78, 101, 49), windows.RGB(21, 13, 8)
-	if theme == config.ThemeDark {
+	switch theme {
+	case config.ThemeDark:
 		bar, idle, edge = windows.RGB(42, 42, 45), windows.RGB(32, 32, 35), windows.RGB(6, 6, 8)
+	case config.ThemeBSide:
+		bar, idle, edge = windows.RGB(0, 0, 0), windows.RGB(28, 28, 28), windows.RGB(0, 0, 0)
 	}
 	titleBar = windows.ThemeSettings{
 		DarkModeTitleBar: bar, DarkModeTitleBarInactive: idle,
@@ -30,8 +33,11 @@ func setTitleBar(theme string) {
 
 // backgroundColour is what the window shows for an instant before the page is drawn (--bg-app).
 func backgroundColour(theme string) *options.RGBA {
-	if theme == config.ThemeDark {
+	switch theme {
+	case config.ThemeDark:
 		return &options.RGBA{R: 21, G: 21, B: 25, A: 255}
+	case config.ThemeBSide:
+		return &options.RGBA{R: 255, G: 255, B: 255, A: 255}
 	}
 	return &options.RGBA{R: 43, G: 30, B: 21, A: 255}
 }

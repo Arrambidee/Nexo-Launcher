@@ -317,7 +317,7 @@
   .md :global(code) { font-family: var(--font-mono, monospace); font-size: 12px; background: var(--bg-elevated); padding: 1px 5px; }
   .md :global(pre) { background: var(--bg-canvas); padding: 12px; overflow-x: auto; }
   .md :global(pre code) { background: none; padding: 0; }
-  .md :global(blockquote) { margin: 0.8em 0; padding: 8px 14px; background: rgba(0, 0, 0, 0.2); color: var(--text-dim); }
+  .md :global(blockquote) { margin: 0.8em 0; padding: 8px 14px; background: var(--sunken); color: var(--text-dim); }
   .md :global(table) { border-collapse: collapse; margin: 0.8em 0; }
   .md :global(th), .md :global(td) { border: 1px solid var(--border-subtle); padding: 6px 10px; }
   .md :global(hr) { border: none; border-top: 1px solid var(--border-subtle); margin: 1.4em 0; }

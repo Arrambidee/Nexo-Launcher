@@ -77,7 +77,7 @@ func TestMemoryClamp(t *testing.T) {
 }
 
 func TestThemeIsNormalized(t *testing.T) {
-	for in, want := range map[string]string{"": ThemeWorkshop, "neon": ThemeWorkshop, ThemeDark: ThemeDark} {
+	for in, want := range map[string]string{"": ThemeWorkshop, "neon": ThemeWorkshop, ThemeDark: ThemeDark, ThemeBSide: ThemeBSide} {
 		c := Config{Theme: in}
 		c.normalize()
 		if c.Theme != want {

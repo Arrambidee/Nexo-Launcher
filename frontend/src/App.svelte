@@ -1,6 +1,7 @@
 <script lang="ts">
   import logo from './assets/logo.svg'
   import logoDark from './assets/logo-dark.svg'
+  import logoBside from './assets/logo-bside.svg'
   import { t, type StringKey } from './lib/i18n'
   import { jobText } from './lib/gotext'
   import Instances from './views/Instances.svelte'
@@ -58,7 +59,7 @@
   <div class="grass" aria-hidden="true"></div>
   <aside class="sidebar">
     <div class="brand">
-      <img src={look.dark ? logoDark : logo} alt="" width="48" height="48" />
+      <img src={{ workshop: logo, dark: logoDark, bside: logoBside }[look.theme]} alt="" width="48" height="48" />
       <span class="wordmark">Nexo</span>
     </div>
 
@@ -148,7 +149,7 @@
   .sidebar { display: flex; flex-direction: column; min-height: 0; padding: 30px 14px 14px; background: var(--wall); background-color: var(--bg-sidebar); box-shadow: inset -2px 0 0 var(--edge), inset -4px 0 0 rgba(var(--tint), 0.07); }
 
   .brand { display: flex; align-items: center; gap: 12px; padding: 0 4px 22px; }
-  .wordmark { font-family: var(--font-title); font-size: 38px; font-weight: 400; line-height: 1; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); }
+  .wordmark { font-family: var(--font-title); font-size: 38px; font-weight: 400; line-height: 1; text-shadow: var(--title-shadow); }
 
   nav { display: flex; flex-direction: column; gap: 8px; }
 
