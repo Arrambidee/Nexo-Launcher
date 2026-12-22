@@ -12,6 +12,7 @@
   import { fade, fly } from 'svelte/transition'
   import { backOut } from 'svelte/easing'
   import { loadGameArt, look, ms } from './lib/look.svelte'
+  import XpBar from './components/XpBar.svelte'
   import Tip from './components/Tip.svelte'
   import Modal from './components/Modal.svelte'
   import AccountSwitcher from './components/AccountSwitcher.svelte'
@@ -82,7 +83,7 @@
             {#if runningPct !== null}<span class="mono pct">{runningPct}%</span>{/if}
           </div>
           <div class="task-stage">{running.stage ? t(`stage.${running.stage}` as StringKey) : jobText(running.title)}</div>
-          <div class="xp" class:wait={runningPct === null}><i style:width={runningPct === null ? null : `${runningPct}%`}></i></div>
+          <XpBar pct={runningPct} />
         </button>
       {/if}
 

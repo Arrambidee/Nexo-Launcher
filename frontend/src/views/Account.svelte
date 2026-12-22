@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { slideTabs } from '../lib/motion'
   import { onDestroy, onMount, untrack } from 'svelte'
   import { t } from '../lib/i18n'
   import { goText } from '../lib/gotext'
@@ -310,7 +311,7 @@
       </label>
       <div class="field">
         <span>{t('account.model')}</span>
-        <div class="seg">
+        <div class="seg" use:slideTabs>
           <button type="button" class="seg-item" class:active={editing.variant === 'classic'} onclick={() => editing && (editing.variant = 'classic')}>{t('account.classic')}</button>
           <button type="button" class="seg-item" class:active={editing.variant === 'slim'} onclick={() => editing && (editing.variant = 'slim')}>{t('account.slim')}</button>
         </div>

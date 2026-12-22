@@ -10,6 +10,7 @@
   import ModPage from '../components/ModPage.svelte'
   import BlockedList from '../components/BlockedList.svelte'
   import { tick } from 'svelte'
+  import { arrive, slideTabs } from '../lib/motion'
   import { GetMinecraftVersions, InstallContent, InstallDatapack, InstallModpack, ListWorlds, OpenURL, Search } from '../../wailsjs/go/main/App'
   import type { content, main, projectpage, search, worlds } from '../../wailsjs/go/models'
 
@@ -31,6 +32,7 @@
   let cfError = $state('')
   let cfOff = $state(false)
   let seq = 0
+  const arrival = { fresh: false } // true while a search's cards are being added
 
   let installing: Record<string, boolean> = $state({})
   let manual: content.Manual[] = $state([])
@@ -85,6 +87,8 @@
     try {
       const resp = await Search({ text, projectType, gameVersion, loader, page } as search.Query)
       if (mine !== seq) return
+      arrival.fresh = true
+      tick().then(() => (arrival.fresh = false))
       results = reset ? appendPage([], resp.results ?? []) : appendPage(results, resp.results ?? [])
       hasMore = resp.hasMore
       mrError = resp.modrinthError ?? ''
@@ -322,7 +326,7 @@
         <p class="subheading">{t('browse.subtitle')}</p>
       </div>
     {/if}
-    <div class="seg">
+    <div class="seg" use:slideTabs>
       {#each types as ty}
         <button class="seg-item" class:active={projectType === ty} onclick={() => { projectType = ty; applyTarget(); loadWorlds(); run() }}>
           {t(`browse.type.${ty}` as StringKey)}
@@ -403,7 +407,7 @@
 
       {#each results as r (r.key)}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions, a11y_no_noninteractive_element_interactions -->
-        <article class="item card" onclick={(e) => openDetail(r, e)}>
+        <article class="item card" use:arrive={arrival} onclick={(e) => openDetail(r, e)}>
           {#if r.iconUrl}
             <img class="icon" src={r.iconUrl} alt="" loading="lazy" />
           {:else}

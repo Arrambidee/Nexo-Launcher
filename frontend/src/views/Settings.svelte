@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { slideTabs } from '../lib/motion'
   import { onMount } from 'svelte'
   import { getLanguage, languageNames, t } from '../lib/i18n'
   import { applyLook } from '../lib/look.svelte'
@@ -83,7 +84,7 @@
           <p>{t('settings.themeHint')}</p>
         </div>
         <div class="control">
-          <div class="seg">
+          <div class="seg" use:slideTabs>
             <button class="seg-item" class:active={cfg.theme !== 'dark' && cfg.theme !== 'bside'} onclick={() => setLook({ theme: 'workshop' })}>{t('settings.themeWorkshop')}</button>
             <button class="seg-item" class:active={cfg.theme === 'dark'} onclick={() => setLook({ theme: 'dark' })}>{t('settings.themeDark')}</button>
             <button class="seg-item" class:active={cfg.theme === 'bside'} onclick={() => setLook({ theme: 'bside' })}>{t('settings.themeBside')}</button>
@@ -132,7 +133,7 @@
           <p>{t('settings.launchHint')}</p>
         </div>
         <div class="control">
-          <div class="seg">
+          <div class="seg" use:slideTabs>
             <button class="seg-item" class:active={cfg.launchMode === 'direct'} onclick={() => cfg && (cfg.launchMode = 'direct')}>{t('settings.launchDirect')}</button>
             <button class="seg-item" class:active={cfg.launchMode === 'bridge'} onclick={() => cfg && (cfg.launchMode = 'bridge')}>{t('settings.launchBridge')}</button>
           </div>
@@ -145,7 +146,7 @@
           <p>{t('settings.languageHint')}</p>
         </div>
         <div class="control">
-          <div class="seg">
+          <div class="seg" use:slideTabs>
             {#each Object.entries(languageNames) as [code, label] (code)}
               <button class="seg-item" class:active={getLanguage() === code} onclick={() => pickLanguage(code)}>{label}</button>
             {/each}

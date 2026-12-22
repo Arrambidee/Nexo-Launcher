@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { slideTabs } from '../lib/motion'
   import { onDestroy, onMount } from 'svelte'
   import { locale, t, type StringKey } from '../lib/i18n'
   import { goText } from '../lib/gotext'
@@ -167,7 +168,7 @@
 <svelte:window onclick={() => (filterOpen = false)} onkeydown={(e) => { if (e.key === 'Escape') filterOpen = false }} ondragenter={() => (dragging = true)} ondragleave={(e) => { if (!e.relatedTarget) dragging = false }} />
 
 <div class="bar">
-  <div class="tabs">
+  <div class="tabs" use:slideTabs>
     {#each tabs as ty}
       <button class="tab" class:active={tab === ty} onclick={() => (tab = ty)}>
         {t(`browse.type.${ty}` as StringKey)} <span class="n">{count(ty)}</span>

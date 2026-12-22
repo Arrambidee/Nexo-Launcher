@@ -12,7 +12,7 @@ import (
 )
 
 // AppVersion is shown in the UI and sent in the Modrinth User-Agent.
-const AppVersion = "0.5.1-beta"
+const AppVersion = "0.5.2-beta"
 
 // Launch modes.
 const (

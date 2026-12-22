@@ -8,6 +8,7 @@
   import InstanceDetail from '../components/InstanceDetail.svelte'
   import ImportPack from '../components/ImportPack.svelte'
   import ShareCode from '../components/ShareCode.svelte'
+  import XpBar from '../components/XpBar.svelte'
   import { exportInstance } from '../lib/export'
   import InstanceArt from '../components/InstanceArt.svelte'
   import { ask, toast } from '../lib/state.svelte'
@@ -103,7 +104,7 @@
               </div>
             </div>
             {#if job}
-              <div class="xp bar" class:wait={pct === null}><i style:width={pct === null ? null : `${pct}%`}></i></div>
+              <div class="bar"><XpBar {pct} /></div>
             {/if}
           </button>
         {/each}

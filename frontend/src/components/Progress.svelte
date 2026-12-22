@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t, type StringKey } from '../lib/i18n'
+  import XpBar from './XpBar.svelte'
   import { jobText } from '../lib/gotext'
   import type { JobEvent } from '../lib/state.svelte'
 
@@ -12,7 +13,7 @@
     <span class="label">{job.stage ? t(`stage.${job.stage}` as StringKey) : jobText(job.title)}</span>
     {#if job.total > 0}<span class="faint">{job.done} / {job.total}</span>{/if}
   </div>
-  <div class="xp" class:wait={pct === null}><i style:width={pct === null ? null : `${pct}%`}></i></div>
+  <XpBar {pct} />
 </div>
 
 <style>

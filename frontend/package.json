@@ -1,7 +1,7 @@
 {
   "name": "nexo-frontend",
   "private": true,
-  "version": "0.5.1",
+  "version": "0.5.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -23,6 +23,7 @@
     "@fontsource-variable/rubik": "^5.3.1",
     "@fontsource/jersey-15": "^5.3.1",
     "dompurify": "^3.5.1",
-    "marked": "^18.4.2"
+    "marked": "^18.4.2",
+    "motion": "^15.0.3"
   }
 }

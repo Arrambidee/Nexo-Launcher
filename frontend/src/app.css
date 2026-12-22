@@ -333,14 +333,16 @@ input:focus-visible + .box { outline: 2px solid var(--brand); outline-offset: 2p
 
 /* Progress as an experience bar */
 .xp { position: relative; height: 10px; overflow: hidden; background: var(--bg-canvas); box-shadow: var(--slot); }
-.xp > i { display: block; height: 100%; background: #8fd14f; box-shadow: inset 0 3px 0 #c4f08d, inset 0 -3px 0 #5c942c; transition: width 0.35s var(--ease-out); }
+/* i is the filled part and b its drawing; lib/motion.ts moves them (see XpBar.svelte). */
+.xp > i { display: block; height: 100%; overflow: hidden; }
+.xp b { display: block; height: 100%; background: #8fd14f; box-shadow: inset 0 3px 0 #c4f08d, inset 0 -3px 0 #5c942c; }
 .xp::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 2px), rgba(20, 12, 6, 0.55) calc(5% - 2px) 5%); }
-.cb .xp > i { background: #6fb3ef; box-shadow: inset 0 3px 0 #b5daff, inset 0 -3px 0 #2f6ea8; }
+.cb .xp b { background: #6fb3ef; box-shadow: inset 0 3px 0 #b5daff, inset 0 -3px 0 #2f6ea8; }
 .real-xp:not(.cb, [data-theme='bside']) .xp { background: var(--art-xpEmpty) 0 0 / 364px 10px repeat-x; box-shadow: none; image-rendering: pixelated; }
-.real-xp:not(.cb, [data-theme='bside']) .xp > i { background: var(--art-xp) 0 0 / 364px 10px repeat-x; box-shadow: none; }
+.real-xp:not(.cb, [data-theme='bside']) .xp b { background: var(--art-xp) 0 0 / 364px 10px repeat-x; box-shadow: none; }
 .real-xp:not(.cb, [data-theme='bside']) .xp::after { content: none; }
-.xp.wait > i { width: 35%; animation: xp-wait 1.3s linear infinite; }
-@keyframes xp-wait { from { margin-left: -35%; } to { margin-left: 100%; } }
+/* Total still unknown: a dim, still bar (the text says what is going on). */
+.xp.wait > i { opacity: 0.35; }
 
 /* ---------- Surfaces ---------- */
 .card {
@@ -357,6 +359,7 @@ input:focus-visible + .box { outline: 2px solid var(--brand); outline-offset: 2p
 }
 
 /* Tabs / segmented control: a hotbar, with a gold frame on the chosen slot */
+.seg, .tabs { isolation: isolate; }
 .seg { display: inline-flex; gap: 4px; padding: 4px; background: var(--bg-canvas); box-shadow: var(--slot); }
 .seg-item, .tab {
   display: inline-flex;
@@ -373,11 +376,13 @@ input:focus-visible + .box { outline: 2px solid var(--brand); outline-offset: 2p
   line-height: 1.2;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 140ms, color 140ms;
+  position: relative;
 }
 .seg-item:active, .tab:active { transform: scale(0.96); }
 .seg-item:hover:not(.active), .tab:hover:not(.active) { color: var(--text); background: rgba(var(--tint), 0.07); }
-.seg-item.active, .tab.active { background: var(--bg-elevated); color: var(--text); box-shadow: var(--frame-gold); animation: settle 0.22s var(--ease-spring); }
+.seg-item.active, .tab.active { color: var(--text); }
+/* The chosen tab's frame, behind every label; it slides between tabs (slideTabs in lib/motion.ts). */
+.seg-item.active::before, .tab.active::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--bg-elevated); box-shadow: var(--frame-gold); }
 
 /* Counters next to a label */
 .n { font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 500; color: var(--text-dim); background: var(--chip); padding: 1px 6px; }
@@ -431,6 +436,9 @@ input:focus-visible + .box { outline: 2px solid var(--brand); outline-offset: 2p
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Nothing keeps moving while another window (the game, usually) is in front. */
+.away :is(.spin, .pulse, .live-dot, .status i, .skin-main, .scene *), .away .status-dot::before { animation-play-state: paused !important; }
 
 /* Status light: a small square instead of a text label; hovering shows the state (data-tip). */
 .status-dot { display: inline-grid; place-items: center; width: 18px; height: 18px; }
@@ -582,13 +590,14 @@ input:focus-visible + .box { outline: 2px solid var(--brand); outline-offset: 2p
 [data-theme='bside'] .btn.danger, [data-theme='bside'] .btn.play.stop { --face: var(--danger); --lo: transparent; --hi: transparent; color: #fff; }
 [data-theme='bside'] .btn.danger:hover:not(:disabled), [data-theme='bside'] .btn.play.stop:hover:not(:disabled) { --face: #a80000; }
 
-[data-theme='bside'] :is(.seg-item, .tab).active { background: #000; color: #fff; box-shadow: none; }
+[data-theme='bside'] :is(.seg-item, .tab).active { color: #fff; }
+[data-theme='bside'] :is(.seg-item, .tab).active::before { background: #000; box-shadow: none; }
 [data-theme='bside'] :is(.seg-item, .tab).active .n { background: rgba(255, 255, 255, 0.24); color: #fff; }
 [data-theme='bside'] .switch span { box-shadow: none; }
 [data-theme='bside'] .range::-webkit-slider-thumb, [data-theme='bside'] .range:hover::-webkit-slider-thumb { background: #000; box-shadow: 0 0 0 2px #fff; }
-[data-theme='bside'] .xp > i { background: #000; box-shadow: none; }
+[data-theme='bside'] .xp b { background: #000; box-shadow: none; }
 [data-theme='bside'] .sidebar .xp { background: #4a4a4a; }
-[data-theme='bside'] .sidebar .xp > i { background: #fff; }
+[data-theme='bside'] .sidebar .xp b { background: #fff; }
 [data-theme='bside'] .xp::after { content: none; }
 [data-theme='bside'] ::-webkit-scrollbar-track { background: #e6e6e6; }
 [data-theme='bside'] ::-webkit-scrollbar-thumb { background: #000; box-shadow: none; }

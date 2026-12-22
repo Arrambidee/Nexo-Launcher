@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { slideTabs } from '../lib/motion'
   import { onMount } from 'svelte'
   import { marked } from 'marked'
   import DOMPurify from 'dompurify'
@@ -147,7 +148,7 @@
     </div>
   </header>
 
-  <div class="tabs">
+  <div class="tabs" use:slideTabs>
     <button class="tab" class:active={tab === 'description'} onclick={() => (tab = 'description')}>{t('page.description')}</button>
     {#if (page?.gallery ?? []).length > 0}
       <button class="tab" class:active={tab === 'gallery'} onclick={() => (tab = 'gallery')}>
@@ -196,7 +197,7 @@
             </label>
           {/if}
           {#if hasBoth}
-            <div class="seg small">
+            <div class="seg small" use:slideTabs>
               {#each ['all', 'modrinth', 'curseforge'] as const as s}
                 <button class="seg-item" class:active={source === s} onclick={() => (source = s)}>
                   {s === 'all' ? t('page.allSources') : s === 'modrinth' ? 'Modrinth' : 'CurseForge'}

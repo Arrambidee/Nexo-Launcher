@@ -10,6 +10,11 @@ import { applyLook } from './lib/look.svelte'
 import { ui } from './lib/state.svelte'
 import { GetConfig } from '../wailsjs/go/main/App'
 
+// Another window is in front: endless animations stop (.away in app.css).
+const away = (on: boolean) => document.documentElement.classList.toggle('away', on)
+window.addEventListener('blur', () => away(true))
+window.addEventListener('focus', () => away(false))
+
 // Pick the saved language before anything is drawn (changing it reloads the window).
 async function start() {
   try {
