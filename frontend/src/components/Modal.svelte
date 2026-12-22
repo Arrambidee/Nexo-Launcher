@@ -35,11 +35,11 @@
 <style>
   .backdrop {
     position: fixed; inset: 0; z-index: 50;
-    background: rgba(16, 9, 5, 0.74);
+    background: rgba(var(--nav-shade), 0.8);
     display: grid; place-items: center;
   }
   .modal { max-width: calc(100vw - 48px); max-height: calc(100vh - 56px); overflow: auto; padding: 0 24px 24px; background: var(--bg-surface); box-shadow: var(--shadow-modal); }
-  .modal.danger { box-shadow: var(--frame), inset 0 0 0 2px var(--danger), var(--drop); }
+  .modal.danger { box-shadow: var(--frame-danger), var(--drop); }
   .modal.danger h2 { color: var(--danger-text); }
   header { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 -24px 20px; padding: 13px 18px 14px 24px; background: var(--wall); background-color: var(--bg-sidebar); image-rendering: pixelated; box-shadow: inset 0 2px 0 rgba(var(--tint), 0.14), 0 2px 0 var(--edge); }
   h2 { font-family: var(--font-title); font-size: 28px; font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); }

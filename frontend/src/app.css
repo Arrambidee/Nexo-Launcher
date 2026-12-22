@@ -15,6 +15,9 @@
   --line: #6d5440; /* scroll bars, message frames */
   --danger-panel: #44231a;
   --play-soil: #6b4a30;
+  --play-shine: #a9dc74;
+  --play-tint: rgba(134, 190, 76, 0.55);
+  --action-shine: rgba(255, 255, 255, 0.28);
   --nav-shade: 27, 18, 12;
 
   /* What is behind everything: Nexo's drawings, or the real blocks (html.real, below) */
@@ -85,6 +88,7 @@
   --edge: #150d08;
   --frame: 0 -2px 0 0 var(--edge), 0 2px 0 0 var(--edge), -2px 0 0 0 var(--edge), 2px 0 0 0 var(--edge);
   --frame-gold: 0 -2px 0 0 var(--brand), 0 2px 0 0 var(--brand), -2px 0 0 0 var(--brand), 2px 0 0 0 var(--brand);
+  --frame-danger: 0 -2px 0 0 var(--danger), 0 2px 0 0 var(--danger), -2px 0 0 0 var(--danger), 2px 0 0 0 var(--danger);
   --bevel: inset 0 2px 0 rgba(var(--tint), 0.1), inset 0 -2px 0 rgba(0, 0, 0, 0.2);
   --slot: inset 2px 2px 0 rgba(0, 0, 0, 0.42), inset -2px -2px 0 rgba(var(--tint), 0.13);
   --drop: 0 14px 28px -6px rgba(10, 5, 2, 0.65);
@@ -117,6 +121,14 @@
   --play-soil: #4a3527;
   --nav-shade: 10, 10, 13;
   --edge: #060608;
+  /* Deep moss with light text: the bright grass green glares on slate. */
+  --action: #467330;
+  --action-hi: #54873a;
+  --action-lo: #2a471b;
+  --on-action: #f1f8e6;
+  --action-shine: rgba(255, 255, 255, 0.16);
+  --play-shine: #7fae5c;
+  --play-tint: rgba(50, 86, 33, 0.74);
 }
 
 /* Real blocks, 4x, under a shade of the theme's colour so text stays easy to read. */
@@ -132,6 +144,7 @@
 
 /* Color-blind: blue for "do it / on / fine", orange for "careful", never green against red. */
 .cb {
+  --action-shine: rgba(255, 255, 255, 0.28);
   --action: #4c9be0;
   --action-hi: #6fb3ef;
   --action-lo: #24598a;
@@ -229,7 +242,7 @@ input.mono, .code.mono, pre.mono { font-family: var(--font-mono); }
 .btn:active:not(:disabled) { box-shadow: var(--frame), inset 0 3px 0 var(--lo); padding: 7px 16px 5px; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn.on { --face: var(--bg-canvas); color: var(--brand-light); }
-.btn.primary { --face: var(--action); --lo: var(--action-lo); --hi: rgba(255, 255, 255, 0.28); color: var(--on-action); font-weight: 600; }
+.btn.primary { --face: var(--action); --lo: var(--action-lo); --hi: var(--action-shine); color: var(--on-action); font-weight: 600; }
 .btn.primary:hover:not(:disabled) { --face: var(--action-hi); }
 .btn.ghost { background: transparent; box-shadow: none; color: var(--text-dim); }
 .btn.ghost:hover:not(:disabled) { background: var(--bg-surface-hover); color: var(--text); }
@@ -239,8 +252,8 @@ input.mono, .code.mono, pre.mono { font-family: var(--font-mono); }
 .btn.danger:hover:not(:disabled) { --face: #963825; }
 /* Play is a grass block: green on top, soil underneath. */
 .btn.play {
-  --face: var(--action); --hi: #a9dc74;
-  min-height: 48px; padding: 5px 28px 15px; font-family: var(--font-title); font-size: 26px; font-weight: 400; color: #10200a;
+  --face: var(--action); --hi: var(--play-shine);
+  min-height: 48px; padding: 5px 28px 15px; font-family: var(--font-title); font-size: 26px; font-weight: 400; color: var(--on-action);
   box-shadow: var(--frame), inset 0 3px 0 var(--hi), inset 0 -9px 0 var(--play-soil), inset 0 -12px 0 var(--action-lo);
 }
 .btn.play:hover:not(:disabled) { --face: var(--action-hi); }
@@ -248,13 +261,14 @@ input.mono, .code.mono, pre.mono { font-family: var(--font-mono); }
 .cb .btn.play:not(.stop) { --hi: #b5daff; }
 /* With the real textures it is the real block: grass top, and its side below. */
 .real:not(.cb) .btn.play:not(.stop) {
-  min-height: 54px; padding-bottom: 20px; box-shadow: var(--frame), inset 0 3px 0 rgba(255, 255, 255, 0.35);
-  background: linear-gradient(rgba(134, 190, 76, 0.55) 0 0), var(--art-grassTop) 0 0 / 32px; image-rendering: pixelated;
+  min-height: 54px; padding-bottom: 20px; box-shadow: var(--frame), inset 0 3px 0 var(--action-shine);
+  background: linear-gradient(var(--play-tint) 0 0), var(--art-grassTop) 0 0 / 32px; image-rendering: pixelated;
 }
 .real:not(.cb) .btn.play:not(.stop)::before {
   content: ''; position: absolute; inset: auto 0 0; height: 16px; z-index: -1;
   background: var(--art-grass) 0 0 / 32px repeat-x, var(--art-dirt) 0 0 / 32px; image-rendering: pixelated;
 }
+.real[data-theme='dark']:not(.cb) .btn.play:not(.stop)::before { filter: brightness(0.62); }
 .real:not(.cb) .btn.play:not(.stop):hover:not(:disabled) { filter: brightness(1.12); }
 /* Play turns into Close while the game is open. */
 .cb .btn.play.stop { --face: #d9671d; --hi: #ffa766; --action-lo: #8a3a06; color: #1d0b00; }

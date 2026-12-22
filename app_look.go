@@ -12,14 +12,14 @@ import (
 )
 
 // titleBar is shared with Wails, which reads it again each time it paints the title bar.
-// Its colour continues the grass that hangs right below it.
+// Its colour continues the fringe that hangs right below it: grass, or slate in the dark theme.
 var titleBar windows.ThemeSettings
 
 // setTitleBar fills titleBar with the theme's colours.
 func setTitleBar(theme string) {
 	bar, idle, edge := windows.RGB(99, 129, 61), windows.RGB(78, 101, 49), windows.RGB(21, 13, 8)
 	if theme == config.ThemeDark {
-		bar, idle, edge = windows.RGB(45, 58, 32), windows.RGB(36, 44, 28), windows.RGB(6, 6, 8)
+		bar, idle, edge = windows.RGB(42, 42, 45), windows.RGB(32, 32, 35), windows.RGB(6, 6, 8)
 	}
 	titleBar = windows.ThemeSettings{
 		DarkModeTitleBar: bar, DarkModeTitleBarInactive: idle,

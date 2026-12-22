@@ -1,5 +1,6 @@
 <script lang="ts">
   import logo from './assets/logo.svg'
+  import logoDark from './assets/logo-dark.svg'
   import { t, type StringKey } from './lib/i18n'
   import { jobText } from './lib/gotext'
   import Instances from './views/Instances.svelte'
@@ -9,7 +10,7 @@
   import { onMount } from 'svelte'
   import { fade, fly } from 'svelte/transition'
   import { backOut } from 'svelte/easing'
-  import { loadGameArt, ms } from './lib/look.svelte'
+  import { loadGameArt, look, ms } from './lib/look.svelte'
   import Tip from './components/Tip.svelte'
   import Modal from './components/Modal.svelte'
   import AccountSwitcher from './components/AccountSwitcher.svelte'
@@ -57,7 +58,7 @@
   <div class="grass" aria-hidden="true"></div>
   <aside class="sidebar">
     <div class="brand">
-      <img src={logo} alt="" width="48" height="48" />
+      <img src={look.dark ? logoDark : logo} alt="" width="48" height="48" />
       <span class="wordmark">Nexo</span>
     </div>
 
@@ -179,5 +180,5 @@
   .confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
   .grass { position: absolute; inset: 0 0 auto; height: 18px; z-index: 5; pointer-events: none; background: var(--fringe); image-rendering: pixelated; }
   .nav-item:hover svg { transform: scale(1.14); }
-  :global([data-theme='dark']) .grass { filter: brightness(0.5) saturate(0.8); }
+  :global([data-theme='dark']) .grass { filter: grayscale(1) brightness(0.36); }
 </style>
