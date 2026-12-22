@@ -49,7 +49,6 @@ var gameArt = map[string][]string{
 	"deepslate": {"block/deepslate.png"},
 	"bricks":    {"block/deepslate_bricks.png"},
 	"grass":     {"block/grass_block_side_overlay.png"},
-	"grassTop":  {"block/grass_block_top.png"},
 	"steve":     {"entity/player/wide/steve.png", "entity/steve.png"},
 	"xp":        {"gui/sprites/hud/experience_bar_progress.png"},
 	"xpEmpty":   {"gui/sprites/hud/experience_bar_background.png"},
@@ -82,7 +81,7 @@ func (a *App) GetGameArt() map[string]string {
 				out[key] = rawPNG(f)
 			} else {
 				tint := ""
-				if key == "grass" || key == "grassTop" {
+				if key == "grass" {
 					tint = "grass_block_top"
 				}
 				out[key] = readTexture(f, tint)

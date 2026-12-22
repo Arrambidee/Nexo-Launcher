@@ -28,7 +28,7 @@ export async function loadGameArt() {
     const root = document.documentElement
     for (const [key, url] of Object.entries(art)) if (key !== 'steve') root.style.setProperty(`--art-${key}`, `url(${url})`)
     const has = (...keys: string[]) => keys.every((k) => art[k])
-    root.classList.toggle('real', has('dirt', 'planks', 'deepslate', 'bricks', 'grass', 'grassTop'))
+    root.classList.toggle('real', has('dirt', 'planks', 'deepslate', 'bricks', 'grass'))
     root.classList.toggle('real-xp', has('xp', 'xpEmpty'))
     loaded = Object.keys(art).length > 0
   } catch {

@@ -14,9 +14,6 @@
   --knob-on: #b9e58a;
   --line: #6d5440; /* scroll bars, message frames */
   --danger-panel: #44231a;
-  --play-soil: #6b4a30;
-  --play-shine: #a9dc74;
-  --play-tint: rgba(134, 190, 76, 0.55);
   --action-shine: rgba(255, 255, 255, 0.28);
   --nav-shade: 27, 18, 12;
 
@@ -118,18 +115,19 @@
   --knob: #7c7c8a;
   --line: #4a4a57;
   --danger-panel: #36191a;
-  --play-soil: #4a3527;
   --nav-shade: 10, 10, 13;
   --edge: #060608;
-  /* Deep moss with light text: the bright grass green glares on slate. */
-  --action: #467330;
-  --action-hi: #54873a;
-  --action-lo: #2a471b;
-  --on-action: #f1f8e6;
-  --action-shine: rgba(255, 255, 255, 0.16);
-  --play-shine: #7fae5c;
-  --play-tint: rgba(50, 86, 33, 0.74);
+  /* Gold like the logo: green does not sit well on slate. */
+  --action: #dba63f;
+  --action-hi: #efbd57;
+  --action-lo: #8a6220;
+  --on-action: #211606;
+  --action-shine: rgba(255, 255, 255, 0.3);
+  --knob-on: #ffdf9a;
 }
+/* In lists there are many of these, so there they are slate with gold text. */
+[data-theme='dark']:not(.cb) .btn.primary.small { --face: var(--bg-elevated); --lo: rgba(0, 0, 0, 0.3); --hi: rgba(var(--tint), 0.16); color: var(--brand-light); }
+[data-theme='dark']:not(.cb) .btn.primary.small:hover:not(:disabled) { --face: var(--hover); }
 
 /* Real blocks, 4x, under a shade of the theme's colour so text stays easy to read. */
 .real {
@@ -229,11 +227,11 @@ input.mono, .code.mono, pre.mono { font-family: var(--font-mono); }
   transition: background 140ms, transform 160ms var(--ease-spring), filter 140ms;
 }
 /* The block's grain, faint, behind the label. */
-.real .btn:not(.ghost, .on, .play)::before {
+.real .btn:not(.ghost, .on, .play, .primary)::before {
   content: ''; position: absolute; inset: 2px 0 4px; z-index: -1; pointer-events: none;
   background: var(--art-planks) 0 0 / 32px; image-rendering: pixelated; mix-blend-mode: luminosity; opacity: 0.16;
 }
-.real[data-theme='dark'] .btn:not(.ghost, .on, .play)::before { background-image: var(--art-deepslate); }
+.real[data-theme='dark'] .btn:not(.ghost, .on, .play, .primary)::before { background-image: var(--art-deepslate); }
 .btn svg { flex-shrink: 0; transition: transform 200ms var(--ease-spring); }
 .btn:hover:not(:disabled) { transform: translateY(-2px); }
 .btn:active:not(:disabled) { transform: translateY(1px); transition-duration: 50ms; }
@@ -250,29 +248,16 @@ input.mono, .code.mono, pre.mono { font-family: var(--font-mono); }
 .cb .btn.danger:hover:not(:disabled) { --face: #b3540f; }
 .btn.danger { --face: #7c2c1d; --lo: #511a10; color: #ffe1d8; }
 .btn.danger:hover:not(:disabled) { --face: #963825; }
-/* Play is a grass block: green on top, soil underneath. */
+/* Play: the same block as the other buttons, only bigger. */
 .btn.play {
-  --face: var(--action); --hi: var(--play-shine);
-  min-height: 48px; padding: 5px 28px 15px; font-family: var(--font-title); font-size: 26px; font-weight: 400; color: var(--on-action);
-  box-shadow: var(--frame), inset 0 3px 0 var(--hi), inset 0 -9px 0 var(--play-soil), inset 0 -12px 0 var(--action-lo);
+  --face: var(--action); --lo: var(--action-lo); --hi: var(--action-shine); color: var(--on-action);
+  min-height: 50px; padding: 5px 28px 9px; font-family: var(--font-title); font-size: 26px; font-weight: 400;
 }
 .btn.play:hover:not(:disabled) { --face: var(--action-hi); }
-.btn.play:active:not(:disabled) { padding: 9px 28px 11px; box-shadow: var(--frame), inset 0 3px 0 var(--action-lo), inset 0 -5px 0 var(--play-soil), inset 0 -8px 0 var(--action-lo); }
-.cb .btn.play:not(.stop) { --hi: #b5daff; }
-/* With the real textures it is the real block: grass top, and its side below. */
-.real:not(.cb) .btn.play:not(.stop) {
-  min-height: 54px; padding-bottom: 20px; box-shadow: var(--frame), inset 0 3px 0 var(--action-shine);
-  background: linear-gradient(var(--play-tint) 0 0), var(--art-grassTop) 0 0 / 32px; image-rendering: pixelated;
-}
-.real:not(.cb) .btn.play:not(.stop)::before {
-  content: ''; position: absolute; inset: auto 0 0; height: 16px; z-index: -1;
-  background: var(--art-grass) 0 0 / 32px repeat-x, var(--art-dirt) 0 0 / 32px; image-rendering: pixelated;
-}
-.real[data-theme='dark']:not(.cb) .btn.play:not(.stop)::before { filter: brightness(0.62); }
-.real:not(.cb) .btn.play:not(.stop):hover:not(:disabled) { filter: brightness(1.12); }
+.btn.play:active:not(:disabled) { padding: 8px 28px 6px; }
 /* Play turns into Close while the game is open. */
-.cb .btn.play.stop { --face: #d9671d; --hi: #ffa766; --action-lo: #8a3a06; color: #1d0b00; }
-.btn.play.stop { --face: #b8402a; --hi: #ea7c62; --action-lo: #74210f; color: #fff1ec; }
+.cb .btn.play.stop { --face: #d9671d; --hi: #ffa766; --lo: #8a3a06; color: #1d0b00; }
+.btn.play.stop { --face: #b8402a; --hi: #ea7c62; --lo: #74210f; color: #fff1ec; }
 .btn.play.stop:hover:not(:disabled) { --face: #cd4c34; }
 .btn.small { min-height: 30px; padding: 3px 12px 5px; font-size: 12.5px; }
 .btn.small:active:not(:disabled) { padding: 5px 12px 3px; }
