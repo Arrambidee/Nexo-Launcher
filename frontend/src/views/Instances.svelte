@@ -186,7 +186,7 @@
   .tile {
     position: relative; display: flex; flex-direction: column; padding: 0; overflow: hidden; text-align: left; cursor: pointer;
   }
-  .tile:hover { background: var(--bg-surface-hover); box-shadow: var(--frame-gold), var(--bevel); }
+  .tile:hover { background: var(--bg-surface-hover); box-shadow: var(--frame-gold), var(--bevel); transform: translateY(-3px); }
   .tile:active { transform: translateY(2px); }
   .pic { position: relative; height: 132px; overflow: hidden; box-shadow: 0 2px 0 var(--edge); }
   .pic :global(svg), .pic :global(img) { transition: transform 0.3s var(--ease-out); }
@@ -200,7 +200,7 @@
     padding: 9px 12px; cursor: pointer; font-size: 13px; color: var(--text);
   }
   .ctx button svg { color: var(--text-dim); }
-  .ctx button:hover { background: #6b523d; }
+  .ctx button:hover { background: var(--hover); }
   .ctx button.danger, .ctx button.danger svg { color: var(--danger-text); }
   .ctx button.danger:hover { background: var(--danger-bg); }
   .ctx-sep { height: 1px; background: var(--border-subtle); margin: 4px 6px; }

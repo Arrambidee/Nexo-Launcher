@@ -66,6 +66,10 @@ export function GetConfig() {
   return window['go']['main']['App']['GetConfig']();
 }
 
+export function GetGameArt() {
+  return window['go']['main']['App']['GetGameArt']();
+}
+
 export function GetInstance(arg1) {
   return window['go']['main']['App']['GetInstance'](arg1);
 }

@@ -192,11 +192,11 @@
   .btn.small.on { color: var(--danger-text); }
   .viewer {
     flex: 1; margin: 0; padding: 10px 0; overflow: auto; font-size: 12px; line-height: 1.55;
-    background: var(--bg-canvas); color: #e6d8c2; white-space: pre; user-select: text;
+    background: var(--bg-canvas); color: var(--text); white-space: pre; user-select: text;
   }
   .viewer.dim { opacity: 0.5; }
   .ln { display: block; padding: 0 14px 0 0; }
-  .ln i { display: inline-block; width: 52px; padding-right: 12px; text-align: right; font-style: normal; color: #8d785f; user-select: none; }
+  .ln i { display: inline-block; width: 52px; padding-right: 12px; text-align: right; font-style: normal; color: var(--text-faint); user-select: none; }
   .ln.error { color: var(--danger-text); background: var(--danger-bg); }
   .ln.warn { color: var(--warning); }
   .ln.empty { color: var(--text-faint); padding-left: 16px; }

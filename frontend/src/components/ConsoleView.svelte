@@ -156,7 +156,7 @@
   .tools .input.small { height: 30px; width: 150px; font-size: 12px; padding: 0 10px; }
   .out {
     flex: 1; margin: 0; padding: 10px 14px; overflow: auto; font-size: 12px; line-height: 1.55;
-    background: var(--bg-canvas); color: #e6d8c2; white-space: pre-wrap; word-break: break-all; user-select: text;
+    background: var(--bg-canvas); color: var(--text); white-space: pre-wrap; word-break: break-all; user-select: text;
   }
   .ln { display: block; }
   .ln.error { color: var(--danger-text); }

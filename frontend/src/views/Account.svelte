@@ -240,7 +240,7 @@
             <h3>{t('account.linked')}</h3>
             <p class="muted small">{acc.direct ? t('account.directNote') : t('account.bridgeNote')}</p>
           </div>
-          <span class="check-badge tip-left" data-tip={t('account.verifiedHint')}><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+          <span class="check-badge" data-tip={t('account.verifiedHint')}><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
         </div>
 
         <div class="section-head">
@@ -358,7 +358,7 @@
   .skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; margin-top: 12px; }
   .skin { position: relative; }
   .skin-main, .skin.add { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 10px 12px; border: none; background: var(--bg-canvas); box-shadow: var(--slot); color: var(--text); cursor: pointer; }
-  .skin-main:hover:not(:disabled), .skin.add:hover:not(:disabled) { background: #26190f; }
+  .skin-main:hover:not(:disabled), .skin.add:hover:not(:disabled) { background: var(--canvas-hover); }
   .skin.on .skin-main { box-shadow: var(--frame-gold); cursor: default; }
   .skin.loading .skin-main { animation: blink 1s ease-in-out infinite; }
   .sname { font-size: 12.5px; font-weight: 600; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -383,7 +383,7 @@
   .linked { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 20px; margin-bottom: 14px; border-bottom: 1px solid var(--border-default); }
   .capes { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-top: 12px; }
   .cape { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; border: none; background: var(--bg-canvas); box-shadow: var(--slot); font-size: 12.5px; font-weight: 500; color: var(--text-dim); cursor: pointer; }
-  .cape:hover:not(:disabled) { background: #26190f; }
+  .cape:hover:not(:disabled) { background: var(--canvas-hover); }
   .cape.on { box-shadow: var(--frame-gold); color: var(--text); }
   .cape span { text-align: center; }
   /* The cape's back is the 10x16 area at (1,1) of the 64x32 texture, drawn 3.5x. */

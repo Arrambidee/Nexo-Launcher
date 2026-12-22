@@ -5,13 +5,16 @@ import './app.css'
 import { mount } from 'svelte'
 import App from './App.svelte'
 import { setLanguage } from './lib/i18n'
+import { applyLook } from './lib/look.svelte'
 import { ui } from './lib/state.svelte'
 import { GetConfig } from '../wailsjs/go/main/App'
 
 // Pick the saved language before anything is drawn (changing it reloads the window).
 async function start() {
   try {
-    setLanguage((await GetConfig()).language)
+    const cfg = await GetConfig()
+    setLanguage(cfg.language)
+    applyLook(cfg)
     // After a language change, come back to the page that asked for it.
     const view = sessionStorage.getItem('nexo.view')
     sessionStorage.removeItem('nexo.view')

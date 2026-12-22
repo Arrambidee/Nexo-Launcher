@@ -1,4 +1,5 @@
 import { EventsOn } from '../../wailsjs/runtime/runtime'
+import { loadGameArt } from './look.svelte'
 import { GetBlockTextures, GetInstanceIcon, ListInstances, RunningInstances } from '../../wailsjs/go/main/App'
 import { ALL_TEXTURES } from './blocks'
 import type { content, instance } from '../../wailsjs/go/models'
@@ -134,6 +135,7 @@ export function startEvents() {
     ui.jobs[ev.id] = ev
     if (ev.state !== 'running') {
       refreshInstances()
+      loadGameArt()
       loadTextures() // a finished download may have brought the game's textures
       if (ev.state === 'error') toast(`${jobText(ev.title, 'fail')}: ${goText(ev.error)}`, 'err')
       else toast(jobText(ev.title, 'done'), 'ok')

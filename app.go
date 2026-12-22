@@ -106,7 +106,12 @@ func (a *App) GetConfig() config.Config {
 
 // SaveConfig stores new settings and returns them as saved (normalized).
 func (a *App) SaveConfig(c config.Config) (config.Config, error) {
-	return a.cfg.Save(c)
+	before := a.cfg.Get().Theme
+	saved, err := a.cfg.Save(c)
+	if err == nil && saved.Theme != before {
+		a.repaintTitleBar(saved.Theme)
+	}
+	return saved, err
 }
 
 // OpenURL opens a link in the user's default browser.

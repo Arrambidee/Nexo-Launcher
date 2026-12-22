@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { getLanguage, languageNames, t } from '../lib/i18n'
+  import { applyLook } from '../lib/look.svelte'
   import { goText } from '../lib/gotext'
   import { GetAppInfo, GetConfig, GetLauncherStatus, OpenDataFolder, OpenURL, SaveConfig } from '../../wailsjs/go/main/App'
   import type { config, main } from '../../wailsjs/go/models'
@@ -27,6 +28,18 @@
       await SaveConfig({ ...fresh, language: lang } as config.Config)
       sessionStorage.setItem('nexo.view', 'settings')
       window.location.reload()
+    } catch (e) {
+      error = goText(e)
+    }
+  }
+
+  // The look changes at once, without waiting for Save.
+  async function setLook(change: { theme?: string; colorBlind?: boolean }) {
+    if (!cfg) return
+    Object.assign(cfg, change)
+    applyLook(cfg)
+    try {
+      await SaveConfig({ ...(await GetConfig()), theme: cfg.theme, colorBlind: cfg.colorBlind } as config.Config)
     } catch (e) {
       error = goText(e)
     }
@@ -64,6 +77,29 @@
 
   {#if cfg}
     <div class="card panel">
+      <div class="setting">
+        <div class="info">
+          <h4>{t('settings.theme')}</h4>
+          <p>{t('settings.themeHint')}</p>
+        </div>
+        <div class="control">
+          <div class="seg">
+            <button class="seg-item" class:active={cfg.theme !== 'dark'} onclick={() => setLook({ theme: 'workshop' })}>{t('settings.themeWorkshop')}</button>
+            <button class="seg-item" class:active={cfg.theme === 'dark'} onclick={() => setLook({ theme: 'dark' })}>{t('settings.themeDark')}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting">
+        <div class="info">
+          <h4>{t('settings.colorBlind')}</h4>
+          <p>{t('settings.colorBlindHint')}</p>
+        </div>
+        <div class="control">
+          <button class="switch" class:on={cfg.colorBlind} role="switch" aria-checked={cfg.colorBlind} aria-label={t('settings.colorBlind')} onclick={() => cfg && setLook({ colorBlind: !cfg.colorBlind })}><span></span></button>
+        </div>
+      </div>
+
       <div class="setting">
         <div class="info">
           <h4>{t('settings.curseforge')}</h4>

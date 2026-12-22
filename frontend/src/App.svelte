@@ -8,7 +8,9 @@
   import Account from './views/Account.svelte'
   import { onMount } from 'svelte'
   import { fade, fly } from 'svelte/transition'
-  import { cubicOut } from 'svelte/easing'
+  import { backOut } from 'svelte/easing'
+  import { loadGameArt, ms } from './lib/look.svelte'
+  import Tip from './components/Tip.svelte'
   import Modal from './components/Modal.svelte'
   import AccountSwitcher from './components/AccountSwitcher.svelte'
   import TextMenu from './components/TextMenu.svelte'
@@ -23,6 +25,7 @@
 
   onMount(() => {
     startEvents()
+    loadGameArt()
     GetAppInfo().then((i) => (version = i.version)).catch(() => {})
     refreshInstances()
   })
@@ -71,7 +74,7 @@
 
     <div class="bottom">
       {#if running}
-        <button class="task" in:fly|global={{ y: 10, duration: 260 }} onclick={() => running && openInstance(running.instanceId)}>
+        <button class="task" in:fly|global={{ y: 10, duration: ms(260) }} onclick={() => running && openInstance(running.instanceId)}>
           <div class="task-head">
             <span class="task-name">{runningName}</span>
             {#if runningPct !== null}<span class="mono pct">{runningPct}%</span>{/if}
@@ -125,7 +128,7 @@
 
 {#if ui.toast}
   {#key ui.toast}
-    <div class="toast {ui.toast.kind}" role="status" in:fly|global={{ x: 40, duration: 260, easing: cubicOut }} out:fade|global={{ duration: 160 }}>
+    <div class="toast {ui.toast.kind}" role="status" in:fly|global={{ x: 60, duration: ms(340), easing: backOut }} out:fade|global={{ duration: ms(160) }}>
       <span class="ticon">
         {#if ui.toast.kind === 'ok'}<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
         {:else}{ui.toast.kind === 'err' ? '!' : 'i'}{/if}
@@ -136,26 +139,27 @@
 {/if}
 
 <TextMenu />
+<Tip />
 
 <style>
-  .shell { position: relative; display: grid; grid-template-columns: 228px 1fr; height: 100%; background: var(--bg-app) url(./assets/soil.svg); image-rendering: pixelated; }
+  .shell { position: relative; display: grid; grid-template-columns: 228px 1fr; height: 100%; background: var(--ground); background-color: var(--bg-app); image-rendering: pixelated; }
 
-  .sidebar { display: flex; flex-direction: column; min-height: 0; padding: 30px 14px 14px; background: var(--bg-sidebar) url(./assets/planks.svg); box-shadow: inset -2px 0 0 var(--edge), inset -4px 0 0 rgba(255, 220, 168, 0.07); }
+  .sidebar { display: flex; flex-direction: column; min-height: 0; padding: 30px 14px 14px; background: var(--wall); background-color: var(--bg-sidebar); box-shadow: inset -2px 0 0 var(--edge), inset -4px 0 0 rgba(var(--tint), 0.07); }
 
   .brand { display: flex; align-items: center; gap: 12px; padding: 0 4px 22px; }
   .wordmark { font-family: var(--font-title); font-size: 38px; font-weight: 400; line-height: 1; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); }
 
   nav { display: flex; flex-direction: column; gap: 8px; }
 
-  .nav-item { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 6px 12px; border: none; background: rgba(27, 18, 12, 0.42); box-shadow: var(--slot); color: #e3cfb0; font-size: 14.5px; font-weight: 500; text-align: left; cursor: pointer; transition: background 120ms; }
-  .nav-item:hover { color: var(--text); background: rgba(27, 18, 12, 0.62); }
-  .nav-item.active { color: var(--text); background: var(--bg-canvas); box-shadow: var(--frame-gold); }
-  .nav-item svg { flex-shrink: 0; }
+  .nav-item { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 6px 12px; border: none; background: rgba(var(--nav-shade), 0.62); box-shadow: var(--slot); color: var(--text-dim); font-size: 14.5px; font-weight: 500; text-align: left; cursor: pointer; transition: background 140ms, color 140ms, padding 200ms var(--ease-spring); }
+  .nav-item:hover { color: var(--text); background: rgba(var(--nav-shade), 0.8); padding-left: 16px; }
+  .nav-item.active { color: var(--text); background: var(--bg-canvas); box-shadow: var(--frame-gold); animation: settle 0.24s var(--ease-spring); }
+  .nav-item svg { flex-shrink: 0; transition: transform 200ms var(--ease-spring); }
   .nav-item.active svg { color: var(--brand); }
-  .nav-item:active { transform: translateY(1px); }
+  .nav-item:active { transform: scale(0.98); }
 
   .bottom { margin-top: auto; display: flex; flex-direction: column; gap: 14px; }
-  .ver { margin: -6px 0 -4px 2px; font-size: 12px; color: #d3bfa1; opacity: 0.8; }
+  .ver { margin: -6px 0 -4px 2px; font-size: 12px; color: var(--text-dim); opacity: 0.8; }
 
   .task { text-align: left; cursor: pointer; border: none; background: var(--bg-surface); box-shadow: var(--frame), var(--bevel); padding: 12px; display: flex; flex-direction: column; gap: 6px; }
   .task:hover { background: var(--bg-surface-hover); }
@@ -165,7 +169,7 @@
   .task-stage { font-size: 12px; color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .content { overflow: auto; min-width: 0; scrollbar-gutter: stable; }
 
-  .toast { position: fixed; right: 26px; bottom: 24px; z-index: 60; max-width: 460px; display: flex; align-items: center; gap: 14px; padding: 12px 18px 13px 12px; background: var(--bg-canvas); box-shadow: var(--frame), inset 0 0 0 2px #6d5440, var(--drop); font-size: 13.5px; user-select: text; }
+  .toast { position: fixed; right: 26px; bottom: 24px; z-index: 60; max-width: 460px; display: flex; align-items: center; gap: 14px; padding: 12px 18px 13px 12px; background: var(--bg-canvas); box-shadow: var(--frame), inset 0 0 0 2px var(--line), var(--drop); font-size: 13.5px; user-select: text; }
   .ticon { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; background: var(--bg-elevated); box-shadow: var(--slot); font-family: var(--font-title); font-weight: 400; font-size: 23px; color: var(--brand-light); }
   .toast.ok .ticon { color: var(--success); }
   .toast.err { box-shadow: var(--frame), inset 0 0 0 2px var(--danger), var(--drop); }
@@ -173,5 +177,7 @@
 
   .confirm-text { margin: 0 0 20px; color: var(--text-dim); line-height: 1.55; font-size: 14px; }
   .confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
-  .grass { position: absolute; inset: 0 0 auto; height: 18px; z-index: 5; pointer-events: none; background: url(./assets/grass.svg) repeat-x; image-rendering: pixelated; }
+  .grass { position: absolute; inset: 0 0 auto; height: 18px; z-index: 5; pointer-events: none; background: var(--fringe); image-rendering: pixelated; }
+  .nav-item:hover svg { transform: scale(1.14); }
+  :global([data-theme='dark']) .grass { filter: brightness(0.5) saturate(0.8); }
 </style>

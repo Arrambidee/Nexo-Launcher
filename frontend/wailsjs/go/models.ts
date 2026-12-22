@@ -65,6 +65,8 @@ export namespace config {
 	    curseforgeApiKey: string;
 	    azureClientId: string;
 	    language: string;
+	    theme: string;
+	    colorBlind: boolean;
 	    launchMode: string;
 	    memoryMb: number;
 	    officialLauncherDir: string;
@@ -80,6 +82,8 @@ export namespace config {
 	        this.curseforgeApiKey = source["curseforgeApiKey"];
 	        this.azureClientId = source["azureClientId"];
 	        this.language = source["language"];
+	        this.theme = source["theme"];
+	        this.colorBlind = source["colorBlind"];
 	        this.launchMode = source["launchMode"];
 	        this.memoryMb = source["memoryMb"];
 	        this.officialLauncherDir = source["officialLauncherDir"];

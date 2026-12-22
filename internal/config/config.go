@@ -12,12 +12,18 @@ import (
 )
 
 // AppVersion is shown in the UI and sent in the Modrinth User-Agent.
-const AppVersion = "0.3.0-beta"
+const AppVersion = "0.4.0-beta"
 
 // Launch modes.
 const (
 	LaunchBridge = "bridge" // through the official Minecraft Launcher (fallback when not signed in)
 	LaunchDirect = "direct" // Nexo starts the game itself with the Microsoft account (default)
+)
+
+// Themes.
+const (
+	ThemeWorkshop = "workshop" // soil and wood (default)
+	ThemeDark     = "dark"     // deepslate
 )
 
 // Config is everything the user can change in Settings.
@@ -26,8 +32,11 @@ type Config struct {
 	CurseForgeAPIKey string `json:"curseforgeApiKey"`
 	AzureClientID    string `json:"azureClientId"`
 	Language         string `json:"language"`
-	LaunchMode       string `json:"launchMode"`
-	MemoryMB         int    `json:"memoryMb"`
+	Theme            string `json:"theme"`
+	// ColorBlind swaps the green/red pairs for blue/orange and adds shapes to the state lights.
+	ColorBlind bool   `json:"colorBlind"`
+	LaunchMode string `json:"launchMode"`
+	MemoryMB   int    `json:"memoryMb"`
 	// OfficialLauncherDir is the official launcher's game folder (.minecraft).
 	// Empty means %APPDATA%\.minecraft.
 	OfficialLauncherDir string `json:"officialLauncherDir"`
@@ -39,7 +48,7 @@ type Config struct {
 
 // Defaults returns a fresh config.
 func Defaults() Config {
-	return Config{Language: "en", LaunchMode: LaunchDirect, MemoryMB: 4096}
+	return Config{Language: "en", Theme: ThemeWorkshop, LaunchMode: LaunchDirect, MemoryMB: 4096}
 }
 
 // normalize fixes missing or invalid values after loading.
@@ -47,6 +56,9 @@ func (c *Config) normalize() {
 	d := Defaults()
 	if c.Language == "" {
 		c.Language = d.Language
+	}
+	if c.Theme != ThemeWorkshop && c.Theme != ThemeDark {
+		c.Theme = d.Theme
 	}
 	if c.LaunchMode != LaunchBridge && c.LaunchMode != LaunchDirect {
 		c.LaunchMode = d.LaunchMode

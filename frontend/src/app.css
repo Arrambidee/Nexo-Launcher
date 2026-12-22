@@ -2,10 +2,26 @@
  * Nexo look: a workshop by torchlight. Soil and planks around you, grass on top of the
  * window, things kept in inventory slots. Rubik for text, Jersey 15 for titles,
  * JetBrains Mono for code only. Green means "do it / it's on"; gold means "you are here".
- * All pixel art is Nexo's own (src/assets/*.svg); nothing from the game is bundled.
+ * The game's textures are read from the player's own Minecraft (lib/look.svelte.ts) and never
+ * bundled; until there is one, Nexo's own drawings (src/assets/*.svg) are used.
  * Everything else reads these variables, so tweak the theme here.
  */
 :root {
+  --tint: 255, 220, 168; /* light edges */
+  --hover: #6b523d; /* menu rows and buttons under the mouse */
+  --canvas-hover: #26190f;
+  --knob: #9b8468;
+  --knob-on: #b9e58a;
+  --line: #6d5440; /* scroll bars, message frames */
+  --danger-panel: #44231a;
+  --play-soil: #6b4a30;
+  --nav-shade: 27, 18, 12;
+
+  /* What is behind everything: Nexo's drawings, or the real blocks (html.real, below) */
+  --ground: url(./assets/soil.svg);
+  --wall: url(./assets/planks.svg);
+  --fringe: url(./assets/grass.svg) repeat-x;
+
   /* Surfaces: soil, wood, and the dark inside of a slot */
   --bg-canvas: #1b120c;
   --bg-app: #2b1e15;
@@ -15,9 +31,9 @@
   --bg-elevated: #54402f;
 
   /* Borders */
-  --border-subtle: rgba(255, 220, 168, 0.09);
-  --border-default: rgba(255, 220, 168, 0.17);
-  --border-strong: rgba(255, 220, 168, 0.34);
+  --border-subtle: rgba(var(--tint), 0.09);
+  --border-default: rgba(var(--tint), 0.17);
+  --border-strong: rgba(var(--tint), 0.34);
 
   /* Gold: selection, links, focus */
   --brand: #f0b840;
@@ -69,16 +85,70 @@
   --edge: #150d08;
   --frame: 0 -2px 0 0 var(--edge), 0 2px 0 0 var(--edge), -2px 0 0 0 var(--edge), 2px 0 0 0 var(--edge);
   --frame-gold: 0 -2px 0 0 var(--brand), 0 2px 0 0 var(--brand), -2px 0 0 0 var(--brand), 2px 0 0 0 var(--brand);
-  --bevel: inset 0 2px 0 rgba(255, 226, 180, 0.1), inset 0 -2px 0 rgba(0, 0, 0, 0.2);
-  --slot: inset 2px 2px 0 rgba(0, 0, 0, 0.42), inset -2px -2px 0 rgba(255, 220, 168, 0.13);
+  --bevel: inset 0 2px 0 rgba(var(--tint), 0.1), inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+  --slot: inset 2px 2px 0 rgba(0, 0, 0, 0.42), inset -2px -2px 0 rgba(var(--tint), 0.13);
   --drop: 0 14px 28px -6px rgba(10, 5, 2, 0.65);
   --shadow-modal: var(--frame), var(--bevel), 0 24px 44px rgba(10, 5, 2, 0.6);
   --shadow-toast: var(--frame), var(--bevel), var(--drop);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1); /* a small overshoot */
 
   color-scheme: dark;
+}
+
+/* Dark: the same workshop, deep underground. */
+[data-theme='dark'] {
+  --tint: 222, 226, 255;
+  --bg-canvas: #0c0c0f;
+  --bg-app: #151519;
+  --bg-sidebar: #202026;
+  --bg-surface: #1e1e24;
+  --bg-surface-hover: #282830;
+  --bg-elevated: #32323b;
+  --text: #f0f0f5;
+  --text-dim: #bcbcc9;
+  --text-faint: #9696a6;
+  --hover: #434350;
+  --canvas-hover: #17171c;
+  --knob: #7c7c8a;
+  --line: #4a4a57;
+  --danger-panel: #36191a;
+  --play-soil: #4a3527;
+  --nav-shade: 10, 10, 13;
+  --edge: #060608;
+}
+
+/* Real blocks, 4x, under a shade of the theme's colour so text stays easy to read. */
+.real {
+  --ground: linear-gradient(rgba(32, 21, 14, 0.83) 0 0), var(--art-dirt) 0 0 / 64px;
+  --wall: linear-gradient(rgba(38, 22, 12, 0.42) 0 0), var(--art-planks) 0 0 / 64px;
+  --fringe: var(--art-grass) 0 0 / 48px repeat-x;
+}
+.real[data-theme='dark'] {
+  --ground: linear-gradient(rgba(16, 16, 20, 0.82) 0 0), var(--art-deepslate) 0 0 / 64px;
+  --wall: linear-gradient(rgba(14, 14, 18, 0.56) 0 0), var(--art-bricks) 0 0 / 64px;
+}
+
+/* Color-blind: blue for "do it / on / fine", orange for "careful", never green against red. */
+.cb {
+  --action: #4c9be0;
+  --action-hi: #6fb3ef;
+  --action-lo: #24598a;
+  --on-action: #04121f;
+  --success: #93cbff;
+  --success-bg: rgba(76, 155, 224, 0.2);
+  --success-line: rgba(76, 155, 224, 0.5);
+  --knob-on: #c4e2ff;
+  --modrinth: #7fd6e8;
+  --modrinth-bg: rgba(86, 190, 214, 0.16);
+  --warning: #ffe08a;
+  --warning-bg: rgba(255, 224, 138, 0.12);
+  --danger: #e8772e;
+  --danger-text: #ffc79b;
+  --danger-bg: rgba(232, 119, 46, 0.18);
+  --danger-line: rgba(232, 119, 46, 0.6);
+  --danger-panel: #40260f;
 }
 
 * { box-sizing: border-box; }
@@ -124,7 +194,7 @@ input.mono, .code.mono, pre.mono { font-family: var(--font-mono); }
 .btn {
   --face: var(--bg-elevated);
   --lo: rgba(0, 0, 0, 0.3);
-  --hi: rgba(255, 226, 180, 0.16);
+  --hi: rgba(var(--tint), 0.16);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -133,6 +203,8 @@ input.mono, .code.mono, pre.mono { font-family: var(--font-mono); }
   padding: 5px 16px 7px;
   margin: 2px;
   border: none;
+  position: relative;
+  isolation: isolate;
   background: var(--face);
   color: var(--text);
   box-shadow: var(--frame), inset 0 2px 0 var(--hi), inset 0 -4px 0 var(--lo);
@@ -141,10 +213,19 @@ input.mono, .code.mono, pre.mono { font-family: var(--font-mono); }
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 120ms;
+  transition: background 140ms, transform 160ms var(--ease-spring), filter 140ms;
 }
-.btn svg { flex-shrink: 0; }
-.btn:hover:not(:disabled) { --face: #664e3a; text-decoration: none; }
+/* The block's grain, faint, behind the label. */
+.real .btn:not(.ghost, .on, .play)::before {
+  content: ''; position: absolute; inset: 2px 0 4px; z-index: -1; pointer-events: none;
+  background: var(--art-planks) 0 0 / 32px; image-rendering: pixelated; mix-blend-mode: luminosity; opacity: 0.16;
+}
+.real[data-theme='dark'] .btn:not(.ghost, .on, .play)::before { background-image: var(--art-deepslate); }
+.btn svg { flex-shrink: 0; transition: transform 200ms var(--ease-spring); }
+.btn:hover:not(:disabled) { transform: translateY(-2px); }
+.btn:active:not(:disabled) { transform: translateY(1px); transition-duration: 50ms; }
+.btn.play:hover:not(:disabled) svg { transform: translateX(3px) scale(1.12); }
+.btn:hover:not(:disabled) { --face: var(--hover); text-decoration: none; }
 .btn:active:not(:disabled) { box-shadow: var(--frame), inset 0 3px 0 var(--lo); padding: 7px 16px 5px; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn.on { --face: var(--bg-canvas); color: var(--brand-light); }
@@ -152,17 +233,31 @@ input.mono, .code.mono, pre.mono { font-family: var(--font-mono); }
 .btn.primary:hover:not(:disabled) { --face: var(--action-hi); }
 .btn.ghost { background: transparent; box-shadow: none; color: var(--text-dim); }
 .btn.ghost:hover:not(:disabled) { background: var(--bg-surface-hover); color: var(--text); }
+.cb .btn.danger { --face: #9a4508; --lo: #632b03; }
+.cb .btn.danger:hover:not(:disabled) { --face: #b3540f; }
 .btn.danger { --face: #7c2c1d; --lo: #511a10; color: #ffe1d8; }
 .btn.danger:hover:not(:disabled) { --face: #963825; }
 /* Play is a grass block: green on top, soil underneath. */
 .btn.play {
   --face: var(--action); --hi: #a9dc74;
   min-height: 48px; padding: 5px 28px 15px; font-family: var(--font-title); font-size: 26px; font-weight: 400; color: #10200a;
-  box-shadow: var(--frame), inset 0 3px 0 var(--hi), inset 0 -9px 0 #6b4a30, inset 0 -12px 0 var(--action-lo);
+  box-shadow: var(--frame), inset 0 3px 0 var(--hi), inset 0 -9px 0 var(--play-soil), inset 0 -12px 0 var(--action-lo);
 }
 .btn.play:hover:not(:disabled) { --face: var(--action-hi); }
-.btn.play:active:not(:disabled) { padding: 9px 28px 11px; box-shadow: var(--frame), inset 0 3px 0 var(--action-lo), inset 0 -5px 0 #6b4a30, inset 0 -8px 0 var(--action-lo); }
+.btn.play:active:not(:disabled) { padding: 9px 28px 11px; box-shadow: var(--frame), inset 0 3px 0 var(--action-lo), inset 0 -5px 0 var(--play-soil), inset 0 -8px 0 var(--action-lo); }
+.cb .btn.play:not(.stop) { --hi: #b5daff; }
+/* With the real textures it is the real block: grass top, and its side below. */
+.real:not(.cb) .btn.play:not(.stop) {
+  min-height: 54px; padding-bottom: 20px; box-shadow: var(--frame), inset 0 3px 0 rgba(255, 255, 255, 0.35);
+  background: linear-gradient(rgba(134, 190, 76, 0.55) 0 0), var(--art-grassTop) 0 0 / 32px; image-rendering: pixelated;
+}
+.real:not(.cb) .btn.play:not(.stop)::before {
+  content: ''; position: absolute; inset: auto 0 0; height: 16px; z-index: -1;
+  background: var(--art-grass) 0 0 / 32px repeat-x, var(--art-dirt) 0 0 / 32px; image-rendering: pixelated;
+}
+.real:not(.cb) .btn.play:not(.stop):hover:not(:disabled) { filter: brightness(1.12); }
 /* Play turns into Close while the game is open. */
+.cb .btn.play.stop { --face: #d9671d; --hi: #ffa766; --action-lo: #8a3a06; color: #1d0b00; }
 .btn.play.stop { --face: #b8402a; --hi: #ea7c62; --action-lo: #74210f; color: #fff1ec; }
 .btn.play.stop:hover:not(:disabled) { --face: #cd4c34; }
 .btn.small { min-height: 30px; padding: 3px 12px 5px; font-size: 12.5px; }
@@ -192,12 +287,14 @@ select.input option { background: var(--bg-surface); color: var(--text); }
 
 /* Check boxes and radios (hidden input + .box) */
 .box {
+  transition: transform 180ms var(--ease-spring), background 140ms;
   width: 18px; height: 18px; flex-shrink: 0; display: grid; place-items: center;
   background: var(--bg-canvas); box-shadow: var(--slot);
 }
 input:checked + .box { background: var(--action); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 0 var(--action-lo); }
 input:checked + .box::after { content: ''; width: 6px; height: 6px; background: var(--on-action); }
 input[type='checkbox']:checked + .box::after { width: 6px; height: 10px; margin-top: -3px; background: none; border: solid var(--on-action); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+label:active .box { transform: scale(0.86); }
 input:focus-visible + .box { outline: 2px solid var(--brand); outline-offset: 2px; }
 
 /* Lever-like switch: <button class="switch"><span></span></button> */
@@ -206,11 +303,11 @@ input:focus-visible + .box { outline: 2px solid var(--brand); outline-offset: 2p
   background: var(--bg-canvas); box-shadow: var(--slot); transition: background 160ms;
 }
 .switch span {
-  position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: #9b8468;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22), inset 0 -3px 0 rgba(0, 0, 0, 0.28); transition: left 160ms var(--ease-out), background 160ms;
+  position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: var(--knob);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22), inset 0 -3px 0 rgba(0, 0, 0, 0.28); transition: left 220ms var(--ease-spring), background 160ms;
 }
 .switch.on { background: var(--action-lo); }
-.switch.on span { left: 21px; background: #b9e58a; }
+.switch.on span { left: 21px; background: var(--knob-on); }
 .switch:disabled { opacity: 0.5; cursor: default; }
 
 /* Slider; set --p to the filled percentage */
@@ -228,6 +325,10 @@ input:focus-visible + .box { outline: 2px solid var(--brand); outline-offset: 2p
 .xp { position: relative; height: 10px; overflow: hidden; background: var(--bg-canvas); box-shadow: var(--slot); }
 .xp > i { display: block; height: 100%; background: #8fd14f; box-shadow: inset 0 3px 0 #c4f08d, inset 0 -3px 0 #5c942c; transition: width 0.35s var(--ease-out); }
 .xp::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 2px), rgba(20, 12, 6, 0.55) calc(5% - 2px) 5%); }
+.cb .xp > i { background: #6fb3ef; box-shadow: inset 0 3px 0 #b5daff, inset 0 -3px 0 #2f6ea8; }
+.real-xp:not(.cb) .xp { background: var(--art-xpEmpty) 0 0 / 364px 10px repeat-x; box-shadow: none; image-rendering: pixelated; }
+.real-xp:not(.cb) .xp > i { background: var(--art-xp) 0 0 / 364px 10px repeat-x; box-shadow: none; }
+.real-xp:not(.cb) .xp::after { content: none; }
 .xp.wait > i { width: 35%; animation: xp-wait 1.3s linear infinite; }
 @keyframes xp-wait { from { margin-left: -35%; } to { margin-left: 100%; } }
 
@@ -262,9 +363,11 @@ input:focus-visible + .box { outline: 2px solid var(--brand); outline-offset: 2p
   line-height: 1.2;
   cursor: pointer;
   white-space: nowrap;
+  transition: background 140ms, color 140ms;
 }
-.seg-item:hover:not(.active), .tab:hover:not(.active) { color: var(--text); background: rgba(255, 220, 168, 0.07); }
-.seg-item.active, .tab.active { background: var(--bg-elevated); color: var(--text); box-shadow: var(--frame-gold); }
+.seg-item:active, .tab:active { transform: scale(0.96); }
+.seg-item:hover:not(.active), .tab:hover:not(.active) { color: var(--text); background: rgba(var(--tint), 0.07); }
+.seg-item.active, .tab.active { background: var(--bg-elevated); color: var(--text); box-shadow: var(--frame-gold); animation: settle 0.22s var(--ease-spring); }
 
 /* Counters next to a label */
 .n { font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 500; color: var(--text-dim); background: rgba(0, 0, 0, 0.28); padding: 1px 6px; }
@@ -299,17 +402,18 @@ input:focus-visible + .box { outline: 2px solid var(--brand); outline-offset: 2p
 ::-webkit-scrollbar { width: 12px; height: 12px; }
 ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.18); }
 ::-webkit-scrollbar-corner { background: transparent; }
-::-webkit-scrollbar-thumb { background: #6d5440; box-shadow: inset 2px 2px 0 rgba(255, 226, 180, 0.16), inset -2px -2px 0 rgba(0, 0, 0, 0.25); }
-::-webkit-scrollbar-thumb:hover { background: #846750; }
+::-webkit-scrollbar-thumb { background: var(--line); box-shadow: inset 2px 2px 0 rgba(var(--tint), 0.16), inset -2px -2px 0 rgba(0, 0, 0, 0.25); }
+::-webkit-scrollbar-thumb:hover { background: var(--hover); }
 
 /* ---------- Motion (short; things click into place) ---------- */
 @keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
-@keyframes pop-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-6px) scale(0.95); } }
+@keyframes settle { from { transform: scale(0.94); } }
 @keyframes blink { 50% { opacity: 0.35; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .enter { animation: page-in 0.24s var(--ease-out) backwards; }
-.pop { animation: pop-in 0.14s var(--ease-out) backwards; }
+.pop { animation: pop-in 0.2s var(--ease-spring) backwards; transform-origin: top; }
 
 /* Waiting: a block turning in quarter steps */
 .spin { display: inline-block; width: 10px; height: 10px; background: var(--brand); animation: spin 1.2s steps(8) infinite; }
@@ -325,16 +429,11 @@ input:focus-visible + .box { outline: 2px solid var(--brand); outline-offset: 2p
 .status-dot.work::before { background: #ffd23f; animation: blink 1.2s steps(2) infinite; }
 .status-dot.play::before { background: #6fd3f5; animation: blink 1.6s steps(2) infinite; }
 
-/* Hover text for icons and dots: <span data-tip="Ready">. */
-[data-tip] { position: relative; }
-[data-tip]:hover::after {
-  content: attr(data-tip); position: absolute; z-index: 70; top: calc(100% + 8px); left: 0;
-  width: max-content; max-width: 260px; padding: 6px 10px; white-space: normal; pointer-events: none; text-align: left;
-  background: var(--bg-canvas); box-shadow: var(--frame), inset 0 0 0 2px var(--brand-line), var(--drop);
-  font-family: var(--font-ui); font-size: 12.5px; font-weight: 400; line-height: 1.35; color: var(--text);
-  animation: pop-in 0.12s var(--ease-out) backwards;
-}
-[data-tip].tip-left:hover::after { left: auto; right: 0; }
+/* Color-blind: the shape says it too. Ready is a square, working a diamond, playing a triangle. */
+.cb .status-dot.ok::before { background: #6fb3ef; }
+.cb .status-dot.work::before { transform: rotate(45deg); animation: none; }
+.cb .status-dot.play::before { width: 14px; height: 14px; background: #fff; box-shadow: none; clip-path: polygon(10% 0, 100% 50%, 10% 100%); }
+.cb .status-dot.play { filter: drop-shadow(2px 0 0 var(--edge)) drop-shadow(-2px 0 0 var(--edge)) drop-shadow(0 2px 0 var(--edge)); }
 
 /* Check icon for "verified" / "in use". */
 .check-badge { display: inline-grid; place-items: center; width: 22px; height: 22px; background: var(--action); color: var(--on-action); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 0 var(--action-lo); }

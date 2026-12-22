@@ -303,11 +303,11 @@
     padding: 9px 12px; cursor: pointer; font-size: 13px; color: var(--text);
   }
   .menu button svg { color: var(--text-dim); }
-  .menu button:hover { background: #6b523d; }
+  .menu button:hover { background: var(--hover); }
   .menu button.danger, .menu button.danger svg { color: var(--danger-text); }
   .menu button.danger:hover { background: var(--danger-bg); }
   .menu-sep { height: 1px; background: var(--border-subtle); margin: 4px 6px; }
-  .name { font-family: var(--font-title); font-size: 35px; font-weight: 400; line-height: 1.15; overflow-wrap: anywhere; }
+  .name { font-family: var(--font-title); font-size: 32px; font-weight: 400; line-height: 1.15; overflow-wrap: anywhere; }
   .meta { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
   .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .pic { position: relative; }
@@ -323,7 +323,7 @@
   .pic-btn:hover :global(svg) { transform: translateY(-4px); }
   .pic-menu { position: absolute; top: 100%; left: 0; margin-top: 8px; z-index: 20; min-width: 210px; }
   .pic-menu button { background: none; border: none; text-align: left; padding: 9px 12px; cursor: pointer; font-size: 13px; }
-  .pic-menu button:hover { background: #6b523d; }
+  .pic-menu button:hover { background: var(--hover); }
   .export-hint { font-size: 13px; line-height: 1.5; margin: 0 0 16px; }
   .export-options { display: flex; flex-direction: column; gap: 8px; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }

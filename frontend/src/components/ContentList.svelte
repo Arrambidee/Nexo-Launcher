@@ -401,21 +401,21 @@
   .sort .arrow { font-size: 8px; }
   .side.none { color: var(--text-faint); background: none; font-size: 12px; }
   .filter-wrap { position: relative; }
-  .icon-tool { position: relative; display: grid; place-items: center; width: 38px; height: 36px; margin: 2px; border: none; background: var(--bg-elevated); box-shadow: var(--frame), inset 0 2px 0 rgba(255, 226, 180, 0.16), inset 0 -4px 0 rgba(0, 0, 0, 0.3); color: var(--text-dim); cursor: pointer; }
-  .icon-tool:hover, .icon-tool.open { color: var(--text); background: #664e3a; }
+  .icon-tool { position: relative; display: grid; place-items: center; width: 38px; height: 36px; margin: 2px; border: none; background: var(--bg-elevated); box-shadow: var(--frame), inset 0 2px 0 rgba(var(--tint), 0.16), inset 0 -4px 0 rgba(0, 0, 0, 0.3); color: var(--text-dim); cursor: pointer; }
+  .icon-tool:hover, .icon-tool.open { color: var(--text); background: var(--hover); }
   .icon-tool.on { color: var(--brand-light); }
   .tool-dot { position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; background: var(--brand); }
   .fmenu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; min-width: 250px; }
   .fmenu button { display: grid; grid-template-columns: 22px 1fr auto 14px; align-items: center; gap: 8px; background: none; border: none; padding: 8px 10px; cursor: pointer; font-size: 13px; color: var(--text); text-align: left; }
-  .fmenu button:hover { background: #6b523d; }
+  .fmenu button:hover { background: var(--hover); }
   .fmenu button.active { background: var(--brand-subtle); }
   .fm-ico { display: grid; place-items: center; color: var(--text-dim); }
   .fm-ico.client { color: var(--side-client); } .fm-ico.server { color: var(--side-server); } .fm-ico.both { color: var(--side-both); } .fm-ico.update { color: var(--success); }
   .fm-n { font-size: 12px; color: var(--text-faint); }
   .mini-switch { position: relative; width: 18px; height: 10px; background: var(--bg-canvas); }
-  .mini-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 6px; height: 6px; background: #9b8468; }
+  .mini-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 6px; height: 6px; background: var(--knob); }
   .mini-switch.on { background: var(--action-lo); }
-  .mini-switch.on::after { left: 10px; background: #b9e58a; }
+  .mini-switch.on::after { left: 10px; background: var(--knob-on); }
   .fm-check { color: var(--brand-light); font-size: 12px; }
   .badge { min-width: 20px; padding: 1px 6px; background: var(--brand); color: #2a1b10; font-size: 12px; font-weight: 600; text-align: center; }
 

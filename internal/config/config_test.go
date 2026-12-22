@@ -75,3 +75,13 @@ func TestMemoryClamp(t *testing.T) {
 		t.Errorf("high memory not clamped: %d", c.MemoryMB)
 	}
 }
+
+func TestThemeIsNormalized(t *testing.T) {
+	for in, want := range map[string]string{"": ThemeWorkshop, "neon": ThemeWorkshop, ThemeDark: ThemeDark} {
+		c := Config{Theme: in}
+		c.normalize()
+		if c.Theme != want {
+			t.Errorf("theme %q became %q, want %q", in, c.Theme, want)
+		}
+	}
+}

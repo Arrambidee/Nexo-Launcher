@@ -49,7 +49,7 @@
 {/if}
 
 <style>
-  .help { padding: 14px 16px; margin-bottom: 4px; display: flex; flex-direction: column; gap: 10px; background: #44231a; box-shadow: var(--frame), inset 0 0 0 2px var(--danger-line); }
+  .help { padding: 14px 16px; margin-bottom: 4px; display: flex; flex-direction: column; gap: 10px; background: var(--danger-panel); box-shadow: var(--frame), inset 0 0 0 2px var(--danger-line); }
   .head { display: flex; align-items: center; gap: 8px; color: var(--danger-text); }
   .head h4 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
   .finding { padding-top: 10px; border-top: 1px solid var(--border-subtle); }

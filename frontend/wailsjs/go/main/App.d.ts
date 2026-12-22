@@ -44,6 +44,8 @@ export function GetBlockTextures(arg1:Array<string>):Promise<Record<string, stri
 
 export function GetConfig():Promise<config.Config>;
 
+export function GetGameArt():Promise<Record<string, string>>;
+
 export function GetInstance(arg1:string):Promise<instance.Instance>;
 
 export function GetInstanceIcon(arg1:string):Promise<string>;

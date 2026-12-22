@@ -104,7 +104,7 @@
     display: flex; justify-content: space-between; align-items: center; gap: 18px; background: none; border: none;
     padding: 8px 12px; cursor: pointer; font-size: 13px; color: var(--text); text-align: left;
   }
-  button:hover:not(:disabled) { background: #6b523d; }
+  button:hover:not(:disabled) { background: var(--hover); }
   button:disabled { color: var(--text-faint); cursor: default; }
   .mono { font-size: 12px; color: var(--text-faint); }
   .sep { height: 1px; background: var(--border-subtle); margin: 4px 6px; }
