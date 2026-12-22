@@ -60,4 +60,5 @@ Keep `README.md` (EN + ES sections) roadmap checkboxes in sync when a milestone 
 - After each milestone: make sure `wails build` succeeds, run `go vet ./...` and the tests, commit with a clear message, push to `main`, tick the roadmap in both README sections, and give Esteban a short summary in Spanish with how to try it.
 - Write Go tests for the logic that doesn't need the UI (API parsing, merging results, version/loader matching, pack import/export, the Modrinth hash and CurseForge fingerprint helpers).
 - Milestone 8: Mojang approved the app on 2026-12-15. Sign-in and direct launch were tested for real on 2026-12-15; skin upload was tested for real on 2026-12-15; cape change still needs a real test. Direct launch is now the default and bridge mode is used automatically when nobody is signed in.
+- GitHub releases: publish only when Esteban asks, always as a normal release marked latest (never "pre-release", even for betas), so the repo page shows the newest one. Build it without `zz_local_cf_override.go`.
 - Keep a short `docs/progress.md` log: what's done, what's next, known issues. Read it first at the start of every session.
