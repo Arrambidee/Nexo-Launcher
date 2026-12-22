@@ -2,7 +2,8 @@
   import { onMount } from 'svelte'
   import Modal from './Modal.svelte'
   import { t } from '../lib/i18n'
-  import { LOADERS, loaderLabel } from '../lib/format'
+  import { goText } from '../lib/gotext'
+  import { LOADERS, loaderLabel, versionType } from '../lib/format'
   import { toast, ui } from '../lib/state.svelte'
   import { ConfigureInstance, CreateInstance, GetConfig, GetLoaderVersions, GetMinecraftVersions, HasEssential } from '../../wailsjs/go/main/App'
   import type { instance, loader as ld, main } from '../../wailsjs/go/models'
@@ -52,7 +53,7 @@
       if (!gameVersion) gameVersion = versions[0]?.id ?? ''
       loadLoaders(true)
     } catch (e) {
-      error = String(e)
+      error = goText(e)
     }
   }
 
@@ -96,7 +97,7 @@
         oncreated(inst)
       }
     } catch (e) {
-      error = String(e)
+      error = goText(e)
     } finally {
       busy = false
     }
@@ -125,7 +126,7 @@
       <span class="label">{t('instances.version')}</span>
       <select class="input" bind:value={gameVersion} onchange={() => loadLoaders()}>
         {#each versions as v}
-          <option value={v.id}>{v.id}{v.type !== 'release' ? ` (${v.type.replace('_', ' ')})` : ''}</option>
+          <option value={v.id}>{v.id}{v.type !== 'release' ? ` (${versionType(v.type)})` : ''}</option>
         {/each}
       </select>
       <label class="check">
@@ -149,7 +150,7 @@
         <select class="input" bind:value={loaderVersion} disabled={loadingLoaders || noBuilds}>
           <option value="">{loadingLoaders ? t('common.loading') : t('instances.loaderLatest')}</option>
           {#each loaderVersions as v}
-            <option value={v.version}>{v.version}{v.recommended ? ' ★' : ''}{!v.stable ? ' (beta)' : ''}</option>
+            <option value={v.version}>{v.version}{v.recommended ? ' ★' : ''}{!v.stable ? ` (${t('version.unstable')})` : ''}</option>
           {/each}
         </select>
         {#if noBuilds}<span class="err">{t('instances.noLoaderVersions')}</span>{/if}
@@ -210,50 +211,21 @@
   .form { display: flex; flex-direction: column; gap: 20px; min-width: 420px; }
   .field { display: flex; flex-direction: column; gap: 8px; }
   /* Form labels here are normal-case, like the design. */
-  .field :global(.label) { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--text-dim); }
-  .field select { font-family: var(--font-mono); font-size: 13px; }
+  .field select { font-size: 13px; }
   .check { display: flex; gap: 6px; align-items: center; color: var(--text-dim); font-size: 12.5px; cursor: pointer; }
-  .check input { accent-color: var(--brand); }
+  .check input { accent-color: var(--action); width: 16px; height: 16px; margin: 0; }
   .loaders { display: flex; gap: 8px; flex-wrap: wrap; }
-  .chip {
-    padding: 8px 14px; border: 1px solid var(--border-default); border-radius: var(--radius-sm);
-    background: var(--bg-app); cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-dim);
-    transition: border-color 150ms, background 150ms, color 150ms, transform 150ms var(--ease-spring);
-  }
-  .chip:hover { color: var(--text); border-color: var(--border-strong); }
-  .chip:active { transform: scale(0.96); }
-  .chip.active { border-color: var(--brand); background: var(--brand-subtle); color: var(--text); }
+  .chip { padding: 8px 14px; border: none; background: var(--bg-canvas); box-shadow: var(--slot); cursor: pointer; font-size: 13.5px; font-weight: 500; color: var(--text-dim); }
+  .chip:hover { color: var(--text); }
+  .chip.active { background: var(--bg-elevated); box-shadow: var(--frame-gold); color: var(--text); }
   .row-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .mem { display: flex; align-items: center; gap: 12px; }
   .ram { min-width: 76px; text-align: center; }
-  .range {
-    flex: 1; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; outline: none; cursor: pointer;
-    background: linear-gradient(90deg, var(--brand) var(--p), var(--bg-app) var(--p));
-  }
-  .range::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
-    background: #fff; border: 3px solid var(--brand); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-  }
   .hint { font-size: 12px; color: var(--text-faint); line-height: 1.45; }
-  .toggle-row {
-    display: flex; justify-content: space-between; align-items: center; gap: 16px;
-    padding: 12px 14px; border: 1px solid var(--border-default); border-radius: var(--radius); background: var(--bg-app);
-  }
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 14px; background: rgba(0, 0, 0, 0.2); }
   .toggle-row.disabled { opacity: 0.6; }
   .toggle-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
-  .switch {
-    width: 38px; height: 22px; border-radius: 999px; border: 1px solid var(--border-default);
-    background: var(--bg-canvas); position: relative; cursor: pointer; flex-shrink: 0; padding: 0;
-    transition: background 220ms, border-color 220ms;
-  }
-  .switch:disabled { cursor: not-allowed; }
-  .switch span {
-    position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--text-dim);
-    transition: left 300ms var(--ease-spring), background 200ms;
-  }
-  .switch.on { background: var(--brand); border-color: var(--brand); }
-  .switch.on span { left: 18px; background: #fff; }
-  .warn { margin: 0; font-size: 12.5px; line-height: 1.5; color: #fcd34d; background: rgba(250, 204, 21, 0.08); border: 1px solid rgba(250, 204, 21, 0.25); padding: 10px 12px; border-radius: var(--radius-sm); }
+  .warn { margin: 0; font-size: 13px; line-height: 1.5; color: var(--warning); background: var(--warning-bg); padding: 10px 12px; }
   .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
   .err { color: var(--danger-text); font-size: 12.5px; margin: 0; }
 </style>

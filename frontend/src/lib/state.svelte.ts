@@ -3,6 +3,7 @@ import { GetBlockTextures, GetInstanceIcon, ListInstances, RunningInstances } fr
 import { ALL_TEXTURES } from './blocks'
 import type { content, instance } from '../../wailsjs/go/models'
 import { t, tx } from './i18n'
+import { goText, jobText } from './gotext'
 
 /** Mirrors JobEvent in app_instances.go (sent as the "job" event). */
 export interface JobEvent {
@@ -113,9 +114,9 @@ export function startEvents() {
     ui.manual = ev
   })
   EventsOn('blocked', (ev: { instanceId: string; fileName: string; title: string; error?: string }) => {
-    ui.blocked[blockedKey(ev.instanceId, ev.fileName)] = ev.error ? ev.error : 'done'
+    ui.blocked[blockedKey(ev.instanceId, ev.fileName)] = ev.error ? goText(ev.error) : 'done'
     refreshInstances()
-    if (ev.error) toast(`${ev.title}: ${ev.error}`, 'err')
+    if (ev.error) toast(`${ev.title}: ${goText(ev.error)}`, 'err')
     else toast(t('blocked.installed', { name: ev.title }), 'ok')
   })
   RunningInstances().then((ids) => (ui.running = ids ?? [])).catch(() => {})
@@ -126,7 +127,7 @@ export function startEvents() {
     }
     ui.running = ui.running.filter((id) => id !== ev.instanceId)
     if (ev.reason) toast(t('crash.toast', { name: ev.name, reason: tx(`crash.${ev.reasonKey}.title`, ev.reason) }), 'err')
-    else if (ev.error) toast(`${ev.name}: ${ev.error}`, 'err')
+    else if (ev.error) toast(`${ev.name}: ${goText(ev.error)}`, 'err')
     else toast(t('play.closed', { name: ev.name }), 'info')
   })
   EventsOn('job', (ev: JobEvent) => {
@@ -134,8 +135,8 @@ export function startEvents() {
     if (ev.state !== 'running') {
       refreshInstances()
       loadTextures() // a finished download may have brought the game's textures
-      if (ev.state === 'error') toast(`${ev.title}: ${ev.error}`, 'err')
-      else toast(`${ev.title}: ${t('common.done')}`, 'ok')
+      if (ev.state === 'error') toast(`${jobText(ev.title, 'fail')}: ${goText(ev.error)}`, 'err')
+      else toast(jobText(ev.title, 'done'), 'ok')
       setTimeout(() => delete ui.jobs[ev.id], 4000)
     }
   })

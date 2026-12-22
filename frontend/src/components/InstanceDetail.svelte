@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { t } from '../lib/i18n'
+  import { goText, jobText } from '../lib/gotext'
   import { loaderLabel } from '../lib/format'
   import { ui, refreshInstances, jobFor, toast, ask } from '../lib/state.svelte'
   import Progress from './Progress.svelte'
@@ -24,7 +25,7 @@
     try {
       await PrepareInstance(inst.id)
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     }
   }
 
@@ -35,7 +36,7 @@
       ui.selected = ''
       await refreshInstances()
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     }
   }
 
@@ -49,8 +50,8 @@
       toast(t(acc.direct && acc.signedIn ? 'play.starting' : 'play.hint'), 'info')
     } catch (e) {
       const msg = String(e)
-      if (msg.includes('not found')) launcherMissing = true
-      else toast(msg, 'err')
+      if (msg.includes('Launcher was not found')) launcherMissing = true
+      else toast(goText(msg), 'err')
     }
   }
 
@@ -61,7 +62,7 @@
     try {
       await StopInstance(inst.id)
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     }
   }
 
@@ -80,7 +81,7 @@
     try {
       if (await PickInstanceIcon(inst.id)) await refreshInstances()
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     }
   }
   async function defaultImage() {
@@ -89,7 +90,7 @@
       await ResetInstanceIcon(inst.id)
       await refreshInstances()
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     }
   }
 
@@ -117,7 +118,7 @@
       for (const u of ok) delete updates[updateKey(u.type, u.fileName)]
       toast(ok.length === 1 ? t('updates.started', { name: ok[0].title }) : t('updates.startedAll', { n: ok.length }), 'info')
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     }
   }
 
@@ -165,11 +166,11 @@
   <header class="card hero">
     <div class="pic">
       <button class="pic-btn" onclick={() => (inst.icon ? (picMenu = !picMenu) : changeImage())} title={t('instances.changeImage')}>
-        <InstanceArt {inst} size={88} />
+        <InstanceArt {inst} size={92} />
         <span class="pic-hint">{t('instances.changeImage')}</span>
       </button>
       {#if picMenu}
-        <div class="pic-menu pop">
+        <div class="pic-menu menu-box pop">
           <button onclick={changeImage}>{t('instances.changeImage')}</button>
           <button onclick={defaultImage}>{t('instances.defaultImage')}</button>
         </div>
@@ -180,7 +181,7 @@
       <div class="meta">
         <span class="tag version">{inst.gameVersion}</span>
         <span class="tag loader">{loaderLabel(inst.loader)}{inst.loaderVersion ? ` ${inst.loaderVersion}` : ''}</span>
-        {#if !inst.ready}<span class="status-dot" class:work={!!job} data-tip={job ? job.title : t('instances.notReady')}></span>{/if}
+        {#if !inst.ready}<span class="status-dot" class:work={!!job} data-tip={job ? jobText(job.title) : t('instances.notReady')}></span>{/if}
       </div>
     </div>
     <div class="actions">
@@ -200,7 +201,7 @@
             <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="19" cy="12" r="1.9" /></svg>
           </button>
           {#if moreMenu}
-            <div class="menu pop">
+            <div class="menu menu-box pop">
               <button onclick={() => { configuring = true; moreMenu = false }}>
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
                 {t('instances.configure')}
@@ -287,8 +288,8 @@
 {/if}
 
 <style>
-  .page { padding: 28px 32px; display: flex; flex-direction: column; gap: 24px; }
-  .hero { display: flex; align-items: center; gap: 20px; padding: 20px; border-radius: var(--radius-lg); flex-wrap: wrap; }
+  .page { padding: 34px 32px 28px; display: flex; flex-direction: column; gap: 22px; }
+  .hero { display: flex; align-items: center; gap: 20px; padding: 20px; flex-wrap: wrap; }
   .info { flex: 1; min-width: 200px; display: flex; flex-direction: column; align-items: flex-start; }
   .crumbs { display: flex; align-items: center; gap: 8px; margin: -8px 0 -10px; font-size: 13px; }
   .crumbs .back { padding-left: 8px; color: var(--text-dim); }
@@ -296,42 +297,33 @@
   .sep { color: var(--text-faint); }
   .here { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .more { position: relative; }
-  .more .btn.open { background: var(--bg-elevated); }
-  .menu {
-    position: absolute; top: 100%; right: 0; margin-top: 8px; z-index: 20; display: flex; flex-direction: column;
-    padding: 5px; min-width: 210px; background: var(--bg-elevated); border: 1px solid var(--border-default);
-    border-radius: var(--radius); box-shadow: var(--shadow-toast);
-  }
+  .menu { position: absolute; top: 100%; right: 0; margin-top: 8px; z-index: 20; min-width: 220px; }
   .menu button {
     display: flex; align-items: center; gap: 10px; background: none; border: none; text-align: left;
-    padding: 9px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; color: var(--text);
+    padding: 9px 12px; cursor: pointer; font-size: 13px; color: var(--text);
   }
   .menu button svg { color: var(--text-dim); }
-  .menu button:hover { background: var(--bg-surface-hover); }
+  .menu button:hover { background: #6b523d; }
   .menu button.danger, .menu button.danger svg { color: var(--danger-text); }
-  .menu button.danger:hover { background: rgba(239, 68, 68, 0.12); }
+  .menu button.danger:hover { background: var(--danger-bg); }
   .menu-sep { height: 1px; background: var(--border-subtle); margin: 4px 6px; }
-  .name { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+  .name { font-family: var(--font-title); font-size: 35px; font-weight: 400; line-height: 1.15; overflow-wrap: anywhere; }
   .meta { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-  .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .pic { position: relative; }
-  .pic-btn { position: relative; padding: 0; border: none; background: none; cursor: pointer; display: block; border-radius: var(--radius); }
+  .pic-btn { position: relative; padding: 0; border: none; background: none; cursor: pointer; display: block; }
   .pic-hint {
     position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 6px;
-    background: rgba(0, 0, 0, 0.6); color: #fff; border-radius: var(--radius);
-    font-size: 11px; font-weight: 600;
+    background: rgba(0, 0, 0, 0.6); color: #fff;
+    font-size: 12px; font-weight: 600;
     opacity: 0; transition: opacity 150ms;
   }
   .pic-btn:hover .pic-hint { opacity: 1; }
-  .pic-btn :global(svg), .pic-btn :global(img) { transition: transform 0.45s var(--ease-spring); }
-  .pic-btn:hover :global(svg) { transform: translateY(-4px) rotate(-3deg) scale(1.05); }
-  .pic-menu {
-    position: absolute; top: 100%; left: 0; margin-top: 8px; z-index: 20; display: flex; flex-direction: column;
-    padding: 5px; min-width: 200px; background: var(--bg-elevated); border: 1px solid var(--border-default);
-    border-radius: var(--radius); box-shadow: var(--shadow-toast);
-  }
-  .pic-menu button { background: none; border: none; text-align: left; padding: 9px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; }
-  .pic-menu button:hover { background: var(--bg-surface-hover); }
+  .pic-btn :global(svg), .pic-btn :global(img) { transition: transform 0.3s var(--ease-out); }
+  .pic-btn:hover :global(svg) { transform: translateY(-4px); }
+  .pic-menu { position: absolute; top: 100%; left: 0; margin-top: 8px; z-index: 20; min-width: 210px; }
+  .pic-menu button { background: none; border: none; text-align: left; padding: 9px 12px; cursor: pointer; font-size: 13px; }
+  .pic-menu button:hover { background: #6b523d; }
   .export-hint { font-size: 13px; line-height: 1.5; margin: 0 0 16px; }
   .export-options { display: flex; flex-direction: column; gap: 8px; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }

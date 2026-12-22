@@ -95,13 +95,13 @@
   }
   .tiles::after {
     content: ''; position: absolute; inset: 0;
-    background: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.72) 75%);
+    background: radial-gradient(circle at 50% 45%, rgba(27, 14, 6, 0.12), rgba(27, 14, 6, 0.58) 85%);
   }
-  .art.fixed { border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, 0.15); flex-shrink: 0; }
+  .art.fixed { box-shadow: var(--frame); flex-shrink: 0; }
   .art.fixed .tiles { background-size: 24px 24px; }
   img, svg { position: relative; }
   img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  svg { width: 62%; height: 62%; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.6)); shape-rendering: crispEdges; }
+  svg { width: 62%; height: 62%; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.28)); shape-rendering: crispEdges; }
   svg image { image-rendering: pixelated; }
   .art:not(.fixed) svg { width: auto; height: 70%; }
 </style>

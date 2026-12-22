@@ -26,8 +26,8 @@ var iconTypes = map[string]string{
 // It returns nil when the dialog is cancelled.
 func (a *App) PickInstanceIcon(id string) (*instance.Instance, error) {
 	path, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
-		Title:   "Choose an image for this instance",
-		Filters: []runtime.FileFilter{{DisplayName: "Images (*.png, *.jpg, *.webp, *.gif)", Pattern: "*.png;*.jpg;*.jpeg;*.webp;*.gif"}},
+		Title:   a.tr("Choose an image for this instance", "Elige una imagen para esta instancia"),
+		Filters: []runtime.FileFilter{{DisplayName: a.tr("Images", "Imágenes") + " (*.png, *.jpg, *.webp, *.gif)", Pattern: "*.png;*.jpg;*.jpeg;*.webp;*.gif"}},
 	})
 	if err != nil || path == "" {
 		return nil, err

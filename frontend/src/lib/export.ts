@@ -1,5 +1,6 @@
 import { ExportInstance, RevealFile } from '../../wailsjs/go/main/App'
 import { t } from './i18n'
+import { goText } from './gotext'
 import { toast } from './state.svelte'
 
 /**
@@ -16,7 +17,7 @@ export async function exportInstance(id: string, format: string): Promise<boolea
     RevealFile(res.path)
     return true
   } catch (e) {
-    toast(String(e), 'err')
+    toast(goText(e), 'err')
     return false
   }
 }

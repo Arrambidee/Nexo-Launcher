@@ -31,11 +31,13 @@ Nexo is a lightweight Minecraft: Java Edition launcher for Windows that unifies 
 
 ## Design
 
-- **Palette:** "obsidian" dark slate (app `#0C0E14`, sidebar `#0F1219`, surfaces `#141822`, elevated `#22283A`), thin white borders, violet accent `#7C5CFF`, text `#F3F4F8` / `#9CA3AF`. Green `#22C55E` for Play and Ready. Accents only: Modrinth green `#1BD96A`, CurseForge orange `#F16436` (shown as their logos and small tags).
-- **Fonts:** Plus Jakarta Sans for the UI, JetBrains Mono for versions, sizes and numbers, Silkscreen for rare pixel touches. All OFL; bundled locally with @fontsource, no CDN.
-- **Style:** dark and minimal, solid panels (no glass), 8–16 px corners, mono tags for version and loader, violet switches, default instance pictures show a real Minecraft block on a tiled block background. Those textures are read at runtime from the client jar already downloaded on the user's PC (`app_textures.go`); never commit, bundle or redistribute Mojang files, and no Mojang logos. Theme variables live in `frontend/src/app.css`. The layout follows the Gemini mockup Esteban chose (Dec 2026).
-- **Logo:** `assets/logo.svg`: two violet pillars joined by a light diagonal bridge forming an N (Modrinth and CurseForge connected), drawn as thick slabs on a dark rounded tile. `assets/logo.png` and `build/appicon.png` are 512 px renders of it. Banner: `assets/banner.png`, made from `assets/banner.html`.
-- **UI language:** English first, with every string in one place so Spanish can be added later.
+- **Idea:** "a workshop by torchlight": the app looks like it is dug into the ground of a block game. Grass hangs from the (green) title bar, the page is soil, the sidebar is wooden planks, fields and icons are inventory slots, progress is an XP bar. Chosen by Esteban's request in Dec 2026 to replace the earlier dark violet "tech" look; do not go back to it.
+- **Palette:** warm browns (app `#2B1E15`, surfaces a step lighter), text cream `#FBF0DC`. Gold (`--brand`) means "you are here": selection, links. Green (`--action`) means do it / on: Play, Install, switches. Accents only: Modrinth green `#1BD96A`, CurseForge orange `#F16436` (their logos and small tags).
+- **Fonts:** Rubik for the UI, Jersey 15 for titles and Play, JetBrains Mono only for logs, codes and paths. All OFL; bundled locally with @fontsource, no CDN.
+- **Style:** square corners, 2 px dark frames with a light top edge (`--frame`, `--bevel`, `--slot`, `--frame-gold`), no blur, glow or gradients. Theme variables and shared classes live in `frontend/src/app.css`: reuse them, and do not reuse its class names (`.box`, `.slot`, `.xp`...) for something else in a component.
+- **Art:** `grass.svg`, `soil.svg`, `planks.svg` and the logo in `frontend/src/assets` are our own pixel art. Default instance pictures show a real Minecraft block, read at runtime from the client jar already on the user's PC (`app_textures.go`); never commit, bundle or redistribute Mojang files, and no Mojang logos.
+- **Logo:** `assets/logo.svg`: a pixel N on a wooden tile, a green grass pillar (Modrinth) and a copper pillar (CurseForge) joined by a gold plank. `assets/logo.png` and `build/appicon.png` are 512 px renders of it. Banner: `assets/banner.png`, made from `assets/banner.html`.
+- **UI language:** English and neutral Latin American Spanish (tú). Every string is in `frontend/src/lib/i18n.ts`, in both languages, with plurals as `{n:item|items}`. Go errors and job titles stay in English in Go and are translated in `frontend/src/lib/gotext.ts`: add new user-facing messages there. Windows' own dialogs use `a.tr(en, es)`. Dates and numbers use `locale()`.
 
 ## Milestones (do them in order)
 

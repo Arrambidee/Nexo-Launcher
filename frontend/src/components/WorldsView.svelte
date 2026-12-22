@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { t, getLanguage, type StringKey } from '../lib/i18n'
+  import { goText } from '../lib/gotext'
   import { ago } from '../lib/format'
   import { ui, toast, ask, jobFor } from '../lib/state.svelte'
   import SourceBadge from './SourceBadge.svelte'
@@ -24,7 +25,7 @@
       list ??= []
       servers ??= []
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     } finally {
       loaded = true
     }
@@ -35,7 +36,7 @@
       await PlayWorld(inst.id, w.folder)
       toast(t('worlds.starting', { name: w.name }), 'info')
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     }
   }
 
@@ -45,7 +46,7 @@
       await JoinServer(inst.id, addr.trim())
       toast(t('worlds.joining', { name }), 'info')
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     }
   }
 
@@ -55,7 +56,7 @@
       await RemoveDatapack(inst.id, w.folder, d.fileName)
       await load()
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     }
   }
 
@@ -102,8 +103,8 @@
     <div class="card empty-state"><p>{t('worlds.none')}</p></div>
   {/if}
   <div class="worlds">
-    {#each list as w, idx (w.folder)}
-      <div class="card world rise" style="--i:{idx}">
+    {#each list as w (w.folder)}
+      <div class="card world">
         <div class="row">
           {#if w.icon}<img class="icon" src={w.icon} alt="" />{:else}<div class="icon ph">{w.name.slice(0, 1)}</div>{/if}
           <div class="text">
@@ -115,10 +116,10 @@
             </div>
           </div>
           <div class="actions">
-            <button class="btn" class:active={open === w.folder} onclick={() => (open = open === w.folder ? '' : w.folder)}>
+            <button class="btn" class:on={open === w.folder} onclick={() => (open = open === w.folder ? '' : w.folder)}>
               {t('worlds.datapacks')} <span class="n">{w.datapacks.length}</span>
             </button>
-            <button class="btn play" disabled={busy || playing} onclick={() => playWorld(w)}>
+            <button class="btn primary" disabled={busy || playing} onclick={() => playWorld(w)}>
               <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M7 4.5v15l13-7.5z" /></svg>
               {t('worlds.play')}
             </button>
@@ -161,36 +162,31 @@
   .server { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
   .head { display: flex; align-items: center; gap: 8px; color: var(--text-dim); }
   .head h3 { margin: 0; font-size: 14px; color: var(--text); }
-  .label { font-size: 11px; font-weight: 700; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.05em; }
   .servers { display: flex; flex-direction: column; gap: 6px; }
-  .srv { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: var(--radius-sm); }
+  .srv { display: flex; align-items: center; gap: 10px; padding: 6px 8px; }
   .srv:hover { background: var(--bg-surface-hover); }
-  .srv img, .srv .ph { width: 28px; height: 28px; border-radius: 6px; image-rendering: pixelated; }
+  .srv img, .srv .ph { width: 28px; height: 28px; image-rendering: pixelated; }
   .srv-text { flex: 1; min-width: 0; }
-  .srv-text .mono { font-size: 11px; }
-  .ph { display: grid; place-items: center; background: var(--bg-elevated); color: var(--text-dim); font-weight: 700; text-transform: uppercase; }
-  .worlds { display: flex; flex-direction: column; gap: 8px; }
+  .srv-text .mono { font-size: 12px; }
+  .ph { display: grid; place-items: center; background: var(--bg-elevated); color: var(--text-dim); font-weight: 600; }
+  .worlds { display: flex; flex-direction: column; gap: 12px; }
   .world { padding: 12px 14px; }
   .row { display: flex; align-items: center; gap: 14px; }
-  .icon { width: 48px; height: 48px; border-radius: 8px; image-rendering: pixelated; flex-shrink: 0; }
+  .icon { width: 52px; height: 52px; padding: 4px; background: var(--bg-canvas); box-shadow: var(--slot); image-rendering: pixelated; flex-shrink: 0; }
   .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-  .name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; }
   .actions { display: flex; gap: 8px; flex-shrink: 0; }
-  .actions .btn.active { border-color: rgba(124, 92, 255, 0.5); }
-  .n { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-left: 2px; }
-  .play { background: var(--success); border-color: transparent; color: #06240f; font-weight: 700; }
-  .play:hover:not(:disabled) { filter: brightness(1.08); }
   .packs { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 4px; }
-  .pack { display: flex; align-items: center; gap: 10px; padding: 5px 6px; border-radius: var(--radius-sm); }
+  .pack { display: flex; align-items: center; gap: 10px; padding: 5px 6px; }
   .pack:hover { background: var(--bg-surface-hover); }
-  .pack img, .ph.small { width: 24px; height: 24px; border-radius: 5px; font-size: 11px; }
+  .pack img, .ph.small { width: 24px; height: 24px; font-size: 12px; }
   .pack-text { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
   .pack-text a { color: var(--text); text-decoration: none; font-weight: 600; }
   .pack-text a:hover { color: var(--brand-hover); }
   .pack-text .faint { font-size: 12px; }
   .pack-actions { display: flex; gap: 8px; margin-top: 8px; }
-  .icon-btn { background: none; border: none; color: var(--text-faint); cursor: pointer; padding: 6px; border-radius: var(--radius-sm); display: grid; }
+  .icon-btn { background: none; border: none; color: var(--text-faint); cursor: pointer; padding: 6px; display: grid; }
   .icon-btn:hover { color: var(--danger-text); background: var(--danger-bg); }
   .empty-state { padding: 24px; }
   .tip { font-size: 12px; color: var(--text-faint); margin: 4px 0 0; }

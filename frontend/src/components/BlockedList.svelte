@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { t } from '../lib/i18n'
+  import { goText } from '../lib/gotext'
   import { ui, blockedKey } from '../lib/state.svelte'
   import { OpenDownloadsFolder, OpenURL, WatchBlocked } from '../../wailsjs/go/main/App'
   import type { content } from '../../wailsjs/go/models'
@@ -42,7 +43,7 @@
     {@const st = statusOf(m)}
     <li class:done={st === 'done'}>
       <span class="dot" class:ok={st === 'done'} class:err={st && st !== 'done'} class:wait={watchable(m) && !st}>
-        {#if st === 'done'}✓{:else if st}!{:else if watchable(m)}<span class="spin"></span>{:else}·{/if}
+        {#if st === 'done'}<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{:else if st}!{:else if watchable(m)}<span class="spin"></span>{:else}·{/if}
       </span>
       <div class="info">
         <a href={m.url} onclick={(e) => open(m.url, e)} class="name">{m.title} ↗</a>
@@ -50,7 +51,7 @@
           {#if st === 'done'}{t('blocked.done')}
           {:else if st}{st}
           {:else if watchable(m)}<span class="mono">{m.fileName}</span> · {clicked[m.fileName ?? ''] ? t('blocked.waiting') : t('blocked.ready')}
-          {:else}{m.reason}{/if}
+          {:else}{goText(m.reason)}{/if}
         </span>
       </div>
       {#if watchable(m) && st !== 'done'}
@@ -67,7 +68,7 @@
     {#if left > 0}
       <span class="watching"><span class="pulse"></span>{t('blocked.watching', { n: left })}</span>
     {:else}
-      <span class="all">✓ {t('blocked.allDone')}</span>
+      <span class="all">{t('blocked.allDone')}</span>
     {/if}
     <button class="link" onclick={() => OpenDownloadsFolder()}>{t('blocked.openDownloads')}</button>
   </div>
@@ -76,23 +77,19 @@
 <style>
   .hint { margin: 0 0 12px; font-size: 13px; color: var(--text-dim); line-height: 1.5; }
   .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; }
-  li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-surface); transition: border-color 0.2s, background 0.2s; }
-  li.done { border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.06); }
-  .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; font-size: 12px; font-weight: 800; color: var(--text-faint); background: var(--bg-elevated); }
-  .dot.ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
-  .dot.err { background: rgba(239, 68, 68, 0.18); color: #f87171; }
-  .spin { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--text-faint); border-top-color: var(--brand-hover); animation: spin 0.9s linear infinite; }
+  li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: rgba(0, 0, 0, 0.2); }
+  li.done { background: var(--success-bg); }
+  .dot { width: 22px; height: 22px; display: grid; place-items: center; flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--text-faint); background: var(--bg-elevated); }
+  .dot.ok { background: var(--success-bg); color: var(--success); }
+  .dot.err { background: var(--danger-bg); color: var(--danger-text); }
   .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .name { font-size: 13px; font-weight: 600; color: var(--text); }
   .name:hover { color: var(--brand-hover); }
-  .sub { font-size: 11px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .btn.small { height: 28px; padding: 0 12px; font-size: 12px; flex-shrink: 0; }
+  .sub { font-size: 12.5px; line-height: 1.45; color: var(--text-dim); overflow-wrap: anywhere; }
   .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 12px; }
   .watching { display: inline-flex; align-items: center; gap: 8px; color: var(--text-dim); }
-  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); animation: pulse 1.6s ease-in-out infinite; }
+  .pulse { width: 8px; height: 8px; background: var(--brand); animation: blink 1.4s steps(2) infinite; }
   .all { color: var(--success); font-weight: 600; }
   .link { background: none; border: none; padding: 0; color: var(--brand-hover); cursor: pointer; font: inherit; }
   .link:hover { text-decoration: underline; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @keyframes pulse { 50% { opacity: 0.3; } }
 </style>

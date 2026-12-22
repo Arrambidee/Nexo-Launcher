@@ -1,13 +1,14 @@
 <script lang="ts">
   import logo from './assets/logo.svg'
   import { t, type StringKey } from './lib/i18n'
+  import { jobText } from './lib/gotext'
   import Instances from './views/Instances.svelte'
   import Browse from './views/Browse.svelte'
   import Settings from './views/Settings.svelte'
   import Account from './views/Account.svelte'
   import { onMount } from 'svelte'
   import { fade, fly } from 'svelte/transition'
-  import { backOut } from 'svelte/easing'
+  import { cubicOut } from 'svelte/easing'
   import Modal from './components/Modal.svelte'
   import AccountSwitcher from './components/AccountSwitcher.svelte'
   import TextMenu from './components/TextMenu.svelte'
@@ -50,9 +51,10 @@
 </script>
 
 <div class="shell">
+  <div class="grass" aria-hidden="true"></div>
   <aside class="sidebar">
     <div class="brand">
-      <img src={logo} alt="" width="30" height="30" />
+      <img src={logo} alt="" width="48" height="48" />
       <span class="wordmark">Nexo</span>
     </div>
 
@@ -74,10 +76,8 @@
             <span class="task-name">{runningName}</span>
             {#if runningPct !== null}<span class="mono pct">{runningPct}%</span>{/if}
           </div>
-          <div class="task-stage">{running.stage ? t(`stage.${running.stage}` as StringKey) : running.title}</div>
-          <div class="track" class:indeterminate={runningPct === null}>
-            <div class="fill" style:width={runningPct === null ? '35%' : `${runningPct}%`}></div>
-          </div>
+          <div class="task-stage">{running.stage ? t(`stage.${running.stage}` as StringKey) : jobText(running.title)}</div>
+          <div class="xp" class:wait={runningPct === null}><i style:width={runningPct === null ? null : `${runningPct}%`}></i></div>
         </button>
       {/if}
 
@@ -125,8 +125,11 @@
 
 {#if ui.toast}
   {#key ui.toast}
-    <div class="toast {ui.toast.kind}" role="status" in:fly|global={{ y: 24, duration: 320, easing: backOut }} out:fade|global={{ duration: 160 }}>
-      <span class="ticon">{ui.toast.kind === 'ok' ? '✓' : ui.toast.kind === 'err' ? '!' : 'i'}</span>
+    <div class="toast {ui.toast.kind}" role="status" in:fly|global={{ x: 40, duration: 260, easing: cubicOut }} out:fade|global={{ duration: 160 }}>
+      <span class="ticon">
+        {#if ui.toast.kind === 'ok'}<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        {:else}{ui.toast.kind === 'err' ? '!' : 'i'}{/if}
+      </span>
       <span>{ui.toast.text}</span>
     </div>
   {/key}
@@ -135,97 +138,40 @@
 <TextMenu />
 
 <style>
-  .shell {
-    display: grid;
-    grid-template-columns: 224px 1fr;
-    height: 100%;
-    background: var(--bg-app);
-  }
+  .shell { position: relative; display: grid; grid-template-columns: 228px 1fr; height: 100%; background: var(--bg-app) url(./assets/soil.svg); image-rendering: pixelated; }
 
-  .sidebar {
-    display: flex;
-    flex-direction: column;
-    padding: 16px 12px;
-    background: var(--bg-sidebar);
-    border-right: 1px solid var(--border-subtle);
-    min-height: 0;
-  }
+  .sidebar { display: flex; flex-direction: column; min-height: 0; padding: 30px 14px 14px; background: var(--bg-sidebar) url(./assets/planks.svg); box-shadow: inset -2px 0 0 var(--edge), inset -4px 0 0 rgba(255, 220, 168, 0.07); }
 
-  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 22px; }
-  .wordmark { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 0 4px 22px; }
+  .wordmark { font-family: var(--font-title); font-size: 38px; font-weight: 400; line-height: 1; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); }
 
-  nav { display: flex; flex-direction: column; gap: 4px; }
+  nav { display: flex; flex-direction: column; gap: 8px; }
 
-  .nav-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 12px;
-    border: none;
-    border-radius: var(--radius-sm);
-    background: none;
-    color: var(--text-dim);
-    font-size: 14px;
-    font-weight: 500;
-    text-align: left;
-    cursor: pointer;
-    transition: background 150ms var(--ease-out), color 150ms, box-shadow 200ms var(--ease-out);
-  }
-  .nav-item:hover { color: var(--text); background: var(--bg-surface); }
-  .nav-item.active {
-    color: var(--text);
-    font-weight: 600;
-    background: var(--brand-subtle);
-    box-shadow: inset 3px 0 0 var(--brand);
-  }
-  .nav-item svg { transition: transform 0.3s var(--ease-spring), color 0.2s; }
-  .nav-item:hover svg { transform: scale(1.08); }
-  .nav-item.active svg { color: var(--brand-hover); }
-  .nav-item:active { transform: scale(0.97); }
+  .nav-item { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 6px 12px; border: none; background: rgba(27, 18, 12, 0.42); box-shadow: var(--slot); color: #e3cfb0; font-size: 14.5px; font-weight: 500; text-align: left; cursor: pointer; transition: background 120ms; }
+  .nav-item:hover { color: var(--text); background: rgba(27, 18, 12, 0.62); }
+  .nav-item.active { color: var(--text); background: var(--bg-canvas); box-shadow: var(--frame-gold); }
+  .nav-item svg { flex-shrink: 0; }
+  .nav-item.active svg { color: var(--brand); }
+  .nav-item:active { transform: translateY(1px); }
 
-  .bottom { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
-  .ver { margin: -6px 0 -6px 10px; font-size: 10px; color: var(--text-faint); opacity: 0.55; letter-spacing: 0.02em; user-select: none; }
+  .bottom { margin-top: auto; display: flex; flex-direction: column; gap: 14px; }
+  .ver { margin: -6px 0 -4px 2px; font-size: 12px; color: #d3bfa1; opacity: 0.8; }
 
-  .task {
-    text-align: left; cursor: pointer;
-    background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius);
-    padding: 12px; display: flex; flex-direction: column; gap: 4px;
-  }
-  .task:hover { border-color: var(--border-strong); }
+  .task { text-align: left; cursor: pointer; border: none; background: var(--bg-surface); box-shadow: var(--frame), var(--bevel); padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .task:hover { background: var(--bg-surface-hover); }
   .task-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; }
   .task-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pct { color: var(--brand-hover); font-size: 11px; }
-  .task-stage { font-size: 11px; color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .track { height: 6px; background: var(--bg-canvas); border-radius: 999px; overflow: hidden; margin-top: 4px; }
-  .fill {
-    height: 100%; border-radius: 999px; position: relative; overflow: hidden;
-    background: linear-gradient(90deg, var(--brand), #a78bfa); transition: width 0.35s var(--ease-out);
-  }
-  .fill::after {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-    animation: shimmer 1.6s linear infinite;
-  }
-  .indeterminate .fill { animation: slide 1.2s ease-in-out infinite; }
-  @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
-  @keyframes slide { 0% { margin-left: -35%; } 100% { margin-left: 100%; } }
+  .pct { color: var(--success); }
+  .task-stage { font-size: 12px; color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .content { overflow: auto; min-width: 0; scrollbar-gutter: stable; }
 
-
-  .content { overflow: auto; min-width: 0; }
-
-  .toast {
-    position: fixed; right: 24px; bottom: 20px; z-index: 60; max-width: 460px;
-    display: flex; align-items: center; gap: 12px;
-    padding: 12px 16px; border-radius: var(--radius);
-    background: var(--bg-elevated); border: 1px solid var(--border-default); border-left: 4px solid var(--brand);
-    box-shadow: var(--shadow-toast); font-size: 13px; user-select: text;
-  }
-  .ticon { font-weight: 800; font-size: 13px; color: var(--brand-hover); width: 14px; text-align: center; flex-shrink: 0; }
-  .toast.ok { border-left-color: var(--success); }
+  .toast { position: fixed; right: 26px; bottom: 24px; z-index: 60; max-width: 460px; display: flex; align-items: center; gap: 14px; padding: 12px 18px 13px 12px; background: var(--bg-canvas); box-shadow: var(--frame), inset 0 0 0 2px #6d5440, var(--drop); font-size: 13.5px; user-select: text; }
+  .ticon { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; background: var(--bg-elevated); box-shadow: var(--slot); font-family: var(--font-title); font-weight: 400; font-size: 23px; color: var(--brand-light); }
   .toast.ok .ticon { color: var(--success); }
-  .toast.err { border-left-color: var(--danger); }
-  .toast.err .ticon { color: var(--danger); }
+  .toast.err { box-shadow: var(--frame), inset 0 0 0 2px var(--danger), var(--drop); }
+  .toast.err .ticon { color: var(--danger-text); }
 
-  .confirm-text { margin: 0 0 20px; color: var(--text-dim); line-height: 1.55; font-size: 13.5px; }
+  .confirm-text { margin: 0 0 20px; color: var(--text-dim); line-height: 1.55; font-size: 14px; }
   .confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  .grass { position: absolute; inset: 0 0 auto; height: 18px; z-index: 5; pointer-events: none; background: url(./assets/grass.svg) repeat-x; image-rendering: pixelated; }
 </style>

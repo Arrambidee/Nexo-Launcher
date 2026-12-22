@@ -34,7 +34,7 @@ func main() {
 		AssetServer: &assetserver.Options{
 			Assets: assets,
 		},
-		BackgroundColour: &options.RGBA{R: 12, G: 4, B: 36, A: 255},
+		BackgroundColour: &options.RGBA{R: 43, G: 30, B: 21, A: 255}, // --bg-app
 		DragAndDrop: &options.DragAndDrop{
 			EnableFileDrop:     true,
 			DisableWebViewDrop: true,
@@ -44,12 +44,12 @@ func main() {
 		Windows: &windows.Options{
 			Theme: windows.Dark,
 			CustomTheme: &windows.ThemeSettings{
-				DarkModeTitleBar:          windows.RGB(12, 4, 36),
-				DarkModeTitleBarInactive:  windows.RGB(12, 4, 36),
-				DarkModeTitleText:         windows.RGB(244, 241, 255),
-				DarkModeTitleTextInactive: windows.RGB(180, 166, 220),
-				DarkModeBorder:            windows.RGB(22, 7, 64),
-				DarkModeBorderInactive:    windows.RGB(22, 7, 64),
+				DarkModeTitleBar:          windows.RGB(84, 132, 48), // grass: the fringe under it hangs from here
+				DarkModeTitleBarInactive:  windows.RGB(66, 100, 40),
+				DarkModeTitleText:         windows.RGB(255, 255, 255),
+				DarkModeTitleTextInactive: windows.RGB(214, 226, 200),
+				DarkModeBorder:            windows.RGB(21, 13, 8),
+				DarkModeBorderInactive:    windows.RGB(21, 13, 8),
 			},
 		},
 	})

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte'
-  import { t } from '../lib/i18n'
+  import { locale, t } from '../lib/i18n'
+  import { goText } from '../lib/gotext'
   import { bytes } from '../lib/format'
   import { toast, ui } from '../lib/state.svelte'
   import { DiagnoseLog, ListLogs, OpenLogsFolder, ReadLog } from '../../wailsjs/go/main/App'
@@ -49,7 +50,7 @@
       text = await ReadLog(inst.id, name)
     } catch (e) {
       text = ''
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     } finally {
       loading = false
     }
@@ -74,7 +75,7 @@
   })
 
   function when(ms: number): string {
-    return new Date(ms).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+    return new Date(ms).toLocaleString(locale(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
   }
   function label(name: string): string {
     return name.split('/').pop() ?? name
@@ -85,7 +86,7 @@
       await navigator.clipboard.writeText(text)
       toast(t('logs.copied'), 'ok')
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     }
   }
 
@@ -163,42 +164,41 @@
   .side { padding: 8px; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
   .group {
     display: flex; align-items: center; gap: 6px; padding: 10px 8px 6px;
-    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint);
+    font-size: 12px; font-weight: 600; color: var(--text-faint);
   }
   .group.crash { color: var(--danger-text); }
-  .n { font-family: var(--font-mono); font-size: 10.5px; background: rgba(255, 255, 255, 0.08); padding: 0 6px; border-radius: 999px; }
   .file {
     display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
-    padding: 8px 10px; border: none; border-radius: var(--radius-sm); background: none; cursor: pointer; color: var(--text);
+    padding: 8px 10px; border: none; background: none; cursor: pointer; color: var(--text);
   }
   .file:hover { background: var(--bg-surface-hover); }
-  .file.active { background: var(--bg-elevated); box-shadow: inset 3px 0 0 var(--brand); }
-  .file.crash.active { box-shadow: inset 3px 0 0 var(--danger); }
+  .file.active { background: var(--bg-elevated); box-shadow: var(--frame-gold); }
+  .file.crash.active { box-shadow: inset 0 0 0 2px var(--danger); }
   .fname { font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; word-break: break-all; }
   .file.crash .fname { color: var(--danger-text); }
-  .fmeta { font-size: 10.5px; color: var(--text-faint); }
+  .fmeta { font-size: 12px; color: var(--text-faint); }
   .live {
-    font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
-    background: rgba(34, 197, 94, 0.15); color: var(--success);
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600; padding: 1px 6px;
+    background: var(--success-bg); color: var(--success);
   }
   .viewer-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
   .vbar {
     display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     padding: 10px 12px; border-bottom: 1px solid var(--border-subtle);
   }
-  .cur { font-size: 11.5px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cur { font-size: 12px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vtools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   .vtools .input.small { height: 30px; width: 150px; font-size: 12px; padding: 0 10px; }
-  .btn.small.on { border-color: var(--danger); color: var(--danger-text); }
+  .btn.small.on { color: var(--danger-text); }
   .viewer {
-    flex: 1; margin: 0; padding: 10px 0; overflow: auto; font-size: 11.5px; line-height: 1.55;
-    background: #090b10; color: #c9ccd6; white-space: pre; user-select: text;
+    flex: 1; margin: 0; padding: 10px 0; overflow: auto; font-size: 12px; line-height: 1.55;
+    background: var(--bg-canvas); color: #e6d8c2; white-space: pre; user-select: text;
   }
   .viewer.dim { opacity: 0.5; }
   .ln { display: block; padding: 0 14px 0 0; }
-  .ln i { display: inline-block; width: 52px; padding-right: 12px; text-align: right; font-style: normal; color: #4b5263; user-select: none; }
-  .ln.error { color: #fca5a5; background: rgba(239, 68, 68, 0.08); }
-  .ln.warn { color: #fcd34d; }
+  .ln i { display: inline-block; width: 52px; padding-right: 12px; text-align: right; font-style: normal; color: #8d785f; user-select: none; }
+  .ln.error { color: var(--danger-text); background: var(--danger-bg); }
+  .ln.warn { color: var(--warning); }
   .ln.empty { color: var(--text-faint); padding-left: 16px; }
   .empty-state { padding: 28px; }
 </style>

@@ -192,7 +192,7 @@ func (a *App) RefreshProfile() (*AccountInfo, error) {
 // PickSkinFile asks for a skin PNG.
 func (a *App) PickSkinFile() (string, error) {
 	return runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
-		Title:   "Choose a skin",
+		Title:   a.tr("Choose a skin", "Elige una skin"),
 		Filters: []runtime.FileFilter{{DisplayName: "Skin (*.png)", Pattern: "*.png"}},
 	})
 }

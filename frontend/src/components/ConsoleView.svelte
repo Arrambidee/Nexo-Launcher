@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount, tick } from 'svelte'
   import { t } from '../lib/i18n'
+  import { goText } from '../lib/gotext'
   import { toast, ui } from '../lib/state.svelte'
   import { DiagnoseLog, ListLogs, ReadConsole, StopInstance } from '../../wailsjs/go/main/App'
   import { EventsOn } from '../../wailsjs/runtime/runtime'
@@ -78,7 +79,7 @@
       await navigator.clipboard.writeText(lines.join('\n'))
       toast(t('logs.copied'), 'ok')
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     }
   }
 
@@ -133,7 +134,7 @@
       <button class="btn small" onclick={copy} disabled={lines.length === 0}>{t('logs.copy')}</button>
       <button class="btn small" onclick={() => (lines = [])} disabled={lines.length === 0}>{t('console.clear')}</button>
       {#if running}
-        <button class="btn small danger" onclick={() => StopInstance(inst.id).catch((e) => toast(String(e), 'err'))}>{t('play.close')}</button>
+        <button class="btn small danger" onclick={() => StopInstance(inst.id).catch((e) => toast(goText(e), 'err'))}>{t('play.close')}</button>
       {/if}
     </div>
   </div>
@@ -148,19 +149,17 @@
     padding: 10px 12px; border-bottom: 1px solid var(--border-subtle);
   }
   .status { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-dim); }
-  .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); }
+  .status i { width: 10px; height: 10px; background: var(--text-faint); }
   .status.on { color: var(--success); }
-  .status.on i { background: var(--success); box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18); animation: blink 1.6s ease-in-out infinite; }
-  @keyframes blink { 50% { opacity: 0.4; } }
+  .status.on i { background: var(--success); animation: blink 1.4s steps(2) infinite; }
   .tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   .tools .input.small { height: 30px; width: 150px; font-size: 12px; padding: 0 10px; }
-  .btn.small.on { border-color: var(--brand); color: var(--brand-light); }
   .out {
-    flex: 1; margin: 0; padding: 10px 14px; overflow: auto; font-size: 11.5px; line-height: 1.55;
-    background: #090b10; color: #c9ccd6; white-space: pre-wrap; word-break: break-all; user-select: text;
+    flex: 1; margin: 0; padding: 10px 14px; overflow: auto; font-size: 12px; line-height: 1.55;
+    background: var(--bg-canvas); color: #e6d8c2; white-space: pre-wrap; word-break: break-all; user-select: text;
   }
   .ln { display: block; }
-  .ln.error { color: #fca5a5; }
-  .ln.warn { color: #fcd34d; }
+  .ln.error { color: var(--danger-text); }
+  .ln.warn { color: var(--warning); }
   .ln.empty { color: var(--text-faint); }
 </style>

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
   import { t } from '../lib/i18n'
+  import { goText } from '../lib/gotext'
   import { ask, toast, ui } from '../lib/state.svelte'
   import SkinViewer from '../components/SkinViewer.svelte'
   import SkinThumb from '../components/SkinThumb.svelte'
@@ -66,7 +67,7 @@
       library = (await ListSkins()) ?? []
       toast(t('account.wearing', { name: s.name }), 'ok')
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     } finally {
       wearing = ''
       busy = false
@@ -81,7 +82,7 @@
       const s = library.find((x) => x.id === id)
       if (s) editing = { id: s.id, name: s.name, variant: s.variant, isNew: true }
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     }
   }
 
@@ -93,7 +94,7 @@
       editing = null
       library = (await ListSkins()) ?? []
     } catch (err) {
-      toast(String(err), 'err')
+      toast(goText(err), 'err')
     }
   }
 
@@ -106,7 +107,7 @@
       editing = null
       library = (await ListSkins()) ?? []
     } catch (err) {
-      toast(String(err), 'err')
+      toast(goText(err), 'err')
     }
   }
 
@@ -117,7 +118,7 @@
       if (res) acc = res
       if (ok) toast(ok, 'ok')
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     } finally {
       busy = false
     }
@@ -127,7 +128,7 @@
     try {
       code = await StartLogin()
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     }
   }
 
@@ -167,7 +168,7 @@
       adding = false
       if (ev.state === 'done') ui.accountRev++
       if (ev.state === 'done') toast(t('account.welcome', { name: ev.name ?? '' }), 'ok')
-      else toast(ev.error ?? 'error', 'err')
+      else toast(goText(ev.error), 'err')
     })
   })
   onDestroy(() => EventsOff('login'))
@@ -189,12 +190,12 @@
   </header>
 
   {#if acc && !acc.hasClientId}
-    <div class="card box">
+    <div class="card gate">
       <p class="muted">{t('account.noClientId')}</p>
       <button class="btn primary" onclick={() => (ui.view = 'settings')}>{t('nav.settings')}</button>
     </div>
   {:else if acc && (!acc.signedIn || adding)}
-    <div class="card box signin">
+    <div class="card gate signin">
       {#if adding}<h3 class="adding">{t('account.addAccount')}</h3><p class="muted small">{t('account.addHint')}</p>{/if}
       <div class="ms" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       {#if code}
@@ -325,13 +326,13 @@
 {/if}
 
 <style>
-  .page { padding: 28px 32px; display: flex; flex-direction: column; gap: 24px; }
-  header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .page { padding: 40px 32px 32px; display: flex; flex-direction: column; gap: 24px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
   .head-actions { display: flex; gap: 10px; }
-  .box { padding: 24px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; max-width: 620px; border-radius: var(--radius-lg); }
-  .box p { margin: 0; line-height: 1.55; }
+  .gate { padding: 24px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; max-width: 620px; }
+  .gate p { margin: 0; line-height: 1.55; }
   .signin { align-items: center; text-align: center; margin: 20px auto 0; }
-  .adding { margin: 0; font-size: 15px; font-weight: 700; }
+  .adding { margin: 0; font-size: 15px; font-weight: 600; }
   .ms { display: grid; grid-template-columns: 14px 14px; gap: 3px; margin-bottom: 4px; }
   .ms i { width: 14px; height: 14px; }
   .ms i:nth-child(1) { background: #f25022; }
@@ -343,68 +344,51 @@
   .small { font-size: 12.5px; }
 
   .grid { display: grid; grid-template-columns: 320px 1fr; gap: 24px; align-items: start; }
-  .viewer {
-    padding: 24px; border-radius: var(--radius-lg); display: flex; flex-direction: column; align-items: center; gap: 16px;
-    background-image: radial-gradient(circle at 50% 40%, rgba(124, 92, 255, 0.16), transparent 70%);
-  }
+  .viewer { padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
   .who { text-align: center; }
-  .name { font-size: 18px; font-weight: 700; }
-  .uuid { font-size: 11px; color: var(--text-faint); }
+  .name { font-family: var(--font-title); font-size: 29px; font-weight: 400; line-height: 1.2; }
+  .uuid { font-size: 12px; color: var(--text-faint); }
 
   .view-btns { display: flex; gap: 4px; margin-top: -6px; }
-  .drag-hint { font-size: 11px; margin: -10px 0 0; }
+  .drag-hint { font-size: 12px; margin: -10px 0 0; }
 
   .reset { margin-top: -4px; color: var(--text-faint); }
 
   .section-head { margin-bottom: 4px; }
   .skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; margin-top: 12px; }
   .skin { position: relative; }
-  .skin-main, .skin.add {
-    width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 10px 12px;
-    background: var(--bg-app); border: 1px solid var(--border-default); border-radius: var(--radius);
-    color: var(--text); cursor: pointer; transition: border-color 150ms, background 150ms, transform 200ms var(--ease-spring);
-  }
-  .skin-main:hover:not(:disabled), .skin.add:hover:not(:disabled) { border-color: var(--border-strong); transform: translateY(-2px); }
-  .skin.on .skin-main { border-color: var(--brand); background: var(--brand-subtle); cursor: default; }
-  .skin.loading .skin-main { animation: pulse 1s ease-in-out infinite; }
-  @keyframes pulse { 50% { opacity: 0.55; } }
+  .skin-main, .skin.add { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 10px 12px; border: none; background: var(--bg-canvas); box-shadow: var(--slot); color: var(--text); cursor: pointer; }
+  .skin-main:hover:not(:disabled), .skin.add:hover:not(:disabled) { background: #26190f; }
+  .skin.on .skin-main { box-shadow: var(--frame-gold); cursor: default; }
+  .skin.loading .skin-main { animation: blink 1s ease-in-out infinite; }
   .sname { font-size: 12.5px; font-weight: 600; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .smeta { display: flex; gap: 6px; align-items: center; font-size: 10.5px; color: var(--text-faint); }
+  .smeta { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--text-faint); }
   .in-use { position: absolute; top: 6px; left: 6px; z-index: 2; width: 22px; height: 22px; }
-  .edit {
-    position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; display: grid; place-items: center;
-    border: 1px solid var(--border-default); border-radius: 7px; background: var(--bg-elevated); color: var(--text-dim);
-    cursor: pointer; opacity: 0; transition: opacity 150ms;
-  }
+  .edit { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; display: grid; place-items: center; border: none; background: var(--bg-elevated); box-shadow: var(--bevel); color: var(--text-dim); cursor: pointer; opacity: 0; }
   .skin:hover .edit, .edit:focus-visible { opacity: 1; }
-  .edit:hover { color: var(--text); border-color: var(--border-strong); }
-  .skin.add { border-style: dashed; justify-content: center; color: var(--text-dim); min-height: 150px; }
-  .plus { font-size: 30px; font-weight: 300; line-height: 1; color: var(--brand-light); }
+  .edit:hover { color: var(--text); }
+  .skin.add { justify-content: center; color: var(--text-dim); min-height: 150px; }
+  .plus { font-family: var(--font-title); font-size: 41px; line-height: 1; color: var(--brand-light); }
   .divider { height: 1px; background: var(--border-default); margin: 22px 0 14px; }
 
   .edit-form { display: flex; flex-direction: column; gap: 16px; min-width: 340px; }
-  .edit-preview { display: grid; place-items: center; padding: 14px; background: var(--bg-app); border-radius: var(--radius); }
+  .edit-preview { display: grid; place-items: center; padding: 14px; background: var(--bg-canvas); box-shadow: var(--slot); }
   .field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-dim); }
   .edit-actions { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
   .grow { flex: 1; }
 
-  .side { padding: 24px; border-radius: var(--radius-lg); display: flex; flex-direction: column; gap: 6px; }
-  .side h3 { font-size: 15px; font-weight: 700; }
+  .side { padding: 24px; display: flex; flex-direction: column; gap: 6px; }
+  .side h3 { font-family: var(--font-title); font-size: 23px; font-weight: 400; }
   .side p { margin: 2px 0 0; }
   .linked { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 20px; margin-bottom: 14px; border-bottom: 1px solid var(--border-default); }
   .capes { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-top: 12px; }
-  .cape {
-    display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px;
-    background: var(--bg-app); border: 1px solid var(--border-default); border-radius: var(--radius);
-    font-size: 12px; font-weight: 600; color: var(--text-dim); cursor: pointer;
-    transition: border-color 150ms, background 150ms, transform 200ms var(--ease-spring);
-  }
-  .cape:hover:not(:disabled) { border-color: var(--border-strong); transform: translateY(-2px); }
-  .cape.on { border-color: var(--brand); background: var(--brand-subtle); color: var(--text); }
+  .cape { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; border: none; background: var(--bg-canvas); box-shadow: var(--slot); font-size: 12.5px; font-weight: 500; color: var(--text-dim); cursor: pointer; }
+  .cape:hover:not(:disabled) { background: #26190f; }
+  .cape.on { box-shadow: var(--frame-gold); color: var(--text); }
   .cape span { text-align: center; }
   /* The cape's back is the 10x16 area at (1,1) of the 64x32 texture, drawn 3.5x. */
   .cape-art {
-    width: 35px; height: 56px; border-radius: 3px; image-rendering: pixelated;
+    width: 35px; height: 56px; image-rendering: pixelated;
     background-image: var(--cape); background-size: 224px 112px; background-position: -3.5px -3.5px;
   }
   .cape-art.none { border: 1px dashed var(--border-strong); background: none; }

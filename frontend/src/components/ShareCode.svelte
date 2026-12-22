@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { t } from '../lib/i18n'
+  import { goText } from '../lib/gotext'
   import { toast } from '../lib/state.svelte'
   import { ShareCode } from '../../wailsjs/go/main/App'
   import type { main } from '../../wailsjs/go/models'
@@ -15,7 +16,7 @@
     try {
       res = await ShareCode(id)
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
       onclose()
     }
   })
@@ -52,8 +53,8 @@
 
 <style>
   .hint { margin: 0 0 12px; font-size: 13px; }
-  .code { width: 100%; height: auto; min-height: 132px; padding: 10px 12px; resize: none; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5; word-break: break-all; }
+  .code { width: 100%; height: auto; min-height: 132px; padding: 10px 12px; resize: none; font-family: var(--font-mono); font-size: 12px; line-height: 1.5; word-break: break-all; }
   .meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 12px; }
-  .warn { margin: 12px 0 0; font-size: 12px; color: #facc15; }
-  .small { margin: 10px 0 0; font-size: 11.5px; }
+  .warn { margin: 12px 0 0; font-size: 12px; color: var(--warning); }
+  .small { margin: 10px 0 0; font-size: 12px; }
 </style>

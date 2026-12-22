@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { t } from '../lib/i18n'
+  import { goText } from '../lib/gotext'
+  import { bytes, dateTime } from '../lib/format'
   import { ask, refreshInstances, toast } from '../lib/state.svelte'
   import { ListBackups, RestoreBackup } from '../../wailsjs/go/main/App'
   import type { content, instance } from '../../wailsjs/go/models'
@@ -10,14 +12,14 @@
   let backups: content.BackupInfo[] = $state([])
 
   async function restore(b: content.BackupInfo) {
-    if (!(await ask(t('updates.restoreConfirm', { date: new Date(b.created).toLocaleString() })))) return
+    if (!(await ask(t('updates.restoreConfirm', { date: dateTime(b.created) })))) return
     try {
       await RestoreBackup(inst.id, b.name)
       await refreshInstances()
       toast(t('updates.restored'), 'ok')
       onclose()
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     }
   }
 
@@ -33,8 +35,8 @@
       {#each backups as b (b.name)}
         <div class="row">
           <div class="main">
-            <div class="title">{new Date(b.created).toLocaleString()}</div>
-            <div class="faint ver">{(b.size / 1048576).toFixed(1)} MB</div>
+            <div class="title">{dateTime(b.created)}</div>
+            <div class="faint ver">{bytes(b.size)}</div>
           </div>
           <button class="btn small" onclick={() => restore(b)}>{t('updates.restore')}</button>
         </div>
@@ -45,8 +47,8 @@
 
 <style>
   .hint { font-size: 13px; line-height: 1.5; margin: 0 0 14px; }
-  .list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); max-height: 44vh; overflow: auto; }
-  .row { display: flex; gap: 12px; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  .list { display: flex; flex-direction: column; background: rgba(0, 0, 0, 0.2); max-height: 44vh; overflow: auto; }
+  .row { display: flex; gap: 12px; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); }
   .row:last-child { border-bottom: none; }
   .main { flex: 1; min-width: 0; }
   .title { font-size: 13.5px; }

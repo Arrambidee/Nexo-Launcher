@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { getLanguage, languageNames, t } from '../lib/i18n'
+  import { goText } from '../lib/gotext'
   import { GetAppInfo, GetConfig, GetLauncherStatus, OpenDataFolder, OpenURL, SaveConfig } from '../../wailsjs/go/main/App'
   import type { config, main } from '../../wailsjs/go/models'
 
@@ -27,7 +28,7 @@
       sessionStorage.setItem('nexo.view', 'settings')
       window.location.reload()
     } catch (e) {
-      error = String(e)
+      error = goText(e)
     }
   }
 
@@ -40,7 +41,7 @@
       status = t('common.saved')
       setTimeout(() => (status = ''), 2000)
     } catch (e) {
-      error = String(e)
+      error = goText(e)
     }
   }
 </script>
@@ -191,14 +192,14 @@
 </section>
 
 <style>
-  .page { padding: 28px 32px; max-width: 980px; display: flex; flex-direction: column; gap: 16px; }
+  .page { padding: 40px 32px 32px; max-width: 980px; display: flex; flex-direction: column; gap: 16px; }
   header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 8px; }
   .save { display: flex; align-items: center; gap: 12px; }
   .ok { color: var(--success); font-size: 13px; font-weight: 600; }
-  .notice { padding: 10px 14px; border-radius: var(--radius); font-size: 13px; }
-  .notice.err { border: 1px solid rgba(239, 68, 68, 0.35); color: var(--danger-text); background: var(--danger-bg); }
-  .group { margin-top: 10px; }
-  .panel { padding: 4px 24px; border-radius: var(--radius-lg); }
+  .notice { padding: 10px 14px; font-size: 13px; }
+  .notice.err { border: 1px solid var(--danger-line); color: var(--danger-text); background: var(--danger-bg); }
+  .group { margin-top: 14px; font-family: var(--font-title); font-size: 23px; font-weight: 400; color: var(--text); }
+  .panel { padding: 4px 22px; }
   .setting {
     display: flex; justify-content: space-between; align-items: center; gap: 24px;
     padding: 20px 0; border-bottom: 1px solid var(--border-subtle);
@@ -207,7 +208,7 @@
   .info { flex: 1; min-width: 0; }
   .info h4 { margin: 0; font-size: 15px; font-weight: 600; }
   .info p { margin: 2px 0 0; font-size: 13px; color: var(--text-dim); line-height: 1.5; }
-  .control { width: 360px; flex-shrink: 0; }
+  .control { width: 372px; flex-shrink: 0; min-width: 0; }
   .control.end { display: flex; justify-content: flex-end; }
   .row { display: flex; gap: 8px; align-items: center; }
   .input.mono { font-size: 12.5px; }
@@ -216,19 +217,9 @@
   .found { color: var(--success); }
   .missing { color: var(--warning); }
 
-  .range {
-    flex: 1; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; outline: none; cursor: pointer;
-    background: linear-gradient(90deg, var(--brand) var(--p), var(--bg-app) var(--p));
-  }
-  .range::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
-    background: #fff; border: 3px solid var(--brand); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-    transition: transform 200ms var(--ease-spring);
-  }
-  .range:hover::-webkit-slider-thumb { transform: scale(1.15); }
   .advanced-toggle { display: flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 8px; background: none; border: none; padding: 4px 0; color: var(--text-faint); font-size: 12px; font-weight: 600; cursor: pointer; }
   .advanced-toggle:hover { color: var(--text-dim); }
   .advanced-toggle svg { transition: transform 200ms var(--ease-out); }
   .advanced-toggle svg.open { transform: rotate(90deg); }
-  .ram { font-size: 12px; padding: 5px 9px; min-width: 82px; justify-content: center; }
+  .ram { font-size: 13px; padding: 5px 9px; min-width: 86px; justify-content: center; }
 </style>

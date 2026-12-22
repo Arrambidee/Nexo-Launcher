@@ -83,7 +83,7 @@
 
 {#if menu}
   {@const m = menu}
-  <div class="tmenu pop" style="left:{m.x}px; top:{m.y}px" role="menu">
+  <div class="tmenu menu-box pop" style="left:{m.x}px; top:{m.y}px" role="menu">
     {#if m.editable}
       <button role="menuitem" disabled={!m.selected} onclick={() => run(cut)}>{t('text.cut')}<span class="mono">Ctrl+X</span></button>
     {/if}
@@ -99,16 +99,13 @@
 {/if}
 
 <style>
-  .tmenu {
-    position: fixed; z-index: 200; min-width: 180px; display: flex; flex-direction: column; padding: 5px;
-    background: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: var(--radius); box-shadow: var(--shadow-toast);
-  }
+  .tmenu { position: fixed; z-index: 200; min-width: 190px; }
   button {
     display: flex; justify-content: space-between; align-items: center; gap: 18px; background: none; border: none;
-    padding: 8px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; color: var(--text); text-align: left;
+    padding: 8px 12px; cursor: pointer; font-size: 13px; color: var(--text); text-align: left;
   }
-  button:hover:not(:disabled) { background: var(--bg-surface-hover); }
+  button:hover:not(:disabled) { background: #6b523d; }
   button:disabled { color: var(--text-faint); cursor: default; }
-  .mono { font-size: 11px; color: var(--text-faint); }
+  .mono { font-size: 12px; color: var(--text-faint); }
   .sep { height: 1px; background: var(--border-subtle); margin: 4px 6px; }
 </style>

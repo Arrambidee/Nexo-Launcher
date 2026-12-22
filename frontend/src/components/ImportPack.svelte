@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t, type StringKey } from '../lib/i18n'
+  import { goText } from '../lib/gotext'
   import { loaderLabel } from '../lib/format'
   import { refreshInstances, toast, ui } from '../lib/state.svelte'
   import { ImportPack, PickPackFile, PickPackFolder, PreviewCode, PreviewPack } from '../../wailsjs/go/main/App'
@@ -27,7 +28,7 @@
       kind = prev.kind
     } catch (e) {
       pack = null
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     } finally {
       reading = false
     }
@@ -43,7 +44,7 @@
       name = pack.name
     } catch (e) {
       pack = null
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     }
   }
 
@@ -56,7 +57,7 @@
       ui.selected = inst.id
       onclose()
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     } finally {
       busy = false
     }
@@ -99,15 +100,15 @@
 <style>
   .pickers { display: flex; gap: 10px; }
   .hint { font-size: 12px; margin: 10px 0 0; }
-  .or { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; font-size: 11px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.06em; }
+  .or { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; font-size: 12px; color: var(--text-faint); }
   .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--border-subtle); }
   .code-row { display: flex; gap: 8px; }
   .code-row .input { flex: 1; min-width: 0; }
   .mono { font-family: var(--font-mono); font-size: 12px; }
   .preview { margin-top: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
   .row { display: flex; justify-content: space-between; font-size: 13px; }
-  .row .label { font-size: 10px; color: var(--text-faint); }
+  .row .label { font-size: 12px; color: var(--text-faint); }
   .field { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
-  .field .label { font-size: 10px; }
+  .field .label { font-size: 12px; }
   .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 </style>

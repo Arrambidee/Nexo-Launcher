@@ -31,7 +31,7 @@ type ManualEvent struct {
 // PickPackFile asks for a .mrpack / CurseForge .zip.
 func (a *App) PickPackFile() (string, error) {
 	return runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
-		Title: "Import modpack",
+		Title: a.tr("Import a modpack", "Importar un modpack"),
 		Filters: []runtime.FileFilter{
 			{DisplayName: "Modpacks (*.mrpack, *.zip)", Pattern: "*.mrpack;*.zip"},
 		},
@@ -40,7 +40,7 @@ func (a *App) PickPackFile() (string, error) {
 
 // PickPackFolder asks for an instance folder to import.
 func (a *App) PickPackFolder() (string, error) {
-	return runtime.OpenDirectoryDialog(a.ctx, runtime.OpenDialogOptions{Title: "Import instance folder"})
+	return runtime.OpenDirectoryDialog(a.ctx, runtime.OpenDialogOptions{Title: a.tr("Choose the folder to import", "Elige la carpeta que quieres importar")})
 }
 
 // PreviewPack reads a pack file or folder without installing it.
@@ -273,12 +273,12 @@ func (a *App) ExportInstance(id, format string) (*modpack.ExportResult, error) {
 	opt := modpack.ExportOptions{Name: in.Name, Author: "", ModrinthVersion: modrinth.GetVersion}
 	switch format {
 	case modpack.FormatModrinth, modpack.FormatCurseForge:
-		ext, label := ".mrpack", "Modrinth pack (*.mrpack)"
+		ext, label := ".mrpack", a.tr("Modrinth modpack", "Modpack de Modrinth")+" (*.mrpack)"
 		if format == modpack.FormatCurseForge {
-			ext, label = ".zip", "CurseForge pack (*.zip)"
+			ext, label = ".zip", a.tr("CurseForge modpack", "Modpack de CurseForge")+" (*.zip)"
 		}
 		dest, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
-			Title: "Export " + in.Name, DefaultFilename: base + ext,
+			Title: a.tr("Export ", "Exportar ") + in.Name, DefaultFilename: base + ext,
 			Filters: []runtime.FileFilter{{DisplayName: label, Pattern: "*" + ext}},
 		})
 		if err != nil || dest == "" {
@@ -292,7 +292,7 @@ func (a *App) ExportInstance(id, format string) (*modpack.ExportResult, error) {
 		}
 		return modpack.ExportCurseForge(in, gameDir, dest, opt)
 	case modpack.FormatFolder:
-		dir, err := runtime.OpenDirectoryDialog(a.ctx, runtime.OpenDialogOptions{Title: "Choose where to save the backup", CanCreateDirectories: true})
+		dir, err := runtime.OpenDirectoryDialog(a.ctx, runtime.OpenDialogOptions{Title: a.tr("Choose where to save the backup", "Elige dónde guardar el respaldo"), CanCreateDirectories: true})
 		if err != nil || dir == "" {
 			return nil, err
 		}

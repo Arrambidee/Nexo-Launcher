@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
+  import { t } from '../lib/i18n'
 
   /**
    * A 3D player built with CSS from the account's skin texture. It turns slowly, can be
@@ -108,7 +109,7 @@
   onpointerup={up}
   onpointercancel={up}
   role="img"
-  aria-label="Skin preview"
+  aria-label={t('account.skinPreview')}
 >
   <div class="figure" class:snap={!spinning && !dragging} style="transform: rotateX(-12deg) rotateY({angle}deg)">
     {#each parts as p (p.id)}
@@ -116,7 +117,7 @@
         class="part {p.id}"
         style="left:{p.x * scale}px; top:{p.y * scale}px; width:{p.w * scale}px; height:{p.h * scale}px; transform-origin:{p.pivot ?? '50% 50%'}"
       >
-        <div class="box" class:mirror={p.mirror}>
+        <div class="body" class:mirror={p.mirror}>
           {#each faces(p.w, p.h, p.d, p.uv) as f}
             <div
               class="face {f.n}"
@@ -125,7 +126,7 @@
           {/each}
         </div>
         {#if p.over}
-          <div class="box over">
+          <div class="body over">
             {#each faces(p.w, p.h, p.d, p.over) as f}
               <div
                 class="face {f.n}"
@@ -153,11 +154,11 @@
   }
   .figure.snap { transition: transform 0.6s var(--ease-out); }
   .part { position: absolute; transform-style: preserve-3d; }
-  .box { position: absolute; inset: 0; transform-style: preserve-3d; }
-  .box.mirror { transform: scaleX(-1); }
+  .body { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .body.mirror { transform: scaleX(-1); }
   /* The second layer sits a little outside the first, like in the game. */
-  .box.over { transform: scale3d(1.12, 1.07, 1.12); }
-  .head .box.over { transform: scale3d(1.13, 1.13, 1.13); }
+  .body.over { transform: scale3d(1.12, 1.07, 1.12); }
+  .head .body.over { transform: scale3d(1.13, 1.13, 1.13); }
   .face {
     position: absolute; backface-visibility: hidden;
     background-image: var(--skin);

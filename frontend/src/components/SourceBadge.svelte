@@ -49,14 +49,11 @@
 <style>
   .badge { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
   img { display: block; object-fit: contain; }
-  .src { display: inline-flex; align-items: center; border-radius: var(--radius-xs); transition: background 150ms, filter 150ms; }
+  .src { display: inline-flex; align-items: center; transition: background 150ms, filter 150ms; }
   a.src:hover { text-decoration: none; filter: brightness(1.2); }
   .src:not(.labeled) { padding: 2px; margin: -2px; }
-  .src.labeled { gap: 5px; padding: 3px 8px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; line-height: 1.3; }
+  .src.labeled { gap: 5px; padding: 3px 8px; font-size: 12px; font-weight: 500; line-height: 1.3; }
   .src.labeled.mr { background: var(--modrinth-bg); color: var(--modrinth); }
   .src.labeled.cf { background: var(--curseforge-bg); color: var(--curseforge); }
-  .manual {
-    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
-    color: var(--text-dim); background: var(--bg-elevated); border-radius: var(--radius-xs); padding: 3px 8px;
-  }
+  .manual { font-size: 12px; font-weight: 500; color: var(--text-dim); background: rgba(0, 0, 0, 0.28); padding: 3px 8px; }
 </style>

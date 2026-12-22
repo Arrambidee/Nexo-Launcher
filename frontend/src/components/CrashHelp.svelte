@@ -49,24 +49,21 @@
 {/if}
 
 <style>
-  .help {
-    border: 1px solid rgba(239, 68, 68, 0.35); background: linear-gradient(180deg, rgba(239, 68, 68, 0.09), rgba(239, 68, 68, 0.03));
-    border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px;
-  }
+  .help { padding: 14px 16px; margin-bottom: 4px; display: flex; flex-direction: column; gap: 10px; background: #44231a; box-shadow: var(--frame), inset 0 0 0 2px var(--danger-line); }
   .head { display: flex; align-items: center; gap: 8px; color: var(--danger-text); }
-  .head h4 { margin: 0; font-size: 14px; font-weight: 700; color: var(--text); }
-  .finding { padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+  .head h4 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
+  .finding { padding-top: 10px; border-top: 1px solid var(--border-subtle); }
   .finding.first { border-top: none; padding-top: 0; }
-  .ftitle { font-size: 13.5px; font-weight: 700; }
+  .ftitle { font-size: 13.5px; font-weight: 600; }
   .finding p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--text-dim); }
   .finding p.fix { color: var(--text); }
-  .fix b { color: var(--success); font-weight: 700; }
+  .fix b { color: var(--success); font-weight: 600; }
   .mods { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .mod {
-    font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background: var(--bg-elevated);
+    font-size: 12px; padding: 3px 9px; background: var(--bg-elevated);
     border: 1px solid var(--border-default); color: var(--text);
   }
-  .mod.link { cursor: pointer; font-weight: 600; color: var(--brand-light); border-color: rgba(124, 92, 255, 0.4); }
+  .mod.link { cursor: pointer; font-weight: 600; color: var(--brand-light); border-color: var(--brand-line); }
   .mod.link:hover { background: var(--brand-subtle); }
-  .note { margin: 0; font-size: 11px; color: var(--text-faint); }
+  .note { margin: 0; font-size: 12px; color: var(--text-faint); }
 </style>

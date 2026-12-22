@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { t, type StringKey } from '../lib/i18n'
-  import { compact, loaderLabel } from '../lib/format'
+  import { goText } from '../lib/gotext'
+  import { compact, loaderLabel, versionType } from '../lib/format'
   import { ui, refreshInstances, toast, openInstance } from '../lib/state.svelte'
   import Modal from '../components/Modal.svelte'
   import { appendPage } from '../lib/merge'
@@ -183,7 +184,7 @@
       else if (res.skipped.length > 0) toast(t('browse.alreadyInstalled'), 'info')
       if (res.manual.length > 0) { manualFor = target?.id ?? ''; manual = res.manual }
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     } finally {
       installing[r.key] = false
     }
@@ -203,7 +204,7 @@
       else toast(t('browse.datapackDone', { name: d.title, world: w.name }), 'ok')
       await loadWorlds()
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     } finally {
       installing[r.key] = false
     }
@@ -219,7 +220,7 @@
       await refreshInstances()
       openInstance(inst.id)
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     } finally {
       installing[r.key] = false
     }
@@ -266,7 +267,7 @@
       else if (res.skipped.length > 0) toast(t('browse.alreadyInstalled'), 'info')
       if (res.manual.length > 0) { manualFor = target?.id ?? ''; manual = res.manual }
     } catch (e) {
-      toast(String(e), 'err')
+      toast(goText(e), 'err')
     } finally {
       installing[r.key] = false
     }
@@ -364,7 +365,7 @@
         <select class="input sel mono" bind:value={gameVersion} onchange={() => run()}>
           <option value="">{t('browse.anyVersion')}</option>
           {#each versions as v}
-            <option value={v.id}>{v.id}{v.type !== 'release' ? ` (${v.type})` : ''}</option>
+            <option value={v.id}>{v.id}{v.type !== 'release' ? ` (${versionType(v.type)})` : ''}</option>
           {/each}
         </select>
         <label class="check">
@@ -397,12 +398,12 @@
       {#if isPack}<div class="notice">{t('browse.packHint')}</div>{/if}
       {#if isDatapack && !target}<div class="notice">{t('browse.pickWorld')}</div>{/if}
       {#if isDatapack && target && worldList.length === 0}<div class="notice">{t('browse.noWorlds')}</div>{/if}
-      {#if mrError}<div class="notice err">{t('browse.mrError', { msg: mrError })}</div>{/if}
-      {#if cfError}<div class="notice err">{t('browse.cfError', { msg: cfError })}</div>{/if}
+      {#if mrError}<div class="notice err">{t('browse.mrError', { msg: goText(mrError) })}</div>{/if}
+      {#if cfError}<div class="notice err">{t('browse.cfError', { msg: goText(cfError) })}</div>{/if}
 
-      {#each results as r, idx (r.key)}
+      {#each results as r (r.key)}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions, a11y_no_noninteractive_element_interactions -->
-        <article class="item card rise" style="--i:{idx % 20}" onclick={(e) => openDetail(r, e)}>
+        <article class="item card" onclick={(e) => openDetail(r, e)}>
           {#if r.iconUrl}
             <img class="icon" src={r.iconUrl} alt="" loading="lazy" />
           {:else}
@@ -471,47 +472,37 @@
 {/if}
 
 <style>
-  .page { padding: 28px 32px; display: flex; flex-direction: column; gap: 20px; }
+  .page { padding: 40px 32px 32px; display: flex; flex-direction: column; gap: 20px; }
   .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
   .back { background: none; border: none; color: var(--brand-hover); cursor: pointer; padding: 0; font-size: 13px; font-weight: 600; }
   .back:hover { text-decoration: underline; }
   .searchbox { position: relative; }
   .searchbox svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-faint); }
-  .searchbox .input { height: 44px; padding-left: 40px; font-size: 15px; background: var(--bg-surface); border-radius: var(--radius); }
+  .searchbox .input { height: 46px; padding-left: 42px; font-size: 15px; }
 
-  .layout { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; }
-  .filters { padding: 16px; display: flex; flex-direction: column; gap: 18px; position: sticky; top: 0; }
+  .layout { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .filters { padding: 16px; display: flex; flex-direction: column; gap: 18px; position: sticky; top: 24px; }
   .fgroup { display: flex; flex-direction: column; gap: 6px; }
   .fgroup .label { margin-bottom: 4px; }
   .sel { height: 36px; font-size: 13px; }
   .check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-dim); padding: 3px 0; cursor: pointer; }
   .check:hover { color: var(--text); }
   .check input { position: absolute; opacity: 0; pointer-events: none; }
-  .box {
-    width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--border-default); flex-shrink: 0;
-    display: grid; place-items: center; transition: background 150ms, border-color 150ms;
-  }
-  .check input[type='radio'] + .box { border-radius: 50%; }
-  .check input:checked + .box { background: var(--brand); border-color: var(--brand); }
-  .check input[type='checkbox']:checked + .box::after { content: '✓'; color: #fff; font-size: 11px; line-height: 1; }
-  .check input[type='radio']:checked + .box::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
   .check input:checked ~ span:last-child { color: var(--text); }
-  .check input:focus-visible + .box { box-shadow: 0 0 0 3px var(--brand-subtle); }
   .lock { margin: 0; font-size: 12px; color: var(--brand-light); line-height: 1.45; }
 
-  .results { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  .notice { padding: 10px 14px; border: 1px solid var(--border-subtle); border-radius: var(--radius); font-size: 13px; color: var(--text-dim); background: var(--bg-surface); }
-  .notice.err { border-color: rgba(239, 68, 68, 0.35); color: var(--danger-text); }
+  .results { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .notice { padding: 11px 14px; font-size: 13.5px; color: var(--text-dim); background: var(--bg-surface); box-shadow: var(--frame), var(--bevel); }
+  .notice.err { color: var(--danger-text); box-shadow: var(--frame), inset 0 0 0 2px var(--danger-line); }
 
   .item { display: flex; gap: 16px; padding: 16px; align-items: center; }
   .item { cursor: pointer; }
-  .item:hover { background: var(--bg-surface-hover); border-color: var(--border-default); }
-  .icon { width: 52px; height: 52px; border-radius: var(--radius); object-fit: cover; flex-shrink: 0; background: var(--bg-elevated); align-self: flex-start; transition: transform 0.35s var(--ease-spring); }
-  .item:hover .icon { transform: scale(1.06) rotate(-2deg); }
-  .icon.blank { display: grid; place-items: center; font-weight: 700; color: var(--brand-hover); text-transform: capitalize; }
+  .item:hover { background: var(--bg-surface-hover); }
+  .icon { width: 60px; height: 60px; padding: 4px; object-fit: cover; flex-shrink: 0; background: var(--bg-canvas); box-shadow: var(--slot); align-self: flex-start; }
+  .icon.blank { display: grid; place-items: center; font-weight: 600; color: var(--brand-hover); text-transform: capitalize; }
   .body { min-width: 0; flex: 1; }
   .title-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-  .title { font-weight: 700; font-size: 15px; }
+  .title { font-weight: 600; font-size: 15.5px; }
   .by { font-size: 12px; color: var(--text-dim); }
   .by:hover { color: var(--brand-hover); }
   .summary {
@@ -521,7 +512,7 @@
   .meta { display: flex; gap: 12px; font-size: 12px; align-items: center; flex-wrap: wrap; color: var(--text-faint); }
   .dl { display: inline-flex; align-items: center; gap: 4px; }
   .warn { color: var(--warning); }
-  .install { flex-shrink: 0; }
+  .install { flex-shrink: 0; max-width: 150px; }
   .center { text-align: center; }
   .more { align-self: center; margin: 6px 0 16px; }
 </style>
